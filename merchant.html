@@ -280,7 +280,6 @@ async function migrateStores() {
 
 /* =================================
    نقل المنتجات القديمة بأمان
-   لا نكتب فوق منتج موجود في السحابة
 ================================= */
 
 async function migrateProducts() {
@@ -324,7 +323,6 @@ async function migrateProducts() {
             const productRef = doc(db, "products", productId);
             const snapshot = await getDoc(productRef);
 
-            // المنتج موجود في السحابة، لا نستبدل بياناته
             if (snapshot.exists()) {
                 skipped++;
                 continue;
@@ -393,6 +391,7 @@ async function loadCloudProducts() {
 
 /* =================================
    تحميل طلبات السحابة
+   تم إصلاح الاستعلام بإضافة ownerUid
 ================================= */
 
 async function loadCloudOrders(storeId) {
@@ -406,7 +405,8 @@ async function loadCloudOrders(storeId) {
 
     const q = query(
         collection(db, "orders"),
-        where("storeId", "==", String(storeId))
+        where("storeId", "==", String(storeId)),
+        where("ownerUid", "==", currentUser.uid)
     );
 
     const snapshot = await getDocs(q);
@@ -1032,7 +1032,6 @@ async function renderOrders() {
 
         const select = document.createElement("select");
 
-        // الحالات الخمس المتوافقة مع قواعد الطلبات الحالية
         [
             "جديد",
             "قيد التجهيز",
@@ -1209,4 +1208,4 @@ document.getElementById("storeSelect").addEventListener(
 <script src="bottom-nav.js" defer></script>
 
 </body>
-</html>
+    </html> 
