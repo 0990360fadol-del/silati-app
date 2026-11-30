@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,8 +33,6 @@ body {
     color: var(--text);
 }
 
-/* الرأس */
-
 .header {
     background: linear-gradient(120deg, var(--navy), var(--navy-light), var(--green));
     color: white;
@@ -59,15 +58,11 @@ body {
     font-size: 14px;
 }
 
-/* المحتوى */
-
 .container {
     max-width: 900px;
     margin: auto;
     padding: 17px;
 }
-
-/* واجهة الترحيب */
 
 .hero {
     background: linear-gradient(135deg, var(--navy), #174b5b, var(--green));
@@ -102,8 +97,6 @@ body {
     font-size: 14px;
 }
 
-/* الإحصائيات */
-
 .stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -136,8 +129,6 @@ body {
     font-size: 12px;
 }
 
-/* البحث */
-
 .search-box {
     position: relative;
     margin: 23px 0 17px;
@@ -166,8 +157,6 @@ body {
     font-size: 19px;
 }
 
-/* عنوان القسم */
-
 .section-title {
     color: var(--navy);
     font-size: 20px;
@@ -183,8 +172,6 @@ body {
     height: 2px;
     background: linear-gradient(to left, var(--gold), transparent);
 }
-
-/* بطاقات المتاجر */
 
 .store-card {
     background: white;
@@ -266,13 +253,15 @@ body {
     margin-top: 16px;
     font-weight: bold;
     box-shadow: 0 4px 10px #087f5b25;
+    border: none;
+    width: 100%;
+    font-size: 15px;
+    cursor: pointer;
 }
 
 .visit-btn:active {
     opacity: 0.85;
 }
-
-/* الحالات الفارغة */
 
 .empty {
     background: white;
@@ -296,8 +285,6 @@ body {
     font-size: 14px;
 }
 
-/* تسجيل متجر */
-
 .add-store {
     display: block;
     background: linear-gradient(120deg, var(--navy), #20536a);
@@ -312,8 +299,6 @@ body {
     box-shadow: 0 5px 14px #101b3d20;
 }
 
-/* العودة */
-
 .back {
     display: block;
     text-align: center;
@@ -323,8 +308,6 @@ body {
     font-weight: bold;
 }
 
-/* التحميل */
-
 .loading {
     background: white;
     padding: 30px;
@@ -332,8 +315,6 @@ body {
     border-radius: 15px;
     color: var(--green);
 }
-
-/* التذييل */
 
 footer {
     text-align: center;
@@ -363,7 +344,6 @@ footer {
 
 <header class="header">
     <div class="logo">🛒 سِلّتي</div>
-
     <a href="cart.html">🛍️ السلة</a>
 </header>
 
@@ -444,57 +424,17 @@ let allStores = [];
 let allProducts = [];
 
 
-/* قراءة البيانات المحلية دون حذفها */
-
-function getLocalData(key) {
-
-    try {
-
-        return JSON.parse(
-            localStorage.getItem(key) || "[]"
-        );
-
-    } catch (error) {
-
-        return [];
-
-    }
-
-}
-
-
-/* دمج بيانات السحابة والمحلية */
-
-function mergeData(cloudData, localData) {
-
-    const result = new Map();
-
-    localData.forEach(item => {
-
-        if (item && item.id != null) {
-            result.set(String(item.id), item);
-        }
-
-    });
-
-    cloudData.forEach(item => {
-
-        if (item && item.id != null) {
-            result.set(String(item.id), item);
-        }
-
-    });
-
-    return Array.from(result.values());
-
-}
-
-
-/* تحميل المتاجر والمنتجات */
+/* تحميل بيانات Firebase فقط */
 
 async function loadData() {
 
     const container = document.getElementById("storesList");
+
+    container.innerHTML = `
+        <div class="loading">
+            ⏳ جاري تحميل المتاجر...
+        </div>
+    `;
 
     try {
 
@@ -507,39 +447,54 @@ async function loadData() {
 
             ]);
 
-        const cloudStores = storesSnapshot.docs.map(doc => ({
-            ...doc.data(),
-            id: doc.id
+        /*
+         * مهم:
+         * نستخدم معرّف مستند Firebase نفسه،
+         * ولا نستخدم id القديم الموجود في localStorage.
+         */
+
+        allStores = storesSnapshot.docs.map(documentSnapshot => ({
+            ...documentSnapshot.data(),
+            id: documentSnapshot.id
         }));
 
-        const cloudProducts = productsSnapshot.docs.map(doc => ({
-            ...doc.data(),
-            id: doc.id
+        allProducts = productsSnapshot.docs.map(documentSnapshot => ({
+            ...documentSnapshot.data(),
+            id: documentSnapshot.id
         }));
 
-        allStores = mergeData(
-            cloudStores,
-            getLocalData("silatiStores")
-        );
+        console.log("متاجر Firebase:", allStores);
 
-        allProducts = mergeData(
-            cloudProducts,
-            getLocalData("silatiProducts")
-        );
+        updateStats();
+
+        renderStores();
 
     } catch (error) {
 
         console.error("خطأ تحميل بيانات Firebase:", error);
 
-        allStores = getLocalData("silatiStores");
+        allStores = [];
+        allProducts = [];
 
-        allProducts = getLocalData("silatiProducts");
+        updateStats();
+
+        container.innerHTML = `
+            <div class="empty">
+                <div class="empty-icon">⚠️</div>
+                <h3>تعذر تحميل المتاجر</h3>
+                <p>
+                    تحقق من الاتصال بالإنترنت
+                    وصلاحيات قراءة بيانات المتاجر.
+                </p>
+                <button
+                    onclick="location.reload()"
+                    class="visit-btn">
+                    إعادة المحاولة
+                </button>
+            </div>
+        `;
 
     }
-
-    updateStats();
-
-    renderStores();
 
 }
 
@@ -598,8 +553,7 @@ function renderStores() {
                 <div class="empty-icon">🏪</div>
                 <h3>لا توجد متاجر حالياً</h3>
                 <p>
-                    نعمل على ضم متاجر جديدة إلى سِلّتي.
-                    كن أول من ينضم إلينا!
+                    لم يتم العثور على متاجر في قاعدة البيانات.
                 </p>
             </div>
         `;
@@ -607,7 +561,6 @@ function renderStores() {
         return;
 
     }
-
 
     const filteredStores = allStores.filter(store => {
 
@@ -625,7 +578,6 @@ function renderStores() {
 
     });
 
-
     if (filteredStores.length === 0) {
 
         container.innerHTML = `
@@ -640,30 +592,28 @@ function renderStores() {
 
     }
 
-
     const grid = document.createElement("div");
 
     grid.className = "stores-grid";
 
-
     filteredStores.forEach(store => {
+
+        // استخدام معرّف مستند Firebase الحقيقي
+        const realStoreId = store.id;
 
         const count = allProducts.filter(product => {
 
-            return String(product.storeId) === String(store.id);
+            return String(product.storeId) === String(realStoreId);
 
         }).length;
-
 
         const card = document.createElement("article");
 
         card.className = "store-card";
 
-
         const top = document.createElement("div");
 
         top.className = "store-top";
-
 
         const icon = document.createElement("div");
 
@@ -671,9 +621,7 @@ function renderStores() {
 
         icon.textContent = getStoreIcon(store.type);
 
-
         const heading = document.createElement("div");
-
 
         const title = document.createElement("h3");
 
@@ -681,47 +629,41 @@ function renderStores() {
 
         title.textContent = store.name || "متجر سِلّتي";
 
-
         const type = document.createElement("div");
 
         type.className = "store-type";
 
         type.textContent = store.type || "متجر محلي";
 
-
         heading.appendChild(title);
 
         heading.appendChild(type);
-
 
         top.appendChild(icon);
 
         top.appendChild(heading);
 
-
         const details = document.createElement("div");
 
         details.className = "store-details";
-
 
         const region = document.createElement("span");
 
         region.className = "detail-tag";
 
-        region.textContent = "📍 " + (store.region || "شرق النيل");
-
+        region.textContent =
+            "📍 " + (store.region || "شرق النيل");
 
         const productsCount = document.createElement("span");
 
         productsCount.className = "products-count";
 
-        productsCount.textContent = "📦 " + count + " منتج";
-
+        productsCount.textContent =
+            "📦 " + count + " منتج";
 
         details.appendChild(region);
 
         details.appendChild(productsCount);
-
 
         const button = document.createElement("a");
 
@@ -731,8 +673,7 @@ function renderStores() {
 
         button.href =
             "store.html?storeId=" +
-            encodeURIComponent(store.id);
-
+            encodeURIComponent(realStoreId);
 
         card.appendChild(top);
 
@@ -740,11 +681,9 @@ function renderStores() {
 
         card.appendChild(button);
 
-
         grid.appendChild(card);
 
     });
-
 
     container.appendChild(grid);
 
