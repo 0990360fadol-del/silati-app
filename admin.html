@@ -5,34 +5,267 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>إدارة سِلّتي</title>
+<meta name="theme-color" content="#075b43">
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f3;color:#26332d}
-header{background:#087f5b;color:white;padding:22px 15px;text-align:center}
+
+:root{
+--green:#087f5b;
+--dark:#075b43;
+--light:#e8f5ee;
+--gold:#e5b84b;
+--bg:#f1f5f3;
+--text:#26332d;
+}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+}
+
+header{
+background:linear-gradient(120deg,#06432f,#087f5b);
+color:white;
+padding:23px 15px;
+text-align:center;
+border-bottom:3px solid var(--gold);
+}
+
 header h1{margin:0 0 8px}
-.container{max-width:1100px;margin:auto;padding:15px}
-.welcome,.section{background:white;padding:18px;border-radius:14px;margin-bottom:16px;box-shadow:0 2px 8px #0000000d}
-h2,h3{color:#087f5b}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:white;padding:17px 10px;border-radius:14px;text-align:center;box-shadow:0 2px 8px #0000000d}
+header p{margin:0}
+
+.container{
+max-width:1150px;
+margin:auto;
+padding:15px;
+}
+
+.welcome,.section{
+background:white;
+padding:18px;
+border-radius:15px;
+margin-bottom:17px;
+box-shadow:0 2px 9px #0000000c;
+}
+
+h2,h3{color:var(--green)}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+margin-bottom:17px;
+}
+
+.card{
+background:white;
+padding:17px 10px;
+border-radius:14px;
+text-align:center;
+box-shadow:0 2px 8px #0000000d;
+border:1px solid #e9efeb;
+}
+
 .icon{font-size:27px}
-.card h3{font-size:14px;margin:9px 0}
-.number{font-size:23px;color:#087f5b;font-weight:bold}
-.status{padding:12px;background:#e8f5ee;color:#087f5b;border-radius:9px;text-align:center;line-height:1.7}
-.search,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;margin:8px 0;font-size:15px;background:white}
-.user-card,.order-card{border:1px solid #e5e5e5;border-radius:12px;padding:14px;margin-top:12px;background:white}
-.user-card h4,.order-card h4{margin:0 0 10px;color:#087f5b;font-size:17px;overflow-wrap:anywhere}
-.user-card p,.order-card p{margin:8px 0;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
-.badge{display:inline-block;padding:6px 11px;border-radius:20px;background:#e8f5ee;color:#087f5b;font-size:12px}
-.order-status{display:inline-block;padding:7px 12px;border-radius:20px;background:#fff3cd;color:#856404;font-size:13px;margin:5px 0}
-.empty{text-align:center;color:#777;padding:20px}
-.logout{width:100%;padding:13px;border:0;border-radius:9px;background:#c0392b;color:white;font-size:16px;margin-top:15px}
-.save-status{width:100%;padding:12px;border:0;border-radius:9px;background:#087f5b;color:white;font-size:15px;margin-top:8px}
-.save-status:disabled{background:#999}
-.order-divider{border:0;border-top:1px solid #eee;margin:12px 0}
-footer{text-align:center;padding:20px;color:#777}
-@media(min-width:650px){.stats{grid-template-columns:repeat(3,1fr)}}
+
+.card h3{
+font-size:14px;
+margin:9px 0;
+}
+
+.number{
+font-size:22px;
+color:var(--green);
+font-weight:bold;
+overflow-wrap:anywhere;
+}
+
+.status{
+padding:12px;
+background:var(--light);
+color:var(--green);
+border-radius:9px;
+text-align:center;
+line-height:1.8;
+}
+
+.search,select{
+width:100%;
+padding:13px;
+border:1px solid #ddd;
+border-radius:9px;
+margin:8px 0;
+font-size:15px;
+background:white;
+}
+
+.user-card,.order-card,.courier-card{
+border:1px solid #e5e5e5;
+border-radius:12px;
+padding:14px;
+margin-top:12px;
+background:white;
+}
+
+.user-card h4,.order-card h4,.courier-card h4{
+margin:0 0 10px;
+color:var(--green);
+font-size:17px;
+overflow-wrap:anywhere;
+}
+
+.user-card p,.order-card p,.courier-card p{
+margin:8px 0;
+font-size:14px;
+line-height:1.8;
+overflow-wrap:anywhere;
+}
+
+.badge{
+display:inline-block;
+padding:6px 11px;
+border-radius:20px;
+background:var(--light);
+color:var(--green);
+font-size:12px;
+}
+
+.order-status{
+display:inline-block;
+padding:7px 12px;
+border-radius:20px;
+background:#fff3cd;
+color:#856404;
+font-size:13px;
+margin:5px 0;
+}
+
+.empty{
+text-align:center;
+color:#777;
+padding:22px;
+line-height:1.8;
+}
+
+.logout{
+width:100%;
+padding:14px;
+border:0;
+border-radius:9px;
+background:#c0392b;
+color:white;
+font-size:16px;
+margin-top:15px;
+cursor:pointer;
+}
+
+.save-status{
+width:100%;
+padding:12px;
+border:0;
+border-radius:9px;
+background:var(--green);
+color:white;
+font-size:15px;
+margin-top:8px;
+cursor:pointer;
+}
+
+.save-status:disabled{
+background:#999;
+}
+
+.order-divider{
+border:0;
+border-top:1px solid #eee;
+margin:12px 0;
+}
+
+.finance-grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+margin:15px 0;
+}
+
+.finance-box{
+background:#f2f8f5;
+border:1px solid #dceee4;
+border-radius:13px;
+padding:15px 10px;
+text-align:center;
+}
+
+.finance-box small{
+display:block;
+color:#68766e;
+margin-bottom:9px;
+font-size:12px;
+}
+
+.finance-box strong{
+display:block;
+font-size:21px;
+color:var(--green);
+overflow-wrap:anywhere;
+}
+
+.money{
+color:var(--green);
+font-weight:bold;
+}
+
+.courier-card{
+border-right:4px solid var(--green);
+}
+
+.courier-card .courier-total{
+font-size:22px;
+font-weight:bold;
+color:var(--green);
+margin:12px 0;
+}
+
+.courier-orders{
+background:#f7faf8;
+padding:11px;
+border-radius:9px;
+margin-top:10px;
+}
+
+.courier-orders p{
+border-bottom:1px solid #e5eee8;
+padding-bottom:8px;
+}
+
+.courier-orders p:last-child{
+border-bottom:0;
+}
+
+.small-note{
+background:#fff8e5;
+color:#785d16;
+border:1px solid #f3e4b4;
+padding:12px;
+border-radius:10px;
+font-size:13px;
+line-height:1.8;
+margin:12px 0;
+}
+
+footer{
+text-align:center;
+padding:20px;
+color:#777;
+}
+
+@media(min-width:650px){
+.stats{grid-template-columns:repeat(3,1fr)}
+.finance-grid{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 </head>
 
@@ -40,34 +273,151 @@ footer{text-align:center;padding:20px;color:#777}
 
 <header>
 <h1>🛒 سِلّتي</h1>
-<p>لوحة الإدارة العامة</p>
+<p>لوحة الإدارة العامة والمالية</p>
 </header>
 
 <div class="container">
 
 <div class="welcome">
 <h2>مرحباً بك في إدارة سِلّتي 👋</h2>
-<p>مركز التحكم والإشراف على التطبيق.</p>
+<p>مركز التحكم والإشراف والمتابعة المالية للتطبيق.</p>
 </div>
 
+
+<!-- الإحصائيات العامة -->
+
 <div class="stats">
-<div class="card"><div class="icon">🏪</div><h3>المتاجر</h3><div class="number" id="storesCount">...</div></div>
-<div class="card"><div class="icon">📦</div><h3>الطلبات</h3><div class="number" id="ordersCount">...</div></div>
-<div class="card"><div class="icon">👥</div><h3>المستخدمون</h3><div class="number" id="usersCount">...</div></div>
-<div class="card"><div class="icon">🚚</div><h3>المناديب</h3><div class="number" id="couriersCount">...</div></div>
-<div class="card"><div class="icon">🛍️</div><h3>المنتجات</h3><div class="number" id="productsCount">...</div></div>
-<div class="card"><div class="icon">💰</div><h3>العمولات</h3><div class="number" id="commissionCount">...</div></div>
+
+<div class="card">
+<div class="icon">🏪</div>
+<h3>المتاجر</h3>
+<div class="number" id="storesCount">...</div>
 </div>
+
+<div class="card">
+<div class="icon">📦</div>
+<h3>الطلبات</h3>
+<div class="number" id="ordersCount">...</div>
+</div>
+
+<div class="card">
+<div class="icon">👥</div>
+<h3>المستخدمون</h3>
+<div class="number" id="usersCount">...</div>
+</div>
+
+<div class="card">
+<div class="icon">🚚</div>
+<h3>المناديب</h3>
+<div class="number" id="couriersCount">...</div>
+</div>
+
+<div class="card">
+<div class="icon">🛍️</div>
+<h3>المنتجات</h3>
+<div class="number" id="productsCount">...</div>
+</div>
+
+<div class="card">
+<div class="icon">💰</div>
+<h3>إجمالي العمولات</h3>
+<div class="number" id="commissionCount">...</div>
+</div>
+
+</div>
+
+
+<!-- حالة النظام -->
 
 <div class="section">
 <h3>📊 حالة النظام</h3>
-<div class="status" id="systemStatus">جارٍ الاتصال...</div>
+<div class="status" id="systemStatus">
+جارٍ الاتصال...
+</div>
 </div>
 
+
+<!-- المركز المالي -->
+
 <div class="section">
+
+<h2>💰 المركز المالي للمندوبين</h2>
+
+<p>
+متابعة عمولات التوصيل المسجلة في الطلبات المكتملة.
+</p>
+
+<div class="finance-grid">
+
+<div class="finance-box">
+<small>إجمالي العمولات</small>
+<strong id="financeTotal">0 ج</strong>
+</div>
+
+<div class="finance-box">
+<small>عدد عمليات التسليم</small>
+<strong id="financeDeliveries">0</strong>
+</div>
+
+<div class="finance-box">
+<small>متوسط العمولة للطلب</small>
+<strong id="financeAverage">0 ج</strong>
+</div>
+
+</div>
+
+<div class="small-note">
+ℹ️ تُحسب العمولات من الحقل commissionAmount في الطلبات التي حالتها «تم التسليم».
+هذه الصفحة تعرض المستحقات المسجلة، ولا تسجل عمليات صرف أو خصم.
+</div>
+
+<h3>🚚 كشف حساب المندوبين</h3>
+
+<input
+id="searchCourier"
+class="search"
+type="search"
+placeholder="ابحث باسم المندوب أو رقم حسابه"
+>
+
+<div id="couriersFinance">
+<div class="empty">جارٍ تحميل البيانات المالية...</div>
+</div>
+
+</div>
+
+
+<!-- سجل العمولات -->
+
+<div class="section">
+
+<h3>🧾 سجل عمولات التوصيل</h3>
+
+<select id="commissionFilter">
+<option value="all">جميع عمليات التسليم</option>
+<option value="3000">عمولة 3000 جنيه</option>
+<option value="other">عمولات أخرى</option>
+</select>
+
+<div id="commissionRecords">
+<div class="empty">جارٍ تحميل سجل العمولات...</div>
+</div>
+
+</div>
+
+
+<!-- إدارة المستخدمين -->
+
+<div class="section">
+
 <h3>👥 إدارة المستخدمين</h3>
 
-<input id="searchUser" class="search" type="search" placeholder="ابحث بالبريد أو الاسم">
+<input
+id="searchUser"
+class="search"
+type="search"
+placeholder="ابحث بالبريد أو الاسم"
+>
 
 <select id="filterRole">
 <option value="all">جميع المستخدمين</option>
@@ -77,13 +427,25 @@ footer{text-align:center;padding:20px;color:#777}
 <option value="admin">المديرون</option>
 </select>
 
-<div id="usersList"><div class="empty">جارٍ التحميل...</div></div>
+<div id="usersList">
+<div class="empty">جارٍ التحميل...</div>
 </div>
 
+</div>
+
+
+<!-- إدارة الطلبات -->
+
 <div class="section">
+
 <h3>📦 إدارة جميع الطلبات</h3>
 
-<input id="searchOrder" class="search" type="search" placeholder="ابحث برقم الطلب أو اسم الزبون أو الهاتف">
+<input
+id="searchOrder"
+class="search"
+type="search"
+placeholder="ابحث برقم الطلب أو اسم الزبون أو الهاتف"
+>
 
 <select id="filterOrderStatus">
 <option value="all">جميع حالات الطلبات</option>
@@ -94,14 +456,23 @@ footer{text-align:center;padding:20px;color:#777}
 <option value="ملغي">ملغي</option>
 </select>
 
-<div id="ordersList"><div class="empty">جارٍ تحميل الطلبات...</div></div>
+<div id="ordersList">
+<div class="empty">جارٍ تحميل الطلبات...</div>
 </div>
 
-<button class="logout" id="logoutBtn">تسجيل الخروج</button>
+</div>
+
+
+<button class="logout" id="logoutBtn">
+تسجيل الخروج
+</button>
 
 </div>
 
-<footer>جميع الحقوق محفوظة © سِلّتي 2026</footer>
+<footer>
+جميع الحقوق محفوظة © سِلّتي 2026
+</footer>
+
 
 <script type="module">
 
@@ -124,11 +495,16 @@ serverTimestamp
 
 const $=id=>document.getElementById(id);
 
+const COMMISSION_DEFAULT=3000;
+
 let allUsers=[];
 let allOrders=[];
 let allStores=[];
+
 let unsubscribers=[];
+
 let isAdminVerified=false;
+
 
 const allowedStatuses=[
 "جديد",
@@ -140,27 +516,41 @@ const allowedStatuses=[
 
 
 function stopListeners(){
+
 unsubscribers.forEach(fn=>fn());
+
 unsubscribers=[];
+
 }
 
 
 function showError(message){
+
 $("systemStatus").textContent=message;
+
 $("systemStatus").style.background="#fdecea";
+
 $("systemStatus").style.color="#b42318";
+
 }
 
 
 function watchCollection(name,callback){
 
 const unsubscribe=onSnapshot(
+
 collection(db,name),
+
 snapshot=>callback(snapshot),
-error=>showError("خطأ في تحميل "+name+": "+error.message)
+
+error=>showError(
+"خطأ في تحميل "+name+": "+error.message
+)
+
 );
 
 unsubscribers.push(unsubscribe);
+
 }
 
 
@@ -174,6 +564,7 @@ admin:"مدير"
 };
 
 return names[role]||"غير محدد";
+
 }
 
 
@@ -184,33 +575,63 @@ return fallback;
 }
 
 return String(value);
+
+}
+
+
+function money(value){
+
+return Number(value||0).toLocaleString("en-US")+" جنيه";
+
 }
 
 
 function getStoreName(storeId){
 
-const store=allStores.find(item=>item.id===storeId);
+const store=allStores.find(
+item=>String(item.id)===String(storeId)
+);
 
 return store?safeText(store.name):"متجر غير معروف";
+
 }
 
 
+function getCourierName(uid){
+
+const courier=allUsers.find(
+user=>user.uid===uid
+);
+
+return courier?.name||"مندوب سِلّتي";
+
+}
+
+
+// =====================================
 // المستخدمون
+// =====================================
 
 function renderUsers(){
 
 const search=$("searchUser").value.trim().toLowerCase();
+
 const role=$("filterRole").value;
 
 const filtered=allUsers.filter(user=>{
 
 const email=String(user.email||"").toLowerCase();
+
 const name=String(user.name||"").toLowerCase();
 
-return (email.includes(search)||name.includes(search))
-&&(role==="all"||user.role===role);
+return(
+email.includes(search)||name.includes(search)
+)&&(
+role==="all"||user.role===role
+);
 
 });
+
 
 $("usersList").innerHTML="";
 
@@ -220,24 +641,32 @@ $("usersList").innerHTML=
 '<div class="empty">لا توجد حسابات مطابقة.</div>';
 
 return;
+
 }
+
 
 filtered.forEach(user=>{
 
 const card=document.createElement("div");
+
 card.className="user-card";
 
 const title=document.createElement("h4");
+
 title.textContent=user.name||"مستخدم سِلّتي";
 
 const email=document.createElement("p");
+
 email.textContent="البريد: "+safeText(user.email);
 
 const badge=document.createElement("span");
+
 badge.className="badge";
+
 badge.textContent=roleName(user.role);
 
 const uid=document.createElement("p");
+
 uid.textContent="رقم الحساب: "+user.uid;
 
 card.append(title,email,badge,uid);
@@ -249,14 +678,18 @@ $("usersList").appendChild(card);
 }
 
 
-// ترتيب الطلبات
+// =====================================
+// التواريخ
+// =====================================
 
 function dateValue(value){
 
 if(!value)return 0;
 
 if(typeof value.toMillis==="function"){
+
 return value.toMillis();
+
 }
 
 if(typeof value==="number")return value;
@@ -278,36 +711,418 @@ dateValue(order.deliveryDate)
 }
 
 
+function dateText(value){
+
+if(!value)return "غير مسجل";
+
+if(typeof value==="string")return value;
+
+if(typeof value.toDate==="function"){
+
+return value.toDate().toLocaleString("ar");
+
+}
+
+if(typeof value==="number"){
+
+return new Date(value).toLocaleString("ar");
+
+}
+
+return "غير مسجل";
+
+}
+
+
+// =====================================
+// الحسابات المالية للمندوبين
+// =====================================
+
+function deliveredOrders(){
+
+return allOrders.filter(order=>
+order.status==="تم التسليم"
+);
+
+}
+
+
+function renderFinance(){
+
+const delivered=deliveredOrders();
+
+let totalCommission=0;
+
+delivered.forEach(order=>{
+
+totalCommission+=Number(
+order.commissionAmount||0
+);
+
+});
+
+
+const deliveryCount=delivered.length;
+
+const average=deliveryCount?
+totalCommission/deliveryCount:0;
+
+
+$("financeTotal").textContent=money(totalCommission);
+
+$("financeDeliveries").textContent=
+deliveryCount.toLocaleString("en-US");
+
+$("financeAverage").textContent=
+money(Math.round(average));
+
+$("commissionCount").textContent=
+money(totalCommission);
+
+
+renderCouriersFinance();
+
+renderCommissionRecords();
+
+}
+
+
+// =====================================
+// كشف حساب كل مندوب
+// =====================================
+
+function renderCouriersFinance(){
+
+const search=$("searchCourier").value.trim().toLowerCase();
+
+const container=$("couriersFinance");
+
+container.innerHTML="";
+
+
+const courierUsers=allUsers.filter(
+user=>user.role==="courier"
+);
+
+
+const courierMap=new Map();
+
+
+courierUsers.forEach(user=>{
+
+courierMap.set(user.uid,{
+
+uid:user.uid,
+
+name:user.name||"مندوب سِلّتي",
+
+orders:[],
+
+total:0
+
+});
+
+});
+
+
+deliveredOrders().forEach(order=>{
+
+const uid=order.courierUid;
+
+if(!uid)return;
+
+
+if(!courierMap.has(uid)){
+
+courierMap.set(uid,{
+
+uid:uid,
+
+name:order.courierName||"مندوب غير مسجل",
+
+orders:[],
+
+total:0
+
+});
+
+}
+
+
+const courier=courierMap.get(uid);
+
+courier.orders.push(order);
+
+courier.total+=Number(
+order.commissionAmount||0
+);
+
+if(order.courierName){
+
+courier.name=order.courierName;
+
+}
+
+});
+
+
+let couriers=Array.from(courierMap.values());
+
+
+couriers=couriers.filter(courier=>{
+
+return(
+String(courier.name).toLowerCase().includes(search)||
+String(courier.uid).toLowerCase().includes(search)
+);
+
+});
+
+
+couriers.sort((a,b)=>b.total-a.total);
+
+
+if(!couriers.length){
+
+container.innerHTML=
+'<div class="empty">لا توجد بيانات للمندوبين.</div>';
+
+return;
+
+}
+
+
+couriers.forEach(courier=>{
+
+const card=document.createElement("div");
+
+card.className="courier-card";
+
+
+const title=document.createElement("h4");
+
+title.textContent="🚚 "+courier.name;
+
+
+const uid=document.createElement("p");
+
+uid.textContent="رقم حساب المندوب: "+courier.uid;
+
+
+const count=document.createElement("p");
+
+count.textContent=
+"عدد الطلبات المسلّمة: "+
+courier.orders.length;
+
+
+const total=document.createElement("div");
+
+total.className="courier-total";
+
+total.textContent=money(courier.total);
+
+
+const label=document.createElement("p");
+
+label.textContent="إجمالي العمولات المسجلة:";
+
+
+card.append(title,uid,count,label,total);
+
+
+const details=document.createElement("details");
+
+const summary=document.createElement("summary");
+
+summary.textContent="عرض تفاصيل الطلبات والعمولات";
+
+summary.style.cursor="pointer";
+
+summary.style.color="#087f5b";
+
+summary.style.padding="10px 0";
+
+details.appendChild(summary);
+
+
+const list=document.createElement("div");
+
+list.className="courier-orders";
+
+
+const sortedOrders=[...courier.orders].sort(
+(a,b)=>orderTime(b)-orderTime(a)
+);
+
+
+sortedOrders.forEach(order=>{
+
+const p=document.createElement("p");
+
+p.textContent=
+"طلب: "+order.id+
+" | العمولة: "+money(order.commissionAmount)+
+" | التاريخ: "+dateText(order.deliveryDate);
+
+list.appendChild(p);
+
+});
+
+
+details.appendChild(list);
+
+card.appendChild(details);
+
+container.appendChild(card);
+
+});
+
+}
+
+
+// =====================================
+// سجل العمولات
+// =====================================
+
+function renderCommissionRecords(){
+
+const container=$("commissionRecords");
+
+const filter=$("commissionFilter").value;
+
+container.innerHTML="";
+
+
+let records=deliveredOrders().filter(order=>{
+
+const amount=Number(order.commissionAmount||0);
+
+if(filter==="3000"){
+
+return amount===3000;
+
+}
+
+if(filter==="other"){
+
+return amount!==3000;
+
+}
+
+return true;
+
+});
+
+
+records.sort((a,b)=>orderTime(b)-orderTime(a));
+
+
+if(!records.length){
+
+container.innerHTML=
+'<div class="empty">لا توجد عمليات عمولة مسجلة.</div>';
+
+return;
+
+}
+
+
+records.forEach(order=>{
+
+const card=document.createElement("div");
+
+card.className="order-card";
+
+
+const title=document.createElement("h4");
+
+title.textContent="🧾 طلب رقم: "+order.id;
+
+
+const courier=document.createElement("p");
+
+courier.textContent=
+"المندوب: "+
+safeText(
+order.courierName,
+getCourierName(order.courierUid)
+);
+
+
+const amount=document.createElement("p");
+
+amount.className="money";
+
+amount.textContent=
+"العمولة: "+money(order.commissionAmount);
+
+
+const date=document.createElement("p");
+
+date.textContent=
+"تاريخ التسليم: "+dateText(order.deliveryDate);
+
+
+card.append(title,courier,amount,date);
+
+container.appendChild(card);
+
+});
+
+}
+
+
+// =====================================
 // الطلبات
+// =====================================
 
 function renderOrders(){
 
 if(!isAdminVerified)return;
 
+
 const search=$("searchOrder").value.trim().toLowerCase();
+
 const status=$("filterOrderStatus").value;
+
 
 const filtered=allOrders.filter(order=>{
 
 const searchable=[
-order.id,
-order.customerName,
-order.name,
-order.customerPhone,
-order.phone,
-order.storeId,
-order.courierName,
-order.status
-].map(value=>String(value||"").toLowerCase()).join(" ");
 
-return searchable.includes(search)
-&&(status==="all"||order.status===status);
+order.id,
+
+order.customerName,
+
+order.name,
+
+order.customerPhone,
+
+order.phone,
+
+order.storeId,
+
+order.courierName,
+
+order.status
+
+].map(value=>
+String(value||"").toLowerCase()
+).join(" ");
+
+
+return searchable.includes(search)&&
+(status==="all"||order.status===status);
 
 });
 
+
 filtered.sort((a,b)=>orderTime(b)-orderTime(a));
 
+
 $("ordersList").innerHTML="";
+
 
 if(!filtered.length){
 
@@ -315,42 +1130,64 @@ $("ordersList").innerHTML=
 '<div class="empty">لا توجد طلبات مطابقة.</div>';
 
 return;
+
 }
+
 
 filtered.forEach(order=>{
 
 const card=document.createElement("div");
+
 card.className="order-card";
 
+
 const title=document.createElement("h4");
+
 title.textContent="📦 طلب رقم: "+order.id;
 
+
 const state=document.createElement("div");
+
 state.className="order-status";
-state.textContent="الحالة الحالية: "+safeText(order.status);
+
+state.textContent=
+"الحالة الحالية: "+safeText(order.status);
+
 
 const details=[
-["👤 الزبون",order.customerName||order.name],
-["📞 الهاتف",order.customerPhone||order.phone],
-["📍 المنطقة",order.customerRegion||order.region],
-["🏠 العنوان",order.customerAddress||order.address],
+
+["👤 الزبون",order.customer?.name||order.customerName||order.name],
+
+["📞 الهاتف",order.customer?.phone||order.customerPhone||order.phone],
+
+["📍 المنطقة",order.customer?.region||order.customerRegion||order.region],
+
+["🏠 العنوان",order.customer?.address||order.customerAddress||order.address],
+
 ["🏪 المتجر",getStoreName(order.storeId)],
+
 ["💵 قيمة الطلب",order.total??order.totalAmount??order.grandTotal??order.totalPrice],
+
 ["🚚 المندوب",order.courierName],
+
 ["💰 العمولة",order.commissionAmount],
-["📝 الملاحظة",order.customerNote||order.note]
+
+["📝 الملاحظة",order.customer?.note||order.customerNote||order.note]
+
 ];
 
+
 card.append(title,state);
+
 
 details.forEach(([label,value])=>{
 
 const p=document.createElement("p");
 
+
 if(label==="💰 العمولة"){
 
-p.textContent=label+": "+
-Number(value||0).toLocaleString("en-US")+" جنيه";
+p.textContent=label+": "+money(value);
 
 }else{
 
@@ -361,38 +1198,49 @@ label==="📝 الملاحظة"?"لا توجد":"غير متوفر"
 
 }
 
+
 card.appendChild(p);
 
 });
 
+
 const divider=document.createElement("hr");
+
 divider.className="order-divider";
+
 card.appendChild(divider);
 
 
-// التدخل الإداري
-
 const label=document.createElement("p");
+
 label.textContent="🛠️ التدخل الإداري: تغيير حالة الطلب";
+
 card.appendChild(label);
 
+
 const select=document.createElement("select");
+
 select.className="search";
+
 
 allowedStatuses.forEach(value=>{
 
 const option=document.createElement("option");
 
 option.value=value;
+
 option.textContent=value;
 
 if(value===order.status){
+
 option.selected=true;
+
 }
 
 select.appendChild(option);
 
 });
+
 
 card.appendChild(select);
 
@@ -400,6 +1248,7 @@ card.appendChild(select);
 const button=document.createElement("button");
 
 button.className="save-status";
+
 button.textContent="حفظ الحالة الجديدة";
 
 
@@ -407,46 +1256,55 @@ button.onclick=async()=>{
 
 const newStatus=select.value;
 
+
 if(newStatus===order.status){
 
 alert("الحالة المختارة هي الحالة الحالية بالفعل.");
+
 return;
 
 }
+
 
 const confirmed=confirm(
 "هل تريد تغيير حالة الطلب إلى: "+newStatus+"؟"
 );
 
+
 if(!confirmed)return;
 
+
 button.disabled=true;
+
 button.textContent="جارٍ الحفظ والتسجيل...";
+
 
 try{
 
-// إنشاء رقم خاص بسجل الرقابة
 
 const logRef=doc(collection(db,"adminLogs"));
 
 const orderRef=doc(db,"orders",order.id);
 
-// تنفيذ تحديث الطلب وسجل الرقابة معاً
 
 const batch=writeBatch(db);
+
 
 batch.update(orderRef,{
 
 status:newStatus,
+
 lastAdminLogId:logRef.id
 
 });
+
 
 batch.set(logRef,{
 
 orderId:order.id,
 
 oldStatus:order.status||"غير محدد",
+
 newStatus:newStatus,
 
 changedBy:auth.currentUser.uid,
@@ -459,11 +1317,14 @@ changedAt:serverTimestamp()
 
 });
 
+
 await batch.commit();
 
+
 alert(
-"تم تحديث حالة الطلب وتسجيل العملية في سجل الرقابة الإدارية بنجاح."
+"تم تحديث حالة الطلب وتسجيل العملية بنجاح."
 );
+
 
 }catch(error){
 
@@ -477,6 +1338,7 @@ alert(
 }finally{
 
 button.disabled=false;
+
 button.textContent="حفظ الحالة الجديدة";
 
 }
@@ -493,35 +1355,48 @@ $("ordersList").appendChild(card);
 }
 
 
+// =====================================
 // التحقق من المدير
+// =====================================
 
 onAuthStateChanged(auth,async user=>{
 
 stopListeners();
+
 isAdminVerified=false;
+
 
 if(!user){
 
 location.href="login.html";
+
 return;
 
 }
 
+
 try{
+
 
 const adminSnapshot=await getDoc(
 doc(db,"users",user.uid)
 );
 
-if(!adminSnapshot.exists()||
-adminSnapshot.data().role!=="admin"){
+
+if(
+!adminSnapshot.exists()||
+adminSnapshot.data().role!=="admin"
+){
 
 showError("هذا الحساب لا يملك صلاحية المدير.");
+
 return;
 
 }
 
+
 isAdminVerified=true;
+
 
 $("systemStatus").textContent=
 "تم التحقق من المدير. جارٍ تحميل البيانات...";
@@ -533,12 +1408,15 @@ watchCollection("stores",snapshot=>{
 
 $("storesCount").textContent=snapshot.size;
 
+
 allStores=snapshot.docs.map(item=>({
 
-id:item.id,
-...item.data()
+...item.data(),
+
+id:item.id
 
 }));
+
 
 renderOrders();
 
@@ -551,31 +1429,19 @@ watchCollection("orders",snapshot=>{
 
 $("ordersCount").textContent=snapshot.size;
 
+
 allOrders=snapshot.docs.map(item=>({
 
-id:item.id,
-...item.data()
+...item.data(),
+
+id:item.id
 
 }));
 
-let total=0;
-
-snapshot.forEach(item=>{
-
-const data=item.data();
-
-if(data.status==="تم التسليم"){
-
-total+=Number(data.commissionAmount||0);
-
-}
-
-});
-
-$("commissionCount").textContent=
-total.toLocaleString("en-US")+" ج";
 
 renderOrders();
+
+renderFinance();
 
 });
 
@@ -586,17 +1452,23 @@ watchCollection("users",snapshot=>{
 
 $("usersCount").textContent=snapshot.size;
 
+
 allUsers=snapshot.docs.map(item=>({
 
-uid:item.id,
-...item.data()
+...item.data(),
+
+uid:item.id
 
 }));
+
 
 $("couriersCount").textContent=
 allUsers.filter(user=>user.role==="courier").length;
 
+
 renderUsers();
+
+renderCouriersFinance();
 
 });
 
@@ -613,27 +1485,50 @@ $("productsCount").textContent=snapshot.size;
 $("systemStatus").textContent=
 "متصل بالسحابة بنجاح. البيانات تتحدث تلقائياً.";
 
+
 }catch(error){
 
-showError("تعذر تحميل البيانات: "+error.message);
+showError(
+"تعذر تحميل البيانات: "+error.message
+);
 
 }
 
 });
 
 
+// =====================================
 // البحث والتصفية
+// =====================================
 
-$("searchUser").addEventListener("input",renderUsers);
+$("searchUser").addEventListener(
+"input",renderUsers
+);
 
-$("filterRole").addEventListener("change",renderUsers);
+$("filterRole").addEventListener(
+"change",renderUsers
+);
 
-$("searchOrder").addEventListener("input",renderOrders);
+$("searchOrder").addEventListener(
+"input",renderOrders
+);
 
-$("filterOrderStatus").addEventListener("change",renderOrders);
+$("filterOrderStatus").addEventListener(
+"change",renderOrders
+);
+
+$("searchCourier").addEventListener(
+"input",renderCouriersFinance
+);
+
+$("commissionFilter").addEventListener(
+"change",renderCommissionRecords
+);
 
 
+// =====================================
 // تسجيل الخروج
+// =====================================
 
 $("logoutBtn").onclick=async()=>{
 
@@ -646,6 +1541,8 @@ location.href="login.html";
 };
 
 </script>
+
 <script src="bottom-nav.js" defer></script>
+
 </body>
 </html>
