@@ -1,13 +1,8 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-
-<head>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>إدارة سِلّتي</title>
-<meta name="theme-color" content="#075b43">
-
-<style>
+<meta name="theme-color" content="#075b43"><style>
 *{box-sizing:border-box}
 
 :root{
@@ -256,6 +251,44 @@ line-height:1.8;
 margin:12px 0;
 }
 
+.security-box{
+border-right:4px solid var(--green);
+}
+
+.security-log{
+border:1px solid #e1ebe5;
+border-radius:12px;
+padding:14px;
+margin-top:12px;
+background:#fbfdfb;
+}
+
+.security-log h4{
+color:var(--green);
+margin:0 0 12px;
+font-size:16px;
+}
+
+.security-log p{
+font-size:13px;
+line-height:1.8;
+margin:7px 0;
+overflow-wrap:anywhere;
+}
+
+.security-ok{
+color:#087f5b;
+}
+
+.security-error{
+color:#b42318;
+}
+
+.security-time{
+color:#66736b;
+font-size:12px;
+}
+
 footer{
 text-align:center;
 padding:20px;
@@ -266,158 +299,94 @@ color:#777;
 .stats{grid-template-columns:repeat(3,1fr)}
 .finance-grid{grid-template-columns:repeat(3,1fr)}
 }
-</style>
-</head>
-
-<body>
-
-<header>
+</style></head><body><header>
 <h1>🛒 سِلّتي</h1>
 <p>لوحة الإدارة العامة والمالية</p>
-</header>
-
-<div class="container">
-
-<div class="welcome">
+</header><div class="container"><div class="welcome">
 <h2>مرحباً بك في إدارة سِلّتي 👋</h2>
 <p>مركز التحكم والإشراف والمتابعة المالية للتطبيق.</p>
-</div>
-
-
-<!-- الإحصائيات العامة -->
-
-<div class="stats">
-
-<div class="card">
+</div><!-- الإحصائيات العامة --><div class="stats"><div class="card">
 <div class="icon">🏪</div>
 <h3>المتاجر</h3>
 <div class="number" id="storesCount">...</div>
-</div>
-
-<div class="card">
+</div><div class="card">
 <div class="icon">📦</div>
 <h3>الطلبات</h3>
 <div class="number" id="ordersCount">...</div>
-</div>
-
-<div class="card">
+</div><div class="card">
 <div class="icon">👥</div>
 <h3>المستخدمون</h3>
 <div class="number" id="usersCount">...</div>
-</div>
-
-<div class="card">
+</div><div class="card">
 <div class="icon">🚚</div>
 <h3>المناديب</h3>
 <div class="number" id="couriersCount">...</div>
-</div>
-
-<div class="card">
+</div><div class="card">
 <div class="icon">🛍️</div>
 <h3>المنتجات</h3>
 <div class="number" id="productsCount">...</div>
-</div>
-
-<div class="card">
+</div><div class="card">
 <div class="icon">💰</div>
 <h3>إجمالي العمولات</h3>
 <div class="number" id="commissionCount">...</div>
-</div>
-
-</div>
-
-
-<!-- حالة النظام -->
-
-<div class="section">
+</div></div><!-- حالة النظام --><div class="section">
 <h3>📊 حالة النظام</h3>
 <div class="status" id="systemStatus">
 جارٍ الاتصال...
 </div>
-</div>
-
-
-<!-- المركز المالي -->
-
-<div class="section">
-
-<h2>💰 المركز المالي للمندوبين</h2>
-
-<p>
+</div><!-- مركز الأمان والحماية --><div class="section" id="securityCenter"><h2>🔐 مركز الأمان والحماية</h2><p>
+مراقبة حالة الاتصال والتحقق من صلاحية المدير ومتابعة العمليات الإدارية.
+</p><div class="finance-grid"><div class="finance-box security-box">
+<small>اتصال قاعدة البيانات</small>
+<strong id="securityConnection">جارٍ الفحص...</strong>
+</div><div class="finance-box security-box">
+<small>صلاحية المدير</small>
+<strong id="securityAdmin">جارٍ التحقق...</strong>
+</div><div class="finance-box security-box">
+<small>سجلات العمليات</small>
+<strong id="securityLogsCount">0</strong>
+</div></div><div class="small-note">
+🔒 يعرض هذا المركز آخر 20 عملية إدارية مسجلة في قاعدة البيانات.
+تُسجل العمليات التي تنفذ من لوحة الإدارة، ولا يمثل ذلك مراقبة شاملة لمحاولات الدخول الفاشلة.
+</div><h3>🛡️ سجل العمليات الإدارية</h3><div id="securityLogs">
+<div class="empty">جارٍ تحميل سجلات الأمان...</div>
+</div></div><!-- المركز المالي --><div class="section"><h2>💰 المركز المالي للمندوبين</h2><p>
 متابعة عمولات التوصيل المسجلة في الطلبات المكتملة.
-</p>
-
-<div class="finance-grid">
-
-<div class="finance-box">
+</p><div class="finance-grid"><div class="finance-box">
 <small>إجمالي العمولات</small>
 <strong id="financeTotal">0 ج</strong>
-</div>
-
-<div class="finance-box">
+</div><div class="finance-box">
 <small>عدد عمليات التسليم</small>
 <strong id="financeDeliveries">0</strong>
-</div>
-
-<div class="finance-box">
+</div><div class="finance-box">
 <small>متوسط العمولة للطلب</small>
 <strong id="financeAverage">0 ج</strong>
-</div>
-
-</div>
-
-<div class="small-note">
+</div></div><div class="small-note">
 ℹ️ تُحسب العمولات من الحقل commissionAmount في الطلبات التي حالتها «تم التسليم».
 هذه الصفحة تعرض المستحقات المسجلة، ولا تسجل عمليات صرف أو خصم.
-</div>
-
-<h3>🚚 كشف حساب المندوبين</h3>
-
-<input
+</div><h3>🚚 كشف حساب المندوبين</h3><input
 id="searchCourier"
 class="search"
 type="search"
 placeholder="ابحث باسم المندوب أو رقم حسابه"
->
+
+«»
 
 <div id="couriersFinance">
 <div class="empty">جارٍ تحميل البيانات المالية...</div>
-</div>
-
-</div>
-
-
-<!-- سجل العمولات -->
-
-<div class="section">
-
-<h3>🧾 سجل عمولات التوصيل</h3>
-
-<select id="commissionFilter">
+</div></div><!-- سجل العمولات --><div class="section"><h3>🧾 سجل عمولات التوصيل</h3><select id="commissionFilter">
 <option value="all">جميع عمليات التسليم</option>
 <option value="3000">عمولة 3000 جنيه</option>
 <option value="other">عمولات أخرى</option>
-</select>
-
-<div id="commissionRecords">
+</select><div id="commissionRecords">
 <div class="empty">جارٍ تحميل سجل العمولات...</div>
-</div>
-
-</div>
-
-
-<!-- إدارة المستخدمين -->
-
-<div class="section">
-
-<h3>👥 إدارة المستخدمين</h3>
-
-<input
+</div></div><!-- إدارة المستخدمين --><div class="section"><h3>👥 إدارة المستخدمين</h3><input
 id="searchUser"
 class="search"
 type="search"
 placeholder="ابحث بالبريد أو الاسم"
->
+
+«»
 
 <select id="filterRole">
 <option value="all">جميع المستخدمين</option>
@@ -425,27 +394,15 @@ placeholder="ابحث بالبريد أو الاسم"
 <option value="merchant">التجار</option>
 <option value="courier">المناديب</option>
 <option value="admin">المديرون</option>
-</select>
-
-<div id="usersList">
+</select><div id="usersList">
 <div class="empty">جارٍ التحميل...</div>
-</div>
-
-</div>
-
-
-<!-- إدارة الطلبات -->
-
-<div class="section">
-
-<h3>📦 إدارة جميع الطلبات</h3>
-
-<input
+</div></div><!-- إدارة الطلبات --><div class="section"><h3>📦 إدارة جميع الطلبات</h3><input
 id="searchOrder"
 class="search"
 type="search"
 placeholder="ابحث برقم الطلب أو اسم الزبون أو الهاتف"
->
+
+«»
 
 <select id="filterOrderStatus">
 <option value="all">جميع حالات الطلبات</option>
@@ -454,27 +411,13 @@ placeholder="ابحث برقم الطلب أو اسم الزبون أو الها
 <option value="جاهز للتسليم">جاهز للتسليم</option>
 <option value="تم التسليم">تم التسليم</option>
 <option value="ملغي">ملغي</option>
-</select>
-
-<div id="ordersList">
+</select><div id="ordersList">
 <div class="empty">جارٍ تحميل الطلبات...</div>
-</div>
-
-</div>
-
-
-<button class="logout" id="logoutBtn">
+</div></div><button class="logout" id="logoutBtn">
 تسجيل الخروج
-</button>
-
-</div>
-
-<footer>
+</button></div><footer>
 جميع الحقوق محفوظة © سِلّتي 2026
-</footer>
-
-
-<script type="module">
+</footer><script type="module">
 
 import {auth,db} from "./firebase.js";
 
@@ -489,7 +432,10 @@ getDoc,
 collection,
 onSnapshot,
 writeBatch,
-serverTimestamp
+serverTimestamp,
+query,
+orderBy,
+limit
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 
@@ -604,6 +550,140 @@ user=>user.uid===uid
 );
 
 return courier?.name||"مندوب سِلّتي";
+
+}
+
+
+// =====================================
+// مركز الأمان والحماية
+// =====================================
+
+function renderSecurityLogs(snapshot){
+
+const container=$("securityLogs");
+
+container.innerHTML="";
+
+$("securityLogsCount").textContent=
+snapshot.size.toLocaleString("en-US");
+
+if(!snapshot.size){
+
+container.innerHTML=
+'<div class="empty">لا توجد عمليات إدارية مسجلة حتى الآن.</div>';
+
+return;
+
+}
+
+snapshot.docs.forEach(item=>{
+
+const log=item.data();
+
+const card=document.createElement("div");
+
+card.className="security-log";
+
+const title=document.createElement("h4");
+
+title.textContent="🛡️ عملية إدارية مسجلة";
+
+const order=document.createElement("p");
+
+order.textContent=
+"رقم الطلب: "+safeText(log.orderId);
+
+const oldStatus=document.createElement("p");
+
+oldStatus.textContent=
+"الحالة السابقة: "+safeText(log.oldStatus);
+
+const newStatus=document.createElement("p");
+
+newStatus.textContent=
+"الحالة الجديدة: "+safeText(log.newStatus);
+
+const admin=document.createElement("p");
+
+admin.textContent=
+"البريد الإداري: "+safeText(log.changedByEmail);
+
+const uid=document.createElement("p");
+
+uid.textContent=
+"معرّف المدير: "+safeText(log.changedBy);
+
+const date=document.createElement("p");
+
+date.className="security-time";
+
+date.textContent=
+"وقت العملية: "+dateText(log.changedAt);
+
+const badge=document.createElement("span");
+
+badge.className="badge";
+
+badge.textContent="تم تسجيل العملية";
+
+card.append(
+title,
+order,
+oldStatus,
+newStatus,
+admin,
+uid,
+date,
+badge
+);
+
+container.appendChild(card);
+
+});
+
+}
+
+
+function watchSecurityLogs(){
+
+const logsQuery=query(
+collection(db,"adminLogs"),
+orderBy("changedAt","desc"),
+limit(20)
+);
+
+const unsubscribe=onSnapshot(
+
+logsQuery,
+
+snapshot=>{
+
+renderSecurityLogs(snapshot);
+
+$("securityConnection").textContent="متصل ✅";
+
+$("securityConnection").className="security-ok";
+
+},
+
+error=>{
+
+console.error("Security logs error:",error);
+
+$("securityConnection").textContent="تعذر الاتصال ⚠️";
+
+$("securityConnection").className="security-error";
+
+$("securityLogs").innerHTML=
+'<div class="empty">تعذر تحميل سجل العمليات: '+
+safeText(error.message)+
+'</div>';
+
+}
+
+);
+
+unsubscribers.push(unsubscribe);
 
 }
 
@@ -1356,7 +1436,7 @@ $("ordersList").appendChild(card);
 
 
 // =====================================
-// التحقق من المدير
+// التحقق من المدير وتشغيل النظام
 // =====================================
 
 onAuthStateChanged(auth,async user=>{
@@ -1390,6 +1470,10 @@ adminSnapshot.data().role!=="admin"
 
 showError("هذا الحساب لا يملك صلاحية المدير.");
 
+$("securityAdmin").textContent="غير مصرح ❌";
+
+$("securityAdmin").className="security-error";
+
 return;
 
 }
@@ -1397,9 +1481,18 @@ return;
 
 isAdminVerified=true;
 
+$("securityAdmin").textContent="مدير موثّق ✅";
+
+$("securityAdmin").className="security-ok";
+
 
 $("systemStatus").textContent=
 "تم التحقق من المدير. جارٍ تحميل البيانات...";
+
+
+// تشغيل سجل الأمان
+
+watchSecurityLogs();
 
 
 // المتاجر
@@ -1482,6 +1575,11 @@ $("productsCount").textContent=snapshot.size;
 });
 
 
+$("securityConnection").textContent="متصل ✅";
+
+$("securityConnection").className="security-ok";
+
+
 $("systemStatus").textContent=
 "متصل بالسحابة بنجاح. البيانات تتحدث تلقائياً.";
 
@@ -1491,6 +1589,12 @@ $("systemStatus").textContent=
 showError(
 "تعذر تحميل البيانات: "+error.message
 );
+
+$("securityConnection").textContent="خطأ في الاتصال ❌";
+
+$("securityConnection").className="security-error";
+
+console.error("Admin initialization error:",error);
 
 }
 
@@ -1540,9 +1644,5 @@ location.href="login.html";
 
 };
 
-</script>
-
-<script src="bottom-nav.js" defer></script>
-
-</body>
+</script><script src="bottom-nav.js" defer></script></body>
 </html>
