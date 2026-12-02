@@ -285,6 +285,7 @@ let knownSecurityEventIds=new Set();
 function stopListeners(){
 unsubscribers.forEach(fn=>fn());
 unsubscribers=[];
+
 }
 
 function showError(message){
@@ -300,6 +301,17 @@ callback,
 error=>showError("خطأ في تحميل "+name+": "+error.message)
 );
 unsubscribers.push(unsub);
+}function showSuccessEffect(message, important = false){
+    if(!window.SilatiEffects){
+        alert(message);
+        return;
+    }
+
+    if(important){
+        window.SilatiEffects.celebrate(message);
+    }else{
+        window.SilatiEffects.success(message);
+    }
 }
 
 function roleName(role){
@@ -1075,7 +1087,9 @@ createdAt:serverTimestamp()
 
 await batch.commit();
 
-alert("تم تغيير الصلاحية وتسجيل الحدث الأمني بنجاح.");
+showSuccessEffect(
+    "تم تغيير صلاحية المستخدم وتسجيل العملية في السجل الأمني بنجاح."
+);
 
 }catch(error){
 
@@ -1438,8 +1452,18 @@ createdAt:serverTimestamp()
 
 await batch.commit();
 
-alert("تم تحديث الطلب وتسجيل العملية في السجلين بنجاح.");
-
+if(newStatus === "تم التسليم"){
+    showSuccessEffect(
+        "اكتمل تسليم الطلب رقم " + order.id +
+        " وتم تسجيل العملية بنجاح. أحسنت!",
+        true
+    );
+}else{
+    showSuccessEffect(
+        "تم تحديث حالة الطلب رقم " + order.id +
+        " وتسجيل العملية في السجلين بنجاح."
+    );
+}
 }catch(error){
 
 console.error("Admin order update error:",error);
@@ -1616,16 +1640,6 @@ location.href="login.html";
 
 </script><script src="bottom-nav.js" defer></script>
 <script src="./success-effects.js"></script>
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    if (window.SilatiEffects) {
-        SilatiEffects.celebrate(
-            "تم تشغيل نظام مؤثرات النجاح في سِلّتي بنجاح!"
-        );
-    } else {
-        alert("لم يتم تحميل نظام مؤثرات النجاح.");
-    }
-});
-</script>
+
 </body>
 </html>
