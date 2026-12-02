@@ -1616,5 +1616,16 @@ location.href="login.html";
 
 </script><script src="bottom-nav.js" defer></script>
 <script src="./success-effects.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.SilatiEffects) {
+        SilatiEffects.celebrate(
+            "تم تشغيل نظام مؤثرات النجاح في سِلّتي بنجاح!"
+        );
+    } else {
+        alert("لم يتم تحميل نظام مؤثرات النجاح.");
+    }
+});
+</script>
 </body>
 </html>
