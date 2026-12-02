@@ -68,16 +68,47 @@ h2,h3{color:var(--green)}
 .security-alert.show{display:block;animation:slideIn .3s ease}
 .security-alert button{float:left;border:0;background:#ffffff25;color:white;border-radius:7px;padding:5px 9px}
 @keyframes slideIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+
+/* مركز الإشعارات الذكي */
+.notification-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0}
+.notification-stat{background:#f5faf7;border:1px solid #e0eee6;padding:14px 8px;border-radius:12px;text-align:center}
+.notification-stat small{display:block;color:#65736b;font-size:12px;margin-bottom:8px}
+.notification-stat strong{font-size:22px;color:var(--green)}
+.notification-tools{background:#f7faf8;border:1px solid #e4eee8;padding:12px;border-radius:12px;margin:12px 0}
+.notification-tools label{display:block;font-size:13px;font-weight:bold;margin-top:8px}
+.notification-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.notification-actions button{border:0;border-radius:9px;padding:11px;background:var(--green);color:white;font-size:13px;cursor:pointer}
+.notification-actions button.secondary{background:#e5eee8;color:#245c43}
+.notification-item{border:1px solid #e5ece7;border-radius:12px;padding:14px;margin-top:11px;background:#fff;border-right:4px solid #087f5b}
+.notification-item.merchant{border-right-color:#d69e24}
+.notification-item.order{border-right-color:#087f5b}
+.notification-item.delivered{border-right-color:#2471a3}
+.notification-item h4{margin:0 0 9px;color:var(--green);font-size:16px}
+.notification-item p{font-size:13px;line-height:1.8;margin:6px 0;overflow-wrap:anywhere}
+.notification-item small{color:#748078;font-size:11px}
+.notification-tag{display:inline-block;padding:5px 9px;border-radius:20px;background:#e8f5ee;color:#087f5b;font-size:11px;margin-bottom:7px}
+.notification-item.merchant .notification-tag{background:#fff4d8;color:#8a6510}
+.notification-item.delivered .notification-tag{background:#e7f2fb;color:#24628e}
+.notification-delete{border:0;background:#fff0ee;color:#a12b20;border-radius:7px;padding:7px 10px;margin-top:8px;cursor:pointer}
+.notification-toast{position:fixed;bottom:18px;left:15px;right:15px;z-index:9998;background:#075b43;color:white;padding:15px;border-radius:13px;box-shadow:0 5px 25px #0003;display:none;line-height:1.8}
+.notification-toast.show{display:block;animation:slideIn .3s ease}
+.notification-toast button{float:left;border:0;background:#ffffff25;color:white;border-radius:7px;padding:5px 9px}
 footer{text-align:center;padding:20px;color:#777}
+
 @media(min-width:650px){
 .stats{grid-template-columns:repeat(3,1fr)}
 .finance-grid{grid-template-columns:repeat(3,1fr)}
 .security-stats{grid-template-columns:repeat(4,1fr)}
+.notification-stats{grid-template-columns:repeat(4,1fr)}
 }
 </style></head><body><div id="securityAlert" class="security-alert">
 <button onclick="closeSecurityAlert()">إغلاق ✕</button>
 <strong>🔔 تنبيه أمني جديد</strong>
 <div id="securityAlertText"></div>
+</div><div id="notificationToast" class="notification-toast">
+<button onclick="closeNotificationToast()">إغلاق ✕</button>
+<strong id="notificationToastTitle">🔔 إشعار جديد</strong>
+<div id="notificationToastText"></div>
 </div><header>
 <h1>🛒 سِلّتي</h1>
 <p>لوحة الإدارة العامة والمالية</p>
@@ -109,10 +140,9 @@ footer{text-align:center;padding:20px;color:#777}
 <div class="security-stat"><small>تغييرات الطلبات</small><strong id="orderEventsCount">0</strong></div>
 <div class="security-stat"><small>أحداث أخرى</small><strong id="otherEventsCount">0</strong></div>
 </div><h3>🔔 التنبيهات الأمنية والبحث</h3>
-<div class="security-tools"><label>البحث في السجل</label>
-<input id="securitySearch" class="search" type="search" placeholder="ابحث بالبريد أو رقم الحساب أو رقم الطلب">
-
-<label>نوع الحدث</label>
+<div class="security-tools">
+<label>البحث في السجل</label>
+<input id="securitySearch" class="search" type="search" placeholder="ابحث بالبريد أو رقم الحساب أو رقم الطلب"><label>نوع الحدث</label>
 <select id="securityTypeFilter">
 
 <option value="all">جميع الأحداث</option>
@@ -132,8 +162,47 @@ footer{text-align:center;padding:20px;color:#777}
 يعرض السجل آخر 100 حدث أمني محمّل من Firebase، ويمكن البحث والتصفية داخل هذه الأحداث.
 </p>
 </div><h3>🛡️ سجل الأحداث الأمنية</h3>
-<div id="securityLogs"><div class="empty">جارٍ تحميل السجلات...</div></div><hr class="order-divider"><h3>📋 سجل تغييرات الطلبات</h3>
+<div id="securityLogs"><div class="empty">جارٍ تحميل السجلات...</div></div><hr class="order-divider">
+<h3>📋 سجل تغييرات الطلبات</h3>
 <div id="adminLogs"><div class="empty">جارٍ تحميل السجلات...</div></div>
+</div><!-- مركز الإشعارات الذكي --><div class="section" id="notificationsCenter">
+<h2>🔔 مركز الإشعارات الذكي</h2>
+<p>تابع أهم الأحداث الجديدة في سِلّتي من مكان واحد.</p><div class="notification-stats">
+<div class="notification-stat">
+<small>إجمالي الإشعارات المحفوظة</small>
+<strong id="notificationsTotal">0</strong>
+</div>
+<div class="notification-stat">
+<small>تجار جدد</small>
+<strong id="newMerchantsCount">0</strong>
+</div>
+<div class="notification-stat">
+<small>طلبات جديدة</small>
+<strong id="newOrdersCount">0</strong>
+</div>
+<div class="notification-stat">
+<small>عمليات تسليم مكتملة</small>
+<strong id="completedOrdersCount">0</strong>
+</div>
+</div><div class="small-note">
+🔔 تصلك التنبيهات أثناء فتح لوحة الإدارة. يحتفظ هذا المتصفح بسجل آخر 100 إشعار. لا تعمل المراقبة في الخلفية بعد إغلاق الصفحة.
+</div><div class="notification-tools">
+<label>البحث في الإشعارات</label>
+<input id="notificationSearch" class="search" type="search" placeholder="ابحث في عنوان الإشعار أو تفاصيله أو رقمه"><label>تصفية الإشعارات</label>
+<select id="notificationFilter">
+
+<option value="all">جميع الإشعارات</option>
+<option value="merchant">تسجيل التجار</option>
+<option value="order">الطلبات الجديدة</option>
+<option value="delivered">الطلبات المكتملة</option>
+</select><div class="notification-actions">
+<button id="showAllNotifications" type="button">عرض الكل</button>
+<button id="clearNotifications" class="secondary" type="button">مسح سجل الإشعارات</button>
+</div>
+</div><h3>📬 سجل الإشعارات</h3>
+<div id="notificationsList">
+<div class="empty">جارٍ تجهيز مركز الإشعارات...</div>
+</div>
 </div><!-- المركز المالي --><div class="section">
 <h2>💰 المركز المالي للمندوبين</h2>
 <p>متابعة عمولات التوصيل المسجلة في الطلبات المكتملة.</p><div class="finance-grid">
@@ -409,7 +478,6 @@ e.eventType!=="order_status_changed";
 }
 
 const time=dateValue(e.createdAt);
-
 const matchesDate=time>=fromTime&&time<=toTime;
 
 return matchesSearch&&matchesType&&matchesDate;
@@ -495,11 +563,8 @@ e=>!knownSecurityEventIds.has(e.id)
 incoming.forEach(e=>knownSecurityEventIds.add(e.id));
 
 if(newEvents.length){
-
 const newest=newEvents[0];
-
 showSecurityAlert(eventDescription(newest));
-
 }
 
 }
@@ -565,6 +630,305 @@ $("adminLogs").textContent=
 
 unsubscribers.push(unsub);
 }
+
+/* =================================
+   مركز الإشعارات الذكي
+================================= */
+
+const NOTIFICATION_STORAGE_KEY="silatiAdminNotificationsV1";
+let adminNotifications=[];
+let notificationToastTimer=null;
+
+let notificationUsersFirstSnapshot=true;
+let notificationOrdersFirstSnapshot=true;
+
+let previousMerchantRoles=new Map();
+let previousOrderStatuses=new Map();
+
+function loadNotifications(){
+try{
+const saved=localStorage.getItem(NOTIFICATION_STORAGE_KEY);
+const parsed=saved?JSON.parse(saved):[];
+adminNotifications=Array.isArray(parsed)?parsed.slice(0,100):[];
+}catch(error){
+console.error("Notifications storage error:",error);
+adminNotifications=[];
+}
+}
+
+function saveNotifications(){
+try{
+adminNotifications=adminNotifications.slice(0,100);
+localStorage.setItem(
+NOTIFICATION_STORAGE_KEY,
+JSON.stringify(adminNotifications)
+);
+}catch(error){
+console.error("Could not save notifications:",error);
+}
+}
+
+function closeNotificationToast(){
+$("notificationToast").classList.remove("show");
+}
+
+window.closeNotificationToast=closeNotificationToast;
+
+function showNotificationToast(title,message){
+$("notificationToastTitle").textContent=title;
+$("notificationToastText").textContent=message;
+$("notificationToast").classList.add("show");
+
+if(notificationToastTimer)clearTimeout(notificationToastTimer);
+
+notificationToastTimer=setTimeout(()=>{
+closeNotificationToast();
+},10000);
+}
+
+function notificationTypeName(type){
+if(type==="merchant")return "تاجر جديد";
+if(type==="order")return "طلب جديد";
+if(type==="delivered")return "توصيل مكتمل";
+return "إشعار";
+}
+
+function addNotification(type,title,message,referenceId){
+const uniqueKey=type+"_"+String(referenceId);
+
+if(adminNotifications.some(n=>n.uniqueKey===uniqueKey)){
+return;
+}
+
+const notification={
+id:uniqueKey+"_"+Date.now(),
+uniqueKey,
+type,
+title,
+message,
+referenceId:String(referenceId||""),
+createdAt:new Date().toISOString()
+};
+
+adminNotifications.unshift(notification);
+adminNotifications=adminNotifications.slice(0,100);
+
+saveNotifications();
+renderNotifications();
+
+showNotificationToast(title,message);
+}
+
+function renderNotificationStats(){
+const total=adminNotifications.length;
+
+$("notificationsTotal").textContent=total.toLocaleString("en-US");
+$("newMerchantsCount").textContent=
+adminNotifications.filter(n=>n.type==="merchant").length.toLocaleString("en-US");
+$("newOrdersCount").textContent=
+adminNotifications.filter(n=>n.type==="order").length.toLocaleString("en-US");
+$("completedOrdersCount").textContent=
+adminNotifications.filter(n=>n.type==="delivered").length.toLocaleString("en-US");
+}
+
+function renderNotifications(){
+const box=$("notificationsList");
+box.innerHTML="";
+
+renderNotificationStats();
+
+const search=$("notificationSearch").value.trim().toLowerCase();
+const filter=$("notificationFilter").value;
+
+const filtered=adminNotifications.filter(n=>{
+const text=[
+n.title,n.message,n.referenceId,n.type
+].map(x=>String(x||"").toLowerCase()).join(" ");
+
+return text.includes(search)&&
+(filter==="all"||n.type===filter);
+});
+
+if(!filtered.length){
+box.innerHTML='<div class="empty">لا توجد إشعارات تطابق البحث أو التصفية.</div>';
+return;
+}
+
+filtered.forEach(n=>{
+const item=document.createElement("div");
+item.className="notification-item "+n.type;
+
+const tag=document.createElement("span");
+tag.className="notification-tag";
+tag.textContent=notificationTypeName(n.type);
+
+const title=document.createElement("h4");
+title.textContent=n.title;
+
+const message=document.createElement("p");
+message.textContent=n.message;
+
+const time=document.createElement("small");
+time.textContent="وقت الإشعار: "+dateText(n.createdAt);
+
+const ref=document.createElement("p");
+ref.textContent="المرجع: "+safeText(n.referenceId);
+
+const remove=document.createElement("button");
+remove.className="notification-delete";
+remove.textContent="حذف هذا الإشعار";
+
+remove.addEventListener("click",()=>{
+adminNotifications=adminNotifications.filter(x=>x.id!==n.id);
+saveNotifications();
+renderNotifications();
+});
+
+item.append(tag,title,message,ref,time,remove);
+box.appendChild(item);
+});
+}
+
+function watchMerchantNotifications(){
+const unsub=onSnapshot(collection(db,"users"),snapshot=>{
+
+if(notificationUsersFirstSnapshot){
+previousMerchantRoles.clear();
+
+snapshot.docs.forEach(d=>{
+previousMerchantRoles.set(d.id,d.data().role||"");
+});
+
+notificationUsersFirstSnapshot=false;
+return;
+}
+
+snapshot.docChanges().forEach(change=>{
+const uid=change.doc.id;
+const data=change.doc.data();
+const oldRole=previousMerchantRoles.get(uid)||"";
+const newRole=data.role||"";
+
+if(newRole==="merchant"&&oldRole!=="merchant"){
+addNotification(
+"merchant",
+"🏪 تسجيل تاجر جديد",
+"تم تسجيل حساب تاجر جديد: "+safeText(data.name,data.email||uid),
+uid
+);
+}
+
+if(change.type==="removed"){
+previousMerchantRoles.delete(uid);
+}else{
+previousMerchantRoles.set(uid,newRole);
+}
+});
+
+},error=>{
+console.error("Merchant notifications listener:",error);
+});
+
+unsubscribers.push(unsub);
+}
+
+function watchOrderNotifications(){
+const unsub=onSnapshot(collection(db,"orders"),snapshot=>{
+
+if(notificationOrdersFirstSnapshot){
+previousOrderStatuses.clear();
+
+snapshot.docs.forEach(d=>{
+previousOrderStatuses.set(d.id,d.data().status||"");
+});
+
+notificationOrdersFirstSnapshot=false;
+return;
+}
+
+snapshot.docChanges().forEach(change=>{
+const orderId=change.doc.id;
+
+if(change.type==="removed"){
+previousOrderStatuses.delete(orderId);
+return;
+}
+
+const order=change.doc.data();
+const oldStatus=previousOrderStatuses.get(orderId);
+const newStatus=order.status||"";
+
+if(change.type==="added"){
+addNotification(
+"order",
+"📦 وصل طلب جديد",
+"استقبل التطبيق طلباً جديداً رقم "+orderId+
+" من "+safeText(order.customer?.name||order.customerName||order.name,"زبون"),
+orderId
+);
+
+if(newStatus==="تم التسليم"){
+addNotification(
+"delivered",
+"🚚 تم إكمال عملية توصيل",
+"تم تسجيل الطلب "+orderId+" بحالة تم التسليم.",
+orderId
+);
+}
+
+}else if(newStatus==="تم التسليم"&&oldStatus!=="تم التسليم"){
+
+addNotification(
+"delivered",
+"🚚 تم إكمال عملية توصيل",
+"تم تسليم الطلب رقم "+orderId+
+". المندوب: "+safeText(order.courierName,"غير محدد"),
+orderId
+);
+
+}
+
+previousOrderStatuses.set(orderId,newStatus);
+});
+
+},error=>{
+console.error("Order notifications listener:",error);
+});
+
+unsubscribers.push(unsub);
+}
+
+function resetNotificationMonitoring(){
+notificationUsersFirstSnapshot=true;
+notificationOrdersFirstSnapshot=true;
+previousMerchantRoles=new Map();
+previousOrderStatuses=new Map();
+}
+
+loadNotifications();
+renderNotifications();
+
+$("notificationSearch").addEventListener("input",renderNotifications);
+$("notificationFilter").addEventListener("change",renderNotifications);
+
+$("showAllNotifications").addEventListener("click",()=>{
+$("notificationSearch").value="";
+$("notificationFilter").value="all";
+renderNotifications();
+});
+
+$("clearNotifications").addEventListener("click",()=>{
+if(!adminNotifications.length){
+alert("سجل الإشعارات فارغ بالفعل.");
+return;
+}
+
+if(!confirm("هل تريد مسح سجل الإشعارات المحفوظ في هذا المتصفح؟"))return;
+
+adminNotifications=[];
+saveNotifications();
+renderNotifications();
+});
 
 /* =================================
    إدارة المستخدمين والصلاحيات
@@ -1105,6 +1469,8 @@ securityFirstSnapshot=true;
 knownSecurityEventIds=new Set();
 securityEvents=[];
 
+resetNotificationMonitoring();
+
 if(!user){
 location.href="login.html";
 return;
@@ -1135,6 +1501,10 @@ $("systemStatus").textContent="تم التحقق من المدير. جارٍ ت�
 
 watchSecurityEvents();
 watchAdminLogs();
+
+/* تشغيل مراقبة الإشعارات */
+watchMerchantNotifications();
+watchOrderNotifications();
 
 watchCollection("stores",s=>{
 
