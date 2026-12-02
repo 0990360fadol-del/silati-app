@@ -1408,10 +1408,18 @@ alert("الحالة المختارة هي الحالة الحالية بالفع
 return;
 }
 
-if(!confirm(
-"هل تريد تغيير حالة الطلب إلى: "+newStatus+
-"؟\nسيتم تسجيل العملية في السجل الإداري والأمني."
-))return;
+const confirmed = await window.SilatiDialogs.confirm(
+    "هل تريد تغيير حالة الطلب إلى: " + newStatus +
+    "؟\nسيتم تسجيل العملية في السجل الإداري والأمني.",
+    {
+        title: "تأكيد تغيير حالة الطلب",
+        icon: "📦",
+        confirmText: "نعم، تأكيد",
+        cancelText: "تراجع"
+    }
+);
+
+if (!confirmed) return;
 
 button.disabled=true;
 button.textContent="جارٍ الحفظ والتسجيل...";
