@@ -1053,12 +1053,21 @@ return;
 
 const oldRole=user.role;
 
-if(!confirm(
-"تأكيد تغيير صلاحية "+safeText(user.email,user.uid)+
-" من "+roleName(oldRole)+" إلى "+roleName(newRole)+
-"؟\nسيتم تسجيل العملية في السجل الأمني."
-))return;
+const confirmed = await window.SilatiDialogs.confirm(
+    "تأكيد تغيير صلاحية " +
+    safeText(user.email,user.uid) +
+    " من " + roleName(oldRole) +
+    " إلى " + roleName(newRole) +
+    "؟\nسيتم تسجيل العملية في السجل الأمني.",
+    {
+        title: "تأكيد تعديل الصلاحيات",
+        icon: "🔐",
+        confirmText: "تأكيد التغيير",
+        cancelText: "تراجع"
+    }
+);
 
+if (!confirmed) return;
 button.disabled=true;
 button.textContent="جارٍ الحفظ والتسجيل...";
 
