@@ -1,21 +1,10 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-
-<head>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>سِلّتي | طلبك لحد بابك</title>
-
-<link rel="stylesheet" href="style.css">
-<link rel="manifest" href="manifest.json">
-
-<meta name="theme-color" content="#101b3d">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>سِلّتي | طلبك لحد بابك</title><link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#101b3d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="سِلّتي">
-
-<style>
+<meta name="apple-mobile-web-app-title" content="سِلّتي"><style>
 
 /* =================================
    الهوية البصرية الجديدة
@@ -398,6 +387,65 @@ body {
 
 .hero-btn:active {
     transform: scale(.96);
+}
+
+/* =================================
+   بوابة المدير
+================================= */
+
+.admin-access {
+    display: none;
+    margin: 12px 15px;
+}
+
+.admin-access.show {
+    display: block;
+    animation: fadeIn .4s ease;
+}
+
+.admin-access a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 14px;
+
+    border-radius: 14px;
+
+    background: linear-gradient(
+        110deg,
+        #101b3d,
+        #075c4b
+    );
+
+    color: #fff;
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    border: 1px solid #e7b944;
+
+    box-shadow: 0 5px 16px rgba(16,35,58,.13);
+
+    transition: .2s;
+}
+
+.admin-access a:active {
+    transform: scale(.97);
+}
+
+.admin-access .admin-icon {
+    font-size: 21px;
+}
+
+.admin-access small {
+    display: block;
+    font-size: 10px;
+    font-weight: normal;
+    color: #d9eee5;
+    margin-top: 4px;
 }
 
 /* =================================
@@ -870,6 +918,12 @@ footer small {
         margin: 20px auto;
     }
 
+    .admin-access {
+        max-width: 750px;
+        margin: 12px auto;
+        padding: 0 15px;
+    }
+
     .search-section,
     section.content-section {
         max-width: 750px;
@@ -939,241 +993,186 @@ footer small {
 
 }
 
-</style>
-</head>
+</style></head><body><!-- الشاشة الافتتاحية --><div class="splash-screen" id="splashScreen"><div class="splash-content">
 
-<body>
+    <div class="splash-logo">🛒 سِلّتي</div>
 
-<!-- الشاشة الافتتاحية -->
+    <div class="splash-check">
 
-<div class="splash-screen" id="splashScreen">
-
-    <div class="splash-content">
-
-        <div class="splash-logo">🛒 سِلّتي</div>
-
-        <div class="splash-check">
-
-            <svg viewBox="0 0 60 60" aria-label="تم">
-                <path d="M12 31 L25 44 L49 17"></path>
-            </svg>
-
-        </div>
-
-        <h2 class="splash-title">طلبك لحد بابك</h2>
-
-        <p class="splash-subtitle">
-            تسوّق بسهولة... ونوصّل ليك 💚
-        </p>
-
-        <div class="splash-line"></div>
+        <svg viewBox="0 0 60 60" aria-label="تم">
+            <path d="M12 31 L25 44 L49 17"></path>
+        </svg>
 
     </div>
 
+    <h2 class="splash-title">طلبك لحد بابك</h2>
+
+    <p class="splash-subtitle">
+        تسوّق بسهولة... ونوصّل ليك 💚
+    </p>
+
+    <div class="splash-line"></div>
+
 </div>
 
-<!-- الرأس -->
+</div><!-- الرأس --><header class="header"><div class="logo">🛒 سِلّتي</div>
 
-<header class="header">
+<a href="cart.html">🛍️ سلة المشتريات</a>
 
-    <div class="logo">🛒 سِلّتي</div>
-
-    <a href="cart.html">🛍️ سلة المشتريات</a>
-
-</header>
-
-<!-- المنطقة -->
-
-<div class="location" id="userLocation">
+</header><!-- المنطقة --><div class="location" id="userLocation">
     📍 جاري تحميل المنطقة...
-</div>
+</div><!-- الواجهة الترحيبية --><section class="hero"><div class="hero-content">
 
-<!-- الواجهة الترحيبية -->
+    <h1>كل احتياجاتك أقرب إليك 💚</h1>
 
-<section class="hero">
-
-    <div class="hero-content">
-
-        <h1>كل احتياجاتك أقرب إليك 💚</h1>
-
-        <p>
-            تسوق من متاجر حيك بسهولة،
-            واختر احتياجاتك واطلبها حتى باب بيتك.
-        </p>
-
-        <a href="stores.html" class="hero-btn">
-            ابدأ التسوق الآن ←
-        </a>
-
-    </div>
-
-</section>
-
-<!-- البحث -->
-
-<section class="search-section">
-
-    <div class="search-wrapper">
-
-        <span class="search-icon">⌕</span>
-
-        <input
-            type="search"
-            id="searchInput"
-            class="search-box"
-            placeholder="ابحث عن متجر أو منتج..."
-            autocomplete="off"
-        >
-
-    </div>
-
-    <p class="search-hint">
-        🔍 ابحث عن احتياجاتك في متاجر شرق النيل
+    <p>
+        تسوق من متاجر حيك بسهولة،
+        واختر احتياجاتك واطلبها حتى باب بيتك.
     </p>
 
-</section>
-
-<!-- الأقسام -->
-
-<section class="content-section" id="categoriesSection">
-
-    <div class="section-heading">
-        <h2>🧺 تسوق حسب القسم</h2>
-        <span>اكتشف المزيد</span>
-    </div>
-
-    <div class="category-list" id="categoryList">
-
-        <div class="category" data-category="بقالة">
-            <span class="category-icon">🥬</span>
-            <span class="category-name">بقالة</span>
-        </div>
-
-        <div class="category" data-category="خضروات وفواكه">
-            <span class="category-icon">🍎</span>
-            <span class="category-name">خضروات وفواكه</span>
-        </div>
-
-        <div class="category" data-category="مخبوزات">
-            <span class="category-icon">🥖</span>
-            <span class="category-name">مخبوزات</span>
-        </div>
-
-        <div class="category" data-category="مطاعم">
-            <span class="category-icon">🍗</span>
-            <span class="category-name">مطاعم</span>
-        </div>
-
-        <div class="category" data-category="عصائر ومشروبات">
-            <span class="category-icon">🧃</span>
-            <span class="category-name">عصائر</span>
-        </div>
-
-        <div class="category" data-category="حلويات">
-            <span class="category-icon">🍰</span>
-            <span class="category-name">حلويات</span>
-        </div>
-
-    </div>
-
-</section>
-
-<!-- أزرار التاجر والزبون والمندوب -->
-<!-- يضيفها bottom-nav.js تلقائياً بعد واجهة الترحيب -->
-
-<!-- المفضلة -->
-
-<section class="content-section" id="favoritesSection">
-
-    <div class="section-heading">
-        <h2>❤️ مفضلتي</h2>
-        <span>اختياراتك المحببة</span>
-    </div>
-
-    <p class="section-label">
-        متاجرك ومنتجاتك التي أحببتها
-    </p>
-
-    <div id="favoritesList" class="store-grid">
-
-        <div class="empty-message">
-            لم تضف شيئاً إلى المفضلة بعد ❤️
-        </div>
-
-    </div>
-
-</section>
-
-<!-- المنتجات -->
-
-<section class="content-section" id="productsSection">
-
-    <div class="section-heading">
-
-        <h2 id="productsTitle">🛍️ منتجات متاجرنا</h2>
-
-        <span>اكتشف المنتجات</span>
-
-    </div>
-
-    <p class="section-label" id="productsHint">
-        تصفح المنتجات المتوفرة في متاجر سِلّتي
-    </p>
-
-    <div id="popularProducts" class="product-grid">
-
-        <div class="empty-message">
-            جارٍ تحميل المنتجات...
-        </div>
-
-    </div>
-
-</section>
-
-<!-- المتاجر -->
-
-<section class="content-section" id="storesSection">
-
-    <div class="section-heading">
-        <h2>🏪 متاجر سِلّتي</h2>
-        <span>متاجر قريبة منك</span>
-    </div>
-
-    <a class="all-stores" href="stores.html">
-        تصفح جميع المتاجر ←
+    <a href="stores.html" class="hero-btn">
+        ابدأ التسوق الآن ←
     </a>
 
-    <div id="storesList" class="store-grid">
+</div>
 
-        <div class="empty-message">
-            جارٍ تحميل المتاجر...
-        </div>
+</section><!-- بوابة المدير --><div class="admin-access" id="adminAccess"><a href="admin.html">
 
+    <span class="admin-icon">⚙️</span>
+
+    <span>
+        إدارة سِلّتي
+        <small>لوحة التحكم والإشراف على التطبيق</small>
+    </span>
+
+    <span>←</span>
+
+</a>
+
+</div><!-- البحث --><section class="search-section"><div class="search-wrapper">
+
+    <span class="search-icon">⌕</span>
+
+    <input
+        type="search"
+        id="searchInput"
+        class="search-box"
+        placeholder="ابحث عن متجر أو منتج..."
+        autocomplete="off"
+    >
+
+</div>
+
+<p class="search-hint">
+    🔍 ابحث عن احتياجاتك في متاجر شرق النيل
+</p>
+
+</section><!-- الأقسام --><section class="content-section" id="categoriesSection"><div class="section-heading">
+    <h2>🧺 تسوق حسب القسم</h2>
+    <span>اكتشف المزيد</span>
+</div>
+
+<div class="category-list" id="categoryList">
+
+    <div class="category" data-category="بقالة">
+        <span class="category-icon">🥬</span>
+        <span class="category-name">بقالة</span>
     </div>
 
-</section>
+    <div class="category" data-category="خضروات وفواكه">
+        <span class="category-icon">🍎</span>
+        <span class="category-name">خضروات وفواكه</span>
+    </div>
 
-<!-- التذييل -->
+    <div class="category" data-category="مخبوزات">
+        <span class="category-icon">🥖</span>
+        <span class="category-name">مخبوزات</span>
+    </div>
 
-<footer>
+    <div class="category" data-category="مطاعم">
+        <span class="category-icon">🍗</span>
+        <span class="category-name">مطاعم</span>
+    </div>
 
-    <strong>سِلّتي 💚</strong>
+    <div class="category" data-category="عصائر ومشروبات">
+        <span class="category-icon">🧃</span>
+        <span class="category-name">عصائر</span>
+    </div>
 
-    <br>
+    <div class="category" data-category="حلويات">
+        <span class="category-icon">🍰</span>
+        <span class="category-name">حلويات</span>
+    </div>
 
-    طلبك من دكانك لحد بابك
+</div>
 
-    <br>
+</section><!-- أزرار التاجر والزبون والمندوب --><!-- يضيفها bottom-nav.js تلقائياً بعد واجهة الترحيب --><!-- المفضلة --><section class="content-section" id="favoritesSection"><div class="section-heading">
+    <h2>❤️ مفضلتي</h2>
+    <span>اختياراتك المحببة</span>
+</div>
 
-    <small>تسوق محلياً... واستمتع بسهولة الطلب</small>
+<p class="section-label">
+    متاجرك ومنتجاتك التي أحببتها
+</p>
 
-</footer>
+<div id="favoritesList" class="store-grid">
 
-<!-- =================================
+    <div class="empty-message">
+        لم تضف شيئاً إلى المفضلة بعد ❤️
+    </div>
+
+</div>
+
+</section><!-- المنتجات --><section class="content-section" id="productsSection"><div class="section-heading">
+
+    <h2 id="productsTitle">🛍️ منتجات متاجرنا</h2>
+
+    <span>اكتشف المنتجات</span>
+
+</div>
+
+<p class="section-label" id="productsHint">
+    تصفح المنتجات المتوفرة في متاجر سِلّتي
+</p>
+
+<div id="popularProducts" class="product-grid">
+
+    <div class="empty-message">
+        جارٍ تحميل المنتجات...
+    </div>
+
+</div>
+
+</section><!-- المتاجر --><section class="content-section" id="storesSection"><div class="section-heading">
+    <h2>🏪 متاجر سِلّتي</h2>
+    <span>متاجر قريبة منك</span>
+</div>
+
+<a class="all-stores" href="stores.html">
+    تصفح جميع المتاجر ←
+</a>
+
+<div id="storesList" class="store-grid">
+
+    <div class="empty-message">
+        جارٍ تحميل المتاجر...
+    </div>
+
+</div>
+
+</section><!-- التذييل --><footer><strong>سِلّتي 💚</strong>
+
+<br>
+
+طلبك من دكانك لحد بابك
+
+<br>
+
+<small>تسوق محلياً... واستمتع بسهولة الطلب</small>
+
+</footer><!-- =================================
      وظائف الصفحة
-================================= -->
-
-<script>
+================================= --><script>
 
 /* إخفاء الشاشة الافتتاحية */
 
@@ -1737,13 +1736,9 @@ window.renderSilatiStores = renderStores;
 window.renderSilatiProducts = renderProducts;
 window.renderSilatiFavorites = renderFavorites;
 
-</script>
-
-<!-- =================================
+</script><!-- =================================
      تحميل بيانات Firebase
-================================= -->
-
-<script type="module">
+================================= --><script type="module">
 
 import { db } from "./firebase.js";
 
@@ -1822,19 +1817,79 @@ async function loadSilatiData() {
 
 loadSilatiData();
 
-</script>
+</script><!-- =================================
+     التحقق من صلاحية المدير
+================================= --><script type="module">
 
-<!-- =================================
+import { auth, db } from "./firebase.js";
+
+import {
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+
+import {
+    doc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+
+const adminAccess =
+    document.getElementById("adminAccess");
+
+
+onAuthStateChanged(auth, async (user) => {
+
+    // إخفاء الزر أولاً عند كل تغيير في حالة تسجيل الدخول
+
+    adminAccess.classList.remove("show");
+
+    // لا يظهر الزر لغير المسجلين
+
+    if (!user) return;
+
+    try {
+
+        // قراءة بيانات المستخدم من Firestore
+
+        const userRef = doc(db, "users", user.uid);
+
+        const userSnapshot = await getDoc(userRef);
+
+        // إظهار الزر للمدير فقط
+
+        if (
+            userSnapshot.exists() &&
+            userSnapshot.data().role === "admin"
+        ) {
+
+            adminAccess.classList.add("show");
+
+            console.log(
+                "سِلّتي: تم التحقق من صلاحية المدير"
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "تعذر التحقق من صلاحية المدير:",
+            error
+        );
+
+        // في حالة فشل التحقق يبقى الزر مخفياً
+
+        adminAccess.classList.remove("show");
+
+    }
+
+});
+
+</script><!-- =================================
      الشريط السفلي
-================================= -->
-
-<script src="bottom-nav.js" defer></script>
-
-<!-- =================================
+================================= --><script src="bottom-nav.js" defer></script><!-- =================================
      تسجيل خدمة التطبيق
-================================= -->
-
-<script>
+================================= --><script>
 
 (function () {
 
@@ -1886,7 +1941,5 @@ loadSilatiData();
 
 })();
 
-</script>
-
-</body>
+</script></body>
 </html>
