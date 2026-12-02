@@ -3,22 +3,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#075b43">
-<title>إدارة سِلّتي</title>
-<style>
+<title>إدارة سِلّتي</title><style>
 *{box-sizing:border-box}
 :root{--green:#087f5b;--dark:#075b43;--light:#e8f5ee;--gold:#e5b84b;--bg:#f1f5f3;--text:#26332d}
 body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
 header{background:linear-gradient(120deg,#06432f,#087f5b);color:white;padding:23px 15px;text-align:center;border-bottom:3px solid var(--gold)}
-header h1{margin:0 0 8px}header p{margin:0}
+header h1{margin:0 0 8px}
+header p{margin:0}
 .container{max-width:1150px;margin:auto;padding:15px}
 .welcome,.section{background:white;padding:18px;border-radius:15px;margin-bottom:17px;box-shadow:0 2px 9px #0000000c}
 h2,h3{color:var(--green)}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:17px}
 .card{background:white;padding:17px 10px;border-radius:14px;text-align:center;box-shadow:0 2px 8px #0000000d;border:1px solid #e9efeb}
-.icon{font-size:27px}.card h3{font-size:14px;margin:9px 0}
+.icon{font-size:27px}
+.card h3{font-size:14px;margin:9px 0}
 .number{font-size:22px;color:var(--green);font-weight:bold;overflow-wrap:anywhere}
 .status{padding:12px;background:var(--light);color:var(--green);border-radius:9px;text-align:center;line-height:1.8}
-.search,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;margin:8px 0;font-size:15px;background:white}
+.search,select,input[type="date"]{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;margin:8px 0;font-size:15px;background:white}
 .user-card,.order-card,.courier-card{border:1px solid #e5e5e5;border-radius:12px;padding:14px;margin-top:12px;background:white}
 .user-card h4,.order-card h4,.courier-card h4{margin:0 0 10px;color:var(--green);font-size:17px;overflow-wrap:anywhere}
 .user-card p,.order-card p,.courier-card p{margin:8px 0;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
@@ -44,7 +45,8 @@ h2,h3{color:var(--green)}
 .security-log{border:1px solid #e1ebe5;border-radius:12px;padding:14px;margin-top:12px;background:#fbfdfb}
 .security-log h4{color:var(--green);margin:0 0 12px;font-size:16px}
 .security-log p{font-size:13px;line-height:1.8;margin:7px 0;overflow-wrap:anywhere}
-.security-ok{color:#087f5b}.security-error{color:#b42318}
+.security-ok{color:#087f5b}
+.security-error{color:#b42318}
 .security-time{color:#66736b;font-size:12px}
 .event-role{border-right:4px solid #d69e24}
 .event-order{border-right:4px solid var(--green)}
@@ -52,16 +54,34 @@ h2,h3{color:var(--green)}
 .role-tools label{font-size:13px;font-weight:bold}
 .role-tools select{margin:5px 0}
 .danger-note{color:#a12b20;background:#fff0ee;padding:10px;border-radius:9px;font-size:13px;line-height:1.8}
+.security-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.security-stat{background:#f5faf7;border:1px solid #e0eee6;padding:13px;border-radius:12px;text-align:center}
+.security-stat small{display:block;color:#65736b;font-size:12px;margin-bottom:8px}
+.security-stat strong{font-size:22px;color:var(--green)}
+.security-tools{background:#f7faf8;border:1px solid #e4eee8;padding:12px;border-radius:12px;margin:12px 0}
+.security-tools label{display:block;font-size:13px;font-weight:bold;margin-top:8px}
+.security-tools input,.security-tools select{margin-top:5px}
+.security-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.security-actions button{border:0;border-radius:9px;padding:11px;background:var(--green);color:white;font-size:13px;cursor:pointer}
+.security-actions button.secondary{background:#e5eee8;color:#245c43}
+.security-alert{position:fixed;top:15px;left:15px;right:15px;z-index:9999;background:#075b43;color:white;padding:15px;border-radius:13px;box-shadow:0 5px 25px #0003;display:none;line-height:1.8}
+.security-alert.show{display:block;animation:slideIn .3s ease}
+.security-alert button{float:left;border:0;background:#ffffff25;color:white;border-radius:7px;padding:5px 9px}
+@keyframes slideIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
 footer{text-align:center;padding:20px;color:#777}
-@media(min-width:650px){.stats{grid-template-columns:repeat(3,1fr)}.finance-grid{grid-template-columns:repeat(3,1fr)}}
-</style>
-</head>
-<body>
-<header>
+@media(min-width:650px){
+.stats{grid-template-columns:repeat(3,1fr)}
+.finance-grid{grid-template-columns:repeat(3,1fr)}
+.security-stats{grid-template-columns:repeat(4,1fr)}
+}
+</style></head><body><div id="securityAlert" class="security-alert">
+<button onclick="closeSecurityAlert()">إغلاق ✕</button>
+<strong>🔔 تنبيه أمني جديد</strong>
+<div id="securityAlertText"></div>
+</div><header>
 <h1>🛒 سِلّتي</h1>
 <p>لوحة الإدارة العامة والمالية</p>
-</header><div class="container">
-<div class="welcome">
+</header><div class="container"><div class="welcome">
 <h2>مرحباً بك في إدارة سِلّتي 👋</h2>
 <p>مركز التحكم والإشراف والمتابعة المالية والأمنية للتطبيق.</p>
 </div><div class="stats">
@@ -74,32 +94,53 @@ footer{text-align:center;padding:20px;color:#777}
 </div><div class="section">
 <h3>📊 حالة النظام</h3>
 <div class="status" id="systemStatus">جارٍ الاتصال...</div>
-</div><div class="section" id="securityCenter">
+</div><!-- مركز الأمان --><div class="section" id="securityCenter">
 <h2>🔐 مركز الأمان والحماية</h2>
-<p>متابعة صلاحيات المدير والعمليات الحساسة المسجلة في قاعدة البيانات.</p>
-<div class="finance-grid">
+<p>متابعة صلاحيات المدير والعمليات الحساسة المسجلة في قاعدة البيانات.</p><div class="finance-grid">
 <div class="finance-box security-box"><small>اتصال قاعدة البيانات</small><strong id="securityConnection">جارٍ الفحص...</strong></div>
 <div class="finance-box security-box"><small>صلاحية المدير</small><strong id="securityAdmin">جارٍ التحقق...</strong></div>
-<div class="finance-box security-box"><small>الأحداث الأمنية</small><strong id="securityLogsCount">0</strong></div>
-</div>
-<div class="small-note">
+<div class="finance-box security-box"><small>الأحداث الأمنية المحمّلة</small><strong id="securityLogsCount">0</strong></div>
+</div><div class="small-note">
 🔒 يسجل المركز تغييرات صلاحيات المستخدمين وتغييرات حالات الطلبات التي تتم من لوحة الإدارة. لا يشمل ذلك محاولات تسجيل الدخول الفاشلة.
-</div>
-<h3>🛡️ سجل الأحداث الأمنية</h3>
-<div id="securityLogs"><div class="empty">جارٍ تحميل السجلات...</div></div>
-<hr class="order-divider">
-<h3>📋 سجل تغييرات الطلبات</h3>
+</div><h3>📊 الإحصائيات الأمنية</h3>
+<div class="security-stats">
+<div class="security-stat"><small>إجمالي الأحداث المحمّلة</small><strong id="totalSecurityEvents">0</strong></div>
+<div class="security-stat"><small>تغييرات الصلاحيات</small><strong id="roleEventsCount">0</strong></div>
+<div class="security-stat"><small>تغييرات الطلبات</small><strong id="orderEventsCount">0</strong></div>
+<div class="security-stat"><small>أحداث أخرى</small><strong id="otherEventsCount">0</strong></div>
+</div><h3>🔔 التنبيهات الأمنية والبحث</h3>
+<div class="security-tools"><label>البحث في السجل</label>
+<input id="securitySearch" class="search" type="search" placeholder="ابحث بالبريد أو رقم الحساب أو رقم الطلب">
+
+<label>نوع الحدث</label>
+<select id="securityTypeFilter">
+
+<option value="all">جميع الأحداث</option>
+<option value="role_changed">تغيير صلاحية مستخدم</option>
+<option value="order_status_changed">تغيير حالة طلب</option>
+<option value="other">أحداث أخرى</option>
+</select><label>من تاريخ</label>
+<input id="securityDateFrom" type="date">
+
+<label>إلى تاريخ</label>
+<input id="securityDateTo" type="date">
+
+<div class="security-actions">
+<button id="applySecurityFilter" type="button">تطبيق التصفية</button>
+<button class="secondary" id="resetSecurityFilter" type="button">إعادة ضبط</button>
+</div><p style="font-size:12px;color:#68766e;line-height:1.7">
+يعرض السجل آخر 100 حدث أمني محمّل من Firebase، ويمكن البحث والتصفية داخل هذه الأحداث.
+</p>
+</div><h3>🛡️ سجل الأحداث الأمنية</h3>
+<div id="securityLogs"><div class="empty">جارٍ تحميل السجلات...</div></div><hr class="order-divider"><h3>📋 سجل تغييرات الطلبات</h3>
 <div id="adminLogs"><div class="empty">جارٍ تحميل السجلات...</div></div>
-</div><div class="section">
+</div><!-- المركز المالي --><div class="section">
 <h2>💰 المركز المالي للمندوبين</h2>
-<p>متابعة عمولات التوصيل المسجلة في الطلبات المكتملة.</p>
-<div class="finance-grid">
+<p>متابعة عمولات التوصيل المسجلة في الطلبات المكتملة.</p><div class="finance-grid">
 <div class="finance-box"><small>إجمالي العمولات</small><strong id="financeTotal">0 ج</strong></div>
 <div class="finance-box"><small>عدد عمليات التسليم</small><strong id="financeDeliveries">0</strong></div>
 <div class="finance-box"><small>متوسط العمولة للطلب</small><strong id="financeAverage">0 ج</strong></div>
-</div>
-<div class="small-note">ℹ️ تُحسب العمولات من الحقل commissionAmount في الطلبات التي حالتها «تم التسليم». هذه الصفحة لا تسجل عمليات صرف أو خصم.</div>
-<h3>🚚 كشف حساب المندوبين</h3>
+</div><div class="small-note">ℹ️ تُحسب العمولات من الحقل commissionAmount في الطلبات التي حالتها «تم التسليم». هذه الصفحة لا تسجل عمليات صرف أو خصم.</div><h3>🚚 كشف حساب المندوبين</h3>
 <input id="searchCourier" class="search" type="search" placeholder="ابحث باسم المندوب أو رقم حسابه">
 <div id="couriersFinance"><div class="empty">جارٍ تحميل البيانات المالية...</div></div>
 </div><div class="section">
@@ -110,7 +151,7 @@ footer{text-align:center;padding:20px;color:#777}
 <option value="other">عمولات أخرى</option>
 </select>
 <div id="commissionRecords"><div class="empty">جارٍ تحميل سجل العمولات...</div></div>
-</div><div class="section">
+</div><!-- المستخدمون --><div class="section">
 <h3>👥 إدارة المستخدمين والصلاحيات</h3>
 <div class="danger-note">⚠️ تغيير الصلاحية عملية حساسة. لا تغيّر صلاحيتك الحالية، ولا تمنح صلاحية المدير إلا لحساب موثوق.</div>
 <input id="searchUser" class="search" type="search" placeholder="ابحث بالبريد أو الاسم أو رقم الحساب">
@@ -122,7 +163,7 @@ footer{text-align:center;padding:20px;color:#777}
 <option value="admin">المديرون</option>
 </select>
 <div id="usersList"><div class="empty">جارٍ تحميل المستخدمين...</div></div>
-</div><div class="section">
+</div><!-- الطلبات --><div class="section">
 <h3>📦 إدارة جميع الطلبات</h3>
 <input id="searchOrder" class="search" type="search" placeholder="ابحث برقم الطلب أو اسم الزبون أو الهاتف">
 <select id="filterOrderStatus">
@@ -139,35 +180,84 @@ footer{text-align:center;padding:20px;color:#777}
 
 </div><footer>جميع الحقوق محفوظة © سِلّتي 2026</footer><script type="module">
 import {auth,db} from "./firebase.js";
-import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+
+import {
+onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+
 import {
 doc,getDoc,collection,onSnapshot,writeBatch,serverTimestamp,
 query,orderBy,limit
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const $=id=>document.getElementById(id);
+
 const COMMISSION_DEFAULT=3000;
-const allowedStatuses=["جديد","قيد التجهيز","جاهز للتسليم","المندوب في الطريق","تم التسليم","ملغي"];
+
+const allowedStatuses=[
+"جديد","قيد التجهيز","جاهز للتسليم",
+"المندوب في الطريق","تم التسليم","ملغي"
+];
+
 const allowedRoles=["customer","merchant","courier","admin"];
-let allUsers=[],allOrders=[],allStores=[],unsubscribers=[];
+
+let allUsers=[];
+let allOrders=[];
+let allStores=[];
+let unsubscribers=[];
+
 let isAdminVerified=false;
 let currentAdminUid=null;
 
-function stopListeners(){unsubscribers.forEach(fn=>fn());unsubscribers=[]}
-function showError(message){$("systemStatus").textContent=message;$("systemStatus").style.background="#fdecea";$("systemStatus").style.color="#b42318"}
+let securityEvents=[];
+let securityFirstSnapshot=true;
+let knownSecurityEventIds=new Set();
+
+function stopListeners(){
+unsubscribers.forEach(fn=>fn());
+unsubscribers=[];
+}
+
+function showError(message){
+$("systemStatus").textContent=message;
+$("systemStatus").style.background="#fdecea";
+$("systemStatus").style.color="#b42318";
+}
+
 function watchCollection(name,callback){
-const unsub=onSnapshot(collection(db,name),callback,error=>showError("خطأ في تحميل "+name+": "+error.message));
+const unsub=onSnapshot(
+collection(db,name),
+callback,
+error=>showError("خطأ في تحميل "+name+": "+error.message)
+);
 unsubscribers.push(unsub);
 }
-function roleName(role){return({customer:"زبون",merchant:"تاجر",courier:"مندوب",admin:"مدير"})[role]||"غير محدد"}
-function safeText(value,fallback="غير متوفر"){return value===undefined||value===null||value===""?fallback:String(value)}
-function money(value){return Number(value||0).toLocaleString("en-US")+" جنيه"}
+
+function roleName(role){
+return({
+customer:"زبون",
+merchant:"تاجر",
+courier:"مندوب",
+admin:"مدير"
+})[role]||"غير محدد";
+}
+
+function safeText(value,fallback="غير متوفر"){
+return value===undefined||value===null||value===""?fallback:String(value);
+}
+
+function money(value){
+return Number(value||0).toLocaleString("en-US")+" جنيه";
+}
+
 function dateValue(value){
 if(!value)return 0;
 if(typeof value.toMillis==="function")return value.toMillis();
 if(typeof value==="number")return value;
-const parsed=new Date(value).getTime();return Number.isNaN(parsed)?0:parsed;
+const parsed=new Date(value).getTime();
+return Number.isNaN(parsed)?0:parsed;
 }
+
 function dateText(value){
 if(!value)return "غير مسجل";
 if(typeof value==="string")return value;
@@ -175,23 +265,164 @@ if(typeof value.toDate==="function")return value.toDate().toLocaleString("ar");
 if(typeof value==="number")return new Date(value).toLocaleString("ar");
 return "غير مسجل";
 }
-function orderTime(order){return Math.max(dateValue(order.createdAt),dateValue(order.deliveryDate))}
-function getStoreName(storeId){const store=allStores.find(x=>String(x.id)===String(storeId));return store?safeText(store.name):"متجر غير معروف"}
-function getCourierName(uid){const courier=allUsers.find(x=>x.uid===uid);return courier?.name||"مندوب سِلّتي"}
+
+function orderTime(order){
+return Math.max(dateValue(order.createdAt),dateValue(order.deliveryDate));
+}
+
+function getStoreName(storeId){
+const store=allStores.find(x=>String(x.id)===String(storeId));
+return store?safeText(store.name):"متجر غير معروف";
+}
+
+function getCourierName(uid){
+const courier=allUsers.find(x=>x.uid===uid);
+return courier?.name||"مندوب سِلّتي";
+}
+
 function makeLogCard(titleText,lines,type="event-order"){
-const card=document.createElement("div");card.className="security-log "+type;
-const title=document.createElement("h4");title.textContent=titleText;card.appendChild(title);
-lines.forEach(([label,value])=>{const p=document.createElement("p");p.textContent=label+": "+safeText(value);card.appendChild(p)});
+const card=document.createElement("div");
+card.className="security-log "+type;
+
+const title=document.createElement("h4");
+title.textContent=titleText;
+card.appendChild(title);
+
+lines.forEach(([label,value])=>{
+const p=document.createElement("p");
+p.textContent=label+": "+safeText(value);
+card.appendChild(p);
+});
+
 return card;
 }
 
-// سجل الأحداث الأمنية
-function renderSecurityEvents(snapshot){
-const box=$("securityLogs");box.innerHTML="";
-$("securityLogsCount").textContent=snapshot.size.toLocaleString("en-US");
-if(!snapshot.size){box.innerHTML='<div class="empty">لا توجد أحداث أمنية مسجلة حتى الآن.</div>';return}
-snapshot.docs.forEach(item=>{
-const e=item.data();let card;
+/* =================================
+   التنبيهات الأمنية
+================================= */
+
+function closeSecurityAlert(){
+$("securityAlert").classList.remove("show");
+}
+
+window.closeSecurityAlert=closeSecurityAlert;
+
+let alertTimer=null;
+
+function showSecurityAlert(message){
+$("securityAlertText").textContent=message;
+$("securityAlert").classList.add("show");
+
+if(alertTimer)clearTimeout(alertTimer);
+
+alertTimer=setTimeout(()=>{
+closeSecurityAlert();
+},9000);
+}
+
+function eventDescription(event){
+if(event.eventType==="role_changed"){
+return "تغيير صلاحية حساب "+safeText(event.targetEmail,event.targetUid)+
+" من "+roleName(event.oldRole)+" إلى "+roleName(event.newRole);
+}
+
+if(event.eventType==="order_status_changed"){
+return "تغيير حالة الطلب "+safeText(event.orderId)+
+" إلى "+safeText(event.newStatus);
+}
+
+return "حدث أمني جديد من النوع: "+safeText(event.eventType);
+}
+
+/* =================================
+   عرض وتصنيف الأحداث الأمنية
+================================= */
+
+function getEventTypeLabel(type){
+if(type==="role_changed")return "تغيير صلاحية";
+if(type==="order_status_changed")return "تغيير حالة طلب";
+return "حدث آخر";
+}
+
+function renderSecurityStats(){
+const total=securityEvents.length;
+
+const roleCount=securityEvents.filter(
+e=>e.eventType==="role_changed"
+).length;
+
+const orderCount=securityEvents.filter(
+e=>e.eventType==="order_status_changed"
+).length;
+
+const otherCount=total-roleCount-orderCount;
+
+$("totalSecurityEvents").textContent=total.toLocaleString("en-US");
+$("roleEventsCount").textContent=roleCount.toLocaleString("en-US");
+$("orderEventsCount").textContent=orderCount.toLocaleString("en-US");
+$("otherEventsCount").textContent=otherCount.toLocaleString("en-US");
+$("securityLogsCount").textContent=total.toLocaleString("en-US");
+}
+
+function renderSecurityEvents(){
+const box=$("securityLogs");
+box.innerHTML="";
+
+renderSecurityStats();
+
+const search=$("securitySearch").value.trim().toLowerCase();
+const typeFilter=$("securityTypeFilter").value;
+const dateFrom=$("securityDateFrom").value;
+const dateTo=$("securityDateTo").value;
+
+const fromTime=dateFrom?
+new Date(dateFrom+"T00:00:00").getTime():0;
+
+const toTime=dateTo?
+new Date(dateTo+"T23:59:59").getTime():Number.MAX_SAFE_INTEGER;
+
+const filtered=securityEvents.filter(e=>{
+const searchable=[
+e.eventType,
+e.targetEmail,
+e.targetUid,
+e.actorEmail,
+e.actorUid,
+e.orderId,
+e.oldRole,
+e.newRole,
+e.oldStatus,
+e.newStatus
+].map(x=>String(x||"").toLowerCase()).join(" ");
+
+const matchesSearch=searchable.includes(search);
+
+let matchesType=true;
+
+if(typeFilter==="role_changed"){
+matchesType=e.eventType==="role_changed";
+}else if(typeFilter==="order_status_changed"){
+matchesType=e.eventType==="order_status_changed";
+}else if(typeFilter==="other"){
+matchesType=e.eventType!=="role_changed"&&
+e.eventType!=="order_status_changed";
+}
+
+const time=dateValue(e.createdAt);
+
+const matchesDate=time>=fromTime&&time<=toTime;
+
+return matchesSearch&&matchesType&&matchesDate;
+});
+
+if(!filtered.length){
+box.innerHTML='<div class="empty">لا توجد أحداث تطابق خيارات البحث والتصفية.</div>';
+return;
+}
+
+filtered.forEach(e=>{
+let card;
+
 if(e.eventType==="role_changed"){
 card=makeLogCard("🔑 تغيير صلاحية مستخدم",[
 ["الحساب المستهدف",e.targetEmail||e.targetUid],
@@ -201,7 +432,9 @@ card=makeLogCard("🔑 تغيير صلاحية مستخدم",[
 ["نفّذ العملية",e.actorEmail||e.actorUid],
 ["وقت العملية",dateText(e.createdAt)]
 ],"event-role");
+
 }else if(e.eventType==="order_status_changed"){
+
 card=makeLogCard("📦 تغيير حالة طلب",[
 ["رقم الطلب",e.orderId],
 ["الحالة السابقة",e.oldStatus],
@@ -209,83 +442,262 @@ card=makeLogCard("📦 تغيير حالة طلب",[
 ["نفّذ العملية",e.actorEmail||e.actorUid],
 ["وقت العملية",dateText(e.createdAt)]
 ]);
+
 }else{
+
 card=makeLogCard("🛡️ حدث أمني",[
 ["نوع الحدث",e.eventType],
 ["المنفذ",e.actorEmail||e.actorUid],
 ["وقت العملية",dateText(e.createdAt)]
 ]);
+
 }
+
+const typeBadge=document.createElement("span");
+typeBadge.className="badge";
+typeBadge.textContent=getEventTypeLabel(e.eventType);
+card.appendChild(typeBadge);
+
 box.appendChild(card);
 });
 }
+
+/* =================================
+   مراقبة الأحداث الجديدة
+================================= */
+
 function watchSecurityEvents(){
-const q=query(collection(db,"securityEvents"),orderBy("createdAt","desc"),limit(30));
-const unsub=onSnapshot(q,renderSecurityEvents,error=>{
-console.error(error);$("securityConnection").textContent="تعذر الاتصال";$("securityConnection").className="security-error";
-$("securityLogs").textContent="تعذر تحميل الأحداث الأمنية: "+error.message;
-});
-unsubscribers.push(unsub);
-}
-function watchAdminLogs(){
-const q=query(collection(db,"adminLogs"),orderBy("changedAt","desc"),limit(20));
+
+const q=query(
+collection(db,"securityEvents"),
+orderBy("createdAt","desc"),
+limit(100)
+);
+
 const unsub=onSnapshot(q,snapshot=>{
-const box=$("adminLogs");box.innerHTML="";
-if(!snapshot.size){box.innerHTML='<div class="empty">لا توجد سجلات طلبات.</div>';return}
-snapshot.docs.forEach(item=>{
-const x=item.data();
-box.appendChild(makeLogCard("📋 عملية إدارية على طلب",[
-["رقم الطلب",x.orderId],["الحالة السابقة",x.oldStatus],["الحالة الجديدة",x.newStatus],
-["البريد الإداري",x.changedByEmail],["وقت العملية",dateText(x.changedAt)]
-]));
+
+const incoming=snapshot.docs.map(item=>({
+...item.data(),
+id:item.id
+}));
+
+if(securityFirstSnapshot){
+
+incoming.forEach(e=>knownSecurityEventIds.add(e.id));
+securityFirstSnapshot=false;
+
+}else{
+
+const newEvents=incoming.filter(
+e=>!knownSecurityEventIds.has(e.id)
+);
+
+incoming.forEach(e=>knownSecurityEventIds.add(e.id));
+
+if(newEvents.length){
+
+const newest=newEvents[0];
+
+showSecurityAlert(eventDescription(newest));
+
+}
+
+}
+
+securityEvents=incoming;
+renderSecurityEvents();
+
+},error=>{
+
+console.error(error);
+
+$("securityConnection").textContent="تعذر الاتصال";
+$("securityConnection").className="security-error";
+
+$("securityLogs").textContent=
+"تعذر تحميل الأحداث الأمنية: "+error.message;
+
 });
-},error=>{$("adminLogs").textContent="تعذر تحميل سجل الطلبات: "+error.message});
+
 unsubscribers.push(unsub);
 }
 
-// إدارة المستخدمين والصلاحيات
+/* =================================
+   سجل العمليات الإدارية
+================================= */
+
+function watchAdminLogs(){
+
+const q=query(
+collection(db,"adminLogs"),
+orderBy("changedAt","desc"),
+limit(20)
+);
+
+const unsub=onSnapshot(q,snapshot=>{
+
+const box=$("adminLogs");
+box.innerHTML="";
+
+if(!snapshot.size){
+box.innerHTML='<div class="empty">لا توجد سجلات طلبات.</div>';
+return;
+}
+
+snapshot.docs.forEach(item=>{
+
+const x=item.data();
+
+box.appendChild(makeLogCard("📋 عملية إدارية على طلب",[
+["رقم الطلب",x.orderId],
+["الحالة السابقة",x.oldStatus],
+["الحالة الجديدة",x.newStatus],
+["البريد الإداري",x.changedByEmail],
+["وقت العملية",dateText(x.changedAt)]
+]));
+
+});
+
+},error=>{
+$("adminLogs").textContent=
+"تعذر تحميل سجل الطلبات: "+error.message;
+});
+
+unsubscribers.push(unsub);
+}
+
+/* =================================
+   إدارة المستخدمين والصلاحيات
+================================= */
+
 function renderUsers(){
-const search=$("searchUser").value.trim().toLowerCase(),role=$("filterRole").value;
+
+const search=$("searchUser").value.trim().toLowerCase();
+const role=$("filterRole").value;
+
 const filtered=allUsers.filter(u=>{
-const hay=[u.email,u.name,u.uid].map(x=>String(x||"").toLowerCase()).join(" ");
-return hay.includes(search)&&(role==="all"||u.role===role);
+
+const hay=[
+u.email,u.name,u.uid
+].map(x=>String(x||"").toLowerCase()).join(" ");
+
+return hay.includes(search)&&
+(role==="all"||u.role===role);
+
 });
-const box=$("usersList");box.innerHTML="";
-if(!filtered.length){box.innerHTML='<div class="empty">لا توجد حسابات مطابقة.</div>';return}
+
+const box=$("usersList");
+box.innerHTML="";
+
+if(!filtered.length){
+box.innerHTML='<div class="empty">لا توجد حسابات مطابقة.</div>';
+return;
+}
+
 filtered.forEach(user=>{
-const card=document.createElement("div");card.className="user-card";
-const title=document.createElement("h4");title.textContent=user.name||"مستخدم سِلّتي";
-const email=document.createElement("p");email.textContent="البريد: "+safeText(user.email);
-const badge=document.createElement("span");badge.className="badge";badge.textContent=roleName(user.role);
-const uid=document.createElement("p");uid.textContent="رقم الحساب: "+user.uid;
+
+const card=document.createElement("div");
+card.className="user-card";
+
+const title=document.createElement("h4");
+title.textContent=user.name||"مستخدم سِلّتي";
+
+const email=document.createElement("p");
+email.textContent="البريد: "+safeText(user.email);
+
+const badge=document.createElement("span");
+badge.className="badge";
+badge.textContent=roleName(user.role);
+
+const uid=document.createElement("p");
+uid.textContent="رقم الحساب: "+user.uid;
+
 card.append(title,email,badge,uid);
+
 if(user.uid!==currentAdminUid){
-const tools=document.createElement("div");tools.className="role-tools";
-const label=document.createElement("label");label.textContent="تغيير صلاحية المستخدم";
-const select=document.createElement("select");select.className="search";
-allowedRoles.forEach(r=>{const op=document.createElement("option");op.value=r;op.textContent=roleName(r);op.selected=r===user.role;select.appendChild(op)});
-const button=document.createElement("button");button.className="action-button";button.textContent="حفظ الصلاحية الجديدة";
+
+const tools=document.createElement("div");
+tools.className="role-tools";
+
+const label=document.createElement("label");
+label.textContent="تغيير صلاحية المستخدم";
+
+const select=document.createElement("select");
+select.className="search";
+
+allowedRoles.forEach(r=>{
+const op=document.createElement("option");
+op.value=r;
+op.textContent=roleName(r);
+op.selected=r===user.role;
+select.appendChild(op);
+});
+
+const button=document.createElement("button");
+button.className="action-button";
+button.textContent="حفظ الصلاحية الجديدة";
+
 button.onclick=()=>changeUserRole(user,select.value,button);
-tools.append(label,select,button);card.appendChild(tools);
+
+tools.append(label,select,button);
+card.appendChild(tools);
+
 }else{
-const note=document.createElement("p");note.className="danger-note";note.textContent="هذا حساب المدير الحالي، ولا يمكن تغيير صلاحيته من هنا.";card.appendChild(note);
+
+const note=document.createElement("p");
+note.className="danger-note";
+note.textContent="هذا حساب المدير الحالي، ولا يمكن تغيير صلاحيته من هنا.";
+card.appendChild(note);
+
 }
+
 box.appendChild(card);
+
 });
 }
+
 async function changeUserRole(user,newRole,button){
+
 if(!isAdminVerified||!auth.currentUser)return;
-if(!allowedRoles.includes(newRole)){alert("الصلاحية المختارة غير صحيحة.");return}
-if(user.uid===currentAdminUid){alert("لا يمكن تغيير صلاحية حساب المدير الحالي.");return}
-if(newRole===user.role){alert("هذه هي الصلاحية الحالية بالفعل.");return}
+
+if(!allowedRoles.includes(newRole)){
+alert("الصلاحية المختارة غير صحيحة.");
+return;
+}
+
+if(user.uid===currentAdminUid){
+alert("لا يمكن تغيير صلاحية حساب المدير الحالي.");
+return;
+}
+
+if(newRole===user.role){
+alert("هذه هي الصلاحية الحالية بالفعل.");
+return;
+}
+
 const oldRole=user.role;
-if(!confirm("تأكيد تغيير صلاحية "+safeText(user.email,user.uid)+" من "+roleName(oldRole)+" إلى "+roleName(newRole)+"؟\nسيتم تسجيل العملية في السجل الأمني."))return;
-button.disabled=true;button.textContent="جارٍ الحفظ والتسجيل...";
+
+if(!confirm(
+"تأكيد تغيير صلاحية "+safeText(user.email,user.uid)+
+" من "+roleName(oldRole)+" إلى "+roleName(newRole)+
+"؟\nسيتم تسجيل العملية في السجل الأمني."
+))return;
+
+button.disabled=true;
+button.textContent="جارٍ الحفظ والتسجيل...";
+
 try{
+
 const eventRef=doc(collection(db,"securityEvents"));
 const userRef=doc(db,"users",user.uid);
+
 const batch=writeBatch(db);
-batch.update(userRef,{role:newRole,lastSecurityEventId:eventRef.id});
+
+batch.update(userRef,{
+role:newRole,
+lastSecurityEventId:eventRef.id
+});
+
 batch.set(eventRef,{
 eventType:"role_changed",
 targetUid:user.uid,
@@ -296,79 +708,258 @@ actorUid:auth.currentUser.uid,
 actorEmail:auth.currentUser.email||"",
 createdAt:serverTimestamp()
 });
+
 await batch.commit();
+
 alert("تم تغيير الصلاحية وتسجيل الحدث الأمني بنجاح.");
+
 }catch(error){
+
 console.error("Role update error:",error);
 alert("تعذر تغيير الصلاحية:\n"+error.message);
-}finally{button.disabled=false;button.textContent="حفظ الصلاحية الجديدة"}
+
+}finally{
+
+button.disabled=false;
+button.textContent="حفظ الصلاحية الجديدة";
+
 }
 
-// الحسابات المالية
-function deliveredOrders(){return allOrders.filter(o=>o.status==="تم التسليم")}
+}
+
+/* =================================
+   الحسابات المالية
+================================= */
+
+function deliveredOrders(){
+return allOrders.filter(o=>o.status==="تم التسليم");
+}
+
 function renderFinance(){
+
 const delivered=deliveredOrders();
-const total=delivered.reduce((sum,o)=>sum+Number(o.commissionAmount||0),0);
+
+const total=delivered.reduce(
+(sum,o)=>sum+Number(o.commissionAmount||0),0
+);
+
 $("financeTotal").textContent=money(total);
-$("financeDeliveries").textContent=delivered.length.toLocaleString("en-US");
-$("financeAverage").textContent=money(delivered.length?Math.round(total/delivered.length):0);
+
+$("financeDeliveries").textContent=
+delivered.length.toLocaleString("en-US");
+
+$("financeAverage").textContent=
+money(delivered.length?Math.round(total/delivered.length):0);
+
 $("commissionCount").textContent=money(total);
-renderCouriersFinance();renderCommissionRecords();
+
+renderCouriersFinance();
+renderCommissionRecords();
+
 }
+
 function renderCouriersFinance(){
-const search=$("searchCourier").value.trim().toLowerCase(),map=new Map();
-allUsers.filter(u=>u.role==="courier").forEach(u=>map.set(u.uid,{uid:u.uid,name:u.name||"مندوب سِلّتي",orders:[],total:0}));
+
+const search=$("searchCourier").value.trim().toLowerCase();
+const map=new Map();
+
+allUsers.filter(u=>u.role==="courier").forEach(u=>{
+map.set(u.uid,{
+uid:u.uid,
+name:u.name||"مندوب سِلّتي",
+orders:[],
+total:0
+});
+});
+
 deliveredOrders().forEach(o=>{
-const uid=o.courierUid;if(!uid)return;
-if(!map.has(uid))map.set(uid,{uid,name:o.courierName||"مندوب غير مسجل",orders:[],total:0});
-const c=map.get(uid);c.orders.push(o);c.total+=Number(o.commissionAmount||0);if(o.courierName)c.name=o.courierName;
-});
-const list=[...map.values()].filter(c=>(c.name+" "+c.uid).toLowerCase().includes(search)).sort((a,b)=>b.total-a.total);
-const box=$("couriersFinance");box.innerHTML="";
-if(!list.length){box.innerHTML='<div class="empty">لا توجد بيانات للمندوبين.</div>';return}
-list.forEach(c=>{
-const card=document.createElement("div");card.className="courier-card";
-const h=document.createElement("h4");h.textContent="🚚 "+c.name;
-const uid=document.createElement("p");uid.textContent="رقم حساب المندوب: "+c.uid;
-const count=document.createElement("p");count.textContent="عدد الطلبات المسلّمة: "+c.orders.length;
-const label=document.createElement("p");label.textContent="إجمالي العمولات المسجلة:";
-const total=document.createElement("div");total.className="courier-total";total.textContent=money(c.total);
-const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="عرض تفاصيل الطلبات والعمولات";summary.style.cursor="pointer";summary.style.padding="10px 0";summary.style.color="#087f5b";
-const listBox=document.createElement("div");listBox.className="courier-orders";
-[...c.orders].sort((a,b)=>orderTime(b)-orderTime(a)).forEach(o=>{const p=document.createElement("p");p.textContent="طلب: "+o.id+" | العمولة: "+money(o.commissionAmount)+" | التاريخ: "+dateText(o.deliveryDate);listBox.appendChild(p)});
-details.append(summary,listBox);card.append(h,uid,count,label,total,details);box.appendChild(card);
-});
-}
-function renderCommissionRecords(){
-const filter=$("commissionFilter").value,box=$("commissionRecords");box.innerHTML="";
-let records=deliveredOrders().filter(o=>filter==="all"||(filter==="3000"?Number(o.commissionAmount||0)===3000:Number(o.commissionAmount||0)!==3000));
-records.sort((a,b)=>orderTime(b)-orderTime(a));
-if(!records.length){box.innerHTML='<div class="empty">لا توجد عمليات عمولة مسجلة.</div>';return}
-records.forEach(o=>{
-const card=document.createElement("div");card.className="order-card";
-const h=document.createElement("h4");h.textContent="🧾 طلب رقم: "+o.id;
-const c=document.createElement("p");c.textContent="المندوب: "+safeText(o.courierName,getCourierName(o.courierUid));
-const amount=document.createElement("p");amount.className="money";amount.textContent="العمولة: "+money(o.commissionAmount);
-const date=document.createElement("p");date.textContent="تاريخ التسليم: "+dateText(o.deliveryDate);
-card.append(h,c,amount,date);box.appendChild(card);
+
+const uid=o.courierUid;
+if(!uid)return;
+
+if(!map.has(uid)){
+map.set(uid,{
+uid,
+name:o.courierName||"مندوب غير مسجل",
+orders:[],
+total:0
 });
 }
 
-// إدارة الطلبات
+const c=map.get(uid);
+
+c.orders.push(o);
+c.total+=Number(o.commissionAmount||0);
+
+if(o.courierName)c.name=o.courierName;
+
+});
+
+const list=[...map.values()]
+.filter(c=>(c.name+" "+c.uid).toLowerCase().includes(search))
+.sort((a,b)=>b.total-a.total);
+
+const box=$("couriersFinance");
+box.innerHTML="";
+
+if(!list.length){
+box.innerHTML='<div class="empty">لا توجد بيانات للمندوبين.</div>';
+return;
+}
+
+list.forEach(c=>{
+
+const card=document.createElement("div");
+card.className="courier-card";
+
+const h=document.createElement("h4");
+h.textContent="🚚 "+c.name;
+
+const uid=document.createElement("p");
+uid.textContent="رقم حساب المندوب: "+c.uid;
+
+const count=document.createElement("p");
+count.textContent="عدد الطلبات المسلّمة: "+c.orders.length;
+
+const label=document.createElement("p");
+label.textContent="إجمالي العمولات المسجلة:";
+
+const total=document.createElement("div");
+total.className="courier-total";
+total.textContent=money(c.total);
+
+const details=document.createElement("details");
+
+const summary=document.createElement("summary");
+summary.textContent="عرض تفاصيل الطلبات والعمولات";
+summary.style.cursor="pointer";
+summary.style.padding="10px 0";
+summary.style.color="#087f5b";
+
+const listBox=document.createElement("div");
+listBox.className="courier-orders";
+
+[...c.orders].sort((a,b)=>orderTime(b)-orderTime(a)).forEach(o=>{
+
+const p=document.createElement("p");
+
+p.textContent=
+"طلب: "+o.id+
+" | العمولة: "+money(o.commissionAmount)+
+" | التاريخ: "+dateText(o.deliveryDate);
+
+listBox.appendChild(p);
+
+});
+
+details.append(summary,listBox);
+
+card.append(h,uid,count,label,total,details);
+box.appendChild(card);
+
+});
+
+}
+
+function renderCommissionRecords(){
+
+const filter=$("commissionFilter").value;
+const box=$("commissionRecords");
+
+box.innerHTML="";
+
+let records=deliveredOrders().filter(o=>
+filter==="all"||
+(filter==="3000"?Number(o.commissionAmount||0)===3000:
+Number(o.commissionAmount||0)!==3000)
+);
+
+records.sort((a,b)=>orderTime(b)-orderTime(a));
+
+if(!records.length){
+box.innerHTML='<div class="empty">لا توجد عمليات عمولة مسجلة.</div>';
+return;
+}
+
+records.forEach(o=>{
+
+const card=document.createElement("div");
+card.className="order-card";
+
+const h=document.createElement("h4");
+h.textContent="🧾 طلب رقم: "+o.id;
+
+const c=document.createElement("p");
+c.textContent="المندوب: "+
+safeText(o.courierName,getCourierName(o.courierUid));
+
+const amount=document.createElement("p");
+amount.className="money";
+amount.textContent="العمولة: "+money(o.commissionAmount);
+
+const date=document.createElement("p");
+date.textContent="تاريخ التسليم: "+dateText(o.deliveryDate);
+
+card.append(h,c,amount,date);
+box.appendChild(card);
+
+});
+
+}
+
+/* =================================
+   إدارة الطلبات
+================================= */
+
 function renderOrders(){
+
 if(!isAdminVerified)return;
-const search=$("searchOrder").value.trim().toLowerCase(),status=$("filterOrderStatus").value;
+
+const search=$("searchOrder").value.trim().toLowerCase();
+const status=$("filterOrderStatus").value;
+
 const filtered=allOrders.filter(o=>{
-const hay=[o.id,o.customer?.name,o.customerName,o.name,o.customer?.phone,o.customerPhone,o.phone,o.storeId,o.courierName,o.status].map(x=>String(x||"").toLowerCase()).join(" ");
-return hay.includes(search)&&(status==="all"||o.status===status);
+
+const hay=[
+o.id,
+o.customer?.name,
+o.customerName,
+o.name,
+o.customer?.phone,
+o.customerPhone,
+o.phone,
+o.storeId,
+o.courierName,
+o.status
+].map(x=>String(x||"").toLowerCase()).join(" ");
+
+return hay.includes(search)&&
+(status==="all"||o.status===status);
+
 }).sort((a,b)=>orderTime(b)-orderTime(a));
-const box=$("ordersList");box.innerHTML="";
-if(!filtered.length){box.innerHTML='<div class="empty">لا توجد طلبات مطابقة.</div>';return}
+
+const box=$("ordersList");
+box.innerHTML="";
+
+if(!filtered.length){
+box.innerHTML='<div class="empty">لا توجد طلبات مطابقة.</div>';
+return;
+}
+
 filtered.forEach(order=>{
-const card=document.createElement("div");card.className="order-card";
-const title=document.createElement("h4");title.textContent="📦 طلب رقم: "+order.id;
-const state=document.createElement("div");state.className="order-status";state.textContent="الحالة الحالية: "+safeText(order.status);
+
+const card=document.createElement("div");
+card.className="order-card";
+
+const title=document.createElement("h4");
+title.textContent="📦 طلب رقم: "+order.id;
+
+const state=document.createElement("div");
+state.className="order-status";
+state.textContent="الحالة الحالية: "+safeText(order.status);
+
 card.append(title,state);
+
 const details=[
 ["👤 الزبون",order.customer?.name||order.customerName||order.name],
 ["📞 الهاتف",order.customer?.phone||order.customerPhone||order.phone],
@@ -380,92 +971,278 @@ const details=[
 ["💰 العمولة",order.commissionAmount],
 ["📝 الملاحظة",order.customer?.note||order.customerNote||order.note]
 ];
-details.forEach(([label,value])=>{const p=document.createElement("p");p.textContent=label+": "+(label==="💰 العمولة"?money(value):safeText(value,label==="📝 الملاحظة"?"لا توجد":"غير متوفر"));card.appendChild(p)});
-const divider=document.createElement("hr");divider.className="order-divider";card.appendChild(divider);
-const label=document.createElement("p");label.textContent="🛠️ التدخل الإداري: تغيير حالة الطلب";card.appendChild(label);
-const select=document.createElement("select");select.className="search";
-allowedStatuses.forEach(s=>{const op=document.createElement("option");op.value=s;op.textContent=s;op.selected=s===order.status;select.appendChild(op)});
-const button=document.createElement("button");button.className="save-status";button.textContent="حفظ الحالة الجديدة";
-button.onclick=()=>changeOrderStatus(order,select.value,button);
-card.append(select,button);box.appendChild(card);
+
+details.forEach(([label,value])=>{
+
+const p=document.createElement("p");
+
+p.textContent=label+": "+
+(label==="💰 العمولة"?money(value):
+safeText(value,label==="📝 الملاحظة"?"لا توجد":"غير متوفر"));
+
+card.appendChild(p);
+
 });
+
+const divider=document.createElement("hr");
+divider.className="order-divider";
+card.appendChild(divider);
+
+const label=document.createElement("p");
+label.textContent="🛠️ التدخل الإداري: تغيير حالة الطلب";
+card.appendChild(label);
+
+const select=document.createElement("select");
+select.className="search";
+
+allowedStatuses.forEach(s=>{
+const op=document.createElement("option");
+op.value=s;
+op.textContent=s;
+op.selected=s===order.status;
+select.appendChild(op);
+});
+
+const button=document.createElement("button");
+button.className="save-status";
+button.textContent="حفظ الحالة الجديدة";
+
+button.onclick=()=>changeOrderStatus(order,select.value,button);
+
+card.append(select,button);
+box.appendChild(card);
+
+});
+
 }
+
 async function changeOrderStatus(order,newStatus,button){
+
 if(!isAdminVerified||!auth.currentUser)return;
-if(!allowedStatuses.includes(newStatus)){alert("الحالة المختارة غير صحيحة.");return}
-if(newStatus===order.status){alert("الحالة المختارة هي الحالة الحالية بالفعل.");return}
-if(!confirm("هل تريد تغيير حالة الطلب إلى: "+newStatus+"؟\nسيتم تسجيل العملية في السجل الإداري والأمني."))return;
-button.disabled=true;button.textContent="جارٍ الحفظ والتسجيل...";
+
+if(!allowedStatuses.includes(newStatus)){
+alert("الحالة المختارة غير صحيحة.");
+return;
+}
+
+if(newStatus===order.status){
+alert("الحالة المختارة هي الحالة الحالية بالفعل.");
+return;
+}
+
+if(!confirm(
+"هل تريد تغيير حالة الطلب إلى: "+newStatus+
+"؟\nسيتم تسجيل العملية في السجل الإداري والأمني."
+))return;
+
+button.disabled=true;
+button.textContent="جارٍ الحفظ والتسجيل...";
+
 try{
+
 const adminLogRef=doc(collection(db,"adminLogs"));
 const securityRef=doc(collection(db,"securityEvents"));
 const orderRef=doc(db,"orders",order.id);
+
 const batch=writeBatch(db);
-batch.update(orderRef,{status:newStatus,lastAdminLogId:adminLogRef.id,lastSecurityEventId:securityRef.id});
-batch.set(adminLogRef,{
-orderId:order.id,oldStatus:order.status||"غير محدد",newStatus,
-changedBy:auth.currentUser.uid,changedByEmail:auth.currentUser.email||"",
-changedByRole:"admin",changedAt:serverTimestamp()
+
+batch.update(orderRef,{
+status:newStatus,
+lastAdminLogId:adminLogRef.id,
+lastSecurityEventId:securityRef.id
 });
+
+batch.set(adminLogRef,{
+orderId:order.id,
+oldStatus:order.status||"غير محدد",
+newStatus,
+changedBy:auth.currentUser.uid,
+changedByEmail:auth.currentUser.email||"",
+changedByRole:"admin",
+changedAt:serverTimestamp()
+});
+
 batch.set(securityRef,{
-eventType:"order_status_changed",orderId:order.id,
-oldStatus:order.status||"غير محدد",newStatus,
-actorUid:auth.currentUser.uid,actorEmail:auth.currentUser.email||"",
+eventType:"order_status_changed",
+orderId:order.id,
+oldStatus:order.status||"غير محدد",
+newStatus,
+actorUid:auth.currentUser.uid,
+actorEmail:auth.currentUser.email||"",
 createdAt:serverTimestamp()
 });
+
 await batch.commit();
+
 alert("تم تحديث الطلب وتسجيل العملية في السجلين بنجاح.");
+
 }catch(error){
+
 console.error("Admin order update error:",error);
 alert("تعذر تحديث الطلب:\n"+error.message);
-}finally{button.disabled=false;button.textContent="حفظ الحالة الجديدة"}
+
+}finally{
+
+button.disabled=false;
+button.textContent="حفظ الحالة الجديدة";
+
 }
 
-// التحقق من المدير وتشغيل النظام
+}
+
+/* =================================
+   التحقق من المدير وتشغيل النظام
+================================= */
+
 onAuthStateChanged(auth,async user=>{
-stopListeners();isAdminVerified=false;currentAdminUid=null;
-if(!user){location.href="login.html";return}
+
+stopListeners();
+
+isAdminVerified=false;
+currentAdminUid=null;
+
+securityFirstSnapshot=true;
+knownSecurityEventIds=new Set();
+securityEvents=[];
+
+if(!user){
+location.href="login.html";
+return;
+}
+
 try{
+
 const snap=await getDoc(doc(db,"users",user.uid));
+
 if(!snap.exists()||snap.data().role!=="admin"){
+
 showError("هذا الحساب لا يملك صلاحية المدير.");
-$("securityAdmin").textContent="غير مصرح ❌";$("securityAdmin").className="security-error";return;
+
+$("securityAdmin").textContent="غير مصرح ❌";
+$("securityAdmin").className="security-error";
+
+return;
+
 }
-isAdminVerified=true;currentAdminUid=user.uid;
-$("securityAdmin").textContent="مدير موثّق ✅";$("securityAdmin").className="security-ok";
+
+isAdminVerified=true;
+currentAdminUid=user.uid;
+
+$("securityAdmin").textContent="مدير موثّق ✅";
+$("securityAdmin").className="security-ok";
+
 $("systemStatus").textContent="تم التحقق من المدير. جارٍ تحميل البيانات...";
-watchSecurityEvents();watchAdminLogs();
+
+watchSecurityEvents();
+watchAdminLogs();
+
 watchCollection("stores",s=>{
+
 $("storesCount").textContent=s.size;
-allStores=s.docs.map(d=>({...d.data(),id:d.id}));renderOrders();
-});
-watchCollection("orders",s=>{
-$("ordersCount").textContent=s.size;
-allOrders=s.docs.map(d=>({...d.data(),id:d.id}));renderOrders();renderFinance();
-});
-watchCollection("users",s=>{
-$("usersCount").textContent=s.size;
-allUsers=s.docs.map(d=>({...d.data(),uid:d.id}));
-$("couriersCount").textContent=allUsers.filter(u=>u.role==="courier").length;
-renderUsers();renderCouriersFinance();
-});
-watchCollection("products",s=>$("productsCount").textContent=s.size);
-$("securityConnection").textContent="متصل ✅";$("securityConnection").className="security-ok";
-$("systemStatus").textContent="متصل بالسحابة بنجاح. البيانات تتحدث تلقائياً.";
-}catch(error){
-showError("تعذر تحميل البيانات: "+error.message);
-$("securityConnection").textContent="خطأ في الاتصال ❌";$("securityConnection").className="security-error";
-console.error("Admin initialization error:",error);
-}
+
+allStores=s.docs.map(d=>({
+...d.data(),
+id:d.id
+}));
+
+renderOrders();
+
 });
 
-// البحث والتصفية
+watchCollection("orders",s=>{
+
+$("ordersCount").textContent=s.size;
+
+allOrders=s.docs.map(d=>({
+...d.data(),
+id:d.id
+}));
+
+renderOrders();
+renderFinance();
+
+});
+
+watchCollection("users",s=>{
+
+$("usersCount").textContent=s.size;
+
+allUsers=s.docs.map(d=>({
+...d.data(),
+uid:d.id
+}));
+
+$("couriersCount").textContent=
+allUsers.filter(u=>u.role==="courier").length;
+
+renderUsers();
+renderCouriersFinance();
+
+});
+
+watchCollection("products",s=>{
+$("productsCount").textContent=s.size;
+});
+
+$("securityConnection").textContent="متصل ✅";
+$("securityConnection").className="security-ok";
+
+$("systemStatus").textContent=
+"متصل بالسحابة بنجاح. البيانات تتحدث تلقائياً.";
+
+}catch(error){
+
+showError("تعذر تحميل البيانات: "+error.message);
+
+$("securityConnection").textContent="خطأ في الاتصال ❌";
+$("securityConnection").className="security-error";
+
+console.error("Admin initialization error:",error);
+
+}
+
+});
+
+/* =================================
+   البحث والتصفية
+================================= */
+
 $("searchUser").addEventListener("input",renderUsers);
 $("filterRole").addEventListener("change",renderUsers);
+
 $("searchOrder").addEventListener("input",renderOrders);
 $("filterOrderStatus").addEventListener("change",renderOrders);
+
 $("searchCourier").addEventListener("input",renderCouriersFinance);
 $("commissionFilter").addEventListener("change",renderCommissionRecords);
-$("logoutBtn").onclick=async()=>{stopListeners();await signOut(auth);location.href="login.html"};
+
+$("securitySearch").addEventListener("input",renderSecurityEvents);
+$("securityTypeFilter").addEventListener("change",renderSecurityEvents);
+$("securityDateFrom").addEventListener("change",renderSecurityEvents);
+$("securityDateTo").addEventListener("change",renderSecurityEvents);
+
+$("applySecurityFilter").addEventListener("click",renderSecurityEvents);
+
+$("resetSecurityFilter").addEventListener("click",()=>{
+
+$("securitySearch").value="";
+$("securityTypeFilter").value="all";
+$("securityDateFrom").value="";
+$("securityDateTo").value="";
+
+renderSecurityEvents();
+
+});
+
+$("logoutBtn").onclick=async()=>{
+
+stopListeners();
+
+await signOut(auth);
+
+location.href="login.html";
+
+};
+
 </script><script src="bottom-nav.js" defer></script></body>
 </html>
