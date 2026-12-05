@@ -1,18 +1,12 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-
-<head>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#087f5b">
-
-<title>طلباتي | سِلّتي</title>
-
-<style>
+<title>طلباتي | سِلّتي</title><style>
 :root {
     --green:#087f5b;
-    --green-dark:#075b43;
-    --green-light:#e8f5ee;
+    --dark:#075b43;
+    --light:#e8f5ee;
     --bg:#f1f5f3;
     --text:#26332d;
     --muted:#75847b;
@@ -20,15 +14,9 @@
     --shadow:0 7px 24px rgba(24,65,45,.07);
 }
 
-* {
-    box-sizing:border-box;
-}
+*{box-sizing:border-box}
 
-html {
-    scroll-behavior:smooth;
-}
-
-body {
+body{
     margin:0;
     padding:0 0 100px;
     font-family:Arial,sans-serif;
@@ -37,27 +25,20 @@ body {
     animation:pageIn .35s ease;
 }
 
-@keyframes pageIn {
-    from {opacity:0;transform:translateY(8px)}
-    to {opacity:1;transform:translateY(0)}
+@keyframes pageIn{
+    from{opacity:0;transform:translateY(8px)}
+    to{opacity:1;transform:translateY(0)}
 }
 
-@keyframes appear {
-    from {opacity:0;transform:translateY(12px)}
-    to {opacity:1;transform:translateY(0)}
+@keyframes appear{
+    from{opacity:0;transform:translateY(12px)}
+    to{opacity:1;transform:translateY(0)}
 }
 
-@keyframes pulse {
-    from {opacity:.3}
-    to {opacity:1}
-}
-
-/* الرأس */
-
-header {
+header{
     position:relative;
     overflow:hidden;
-    background:linear-gradient(135deg,var(--green),var(--green-dark));
+    background:linear-gradient(135deg,var(--green),var(--dark));
     color:white;
     padding:27px 18px 32px;
     text-align:center;
@@ -65,36 +46,27 @@ header {
     box-shadow:0 7px 22px rgba(0,0,0,.13);
 }
 
-header:before,
-header:after {
+header:before,header:after{
     content:"";
     position:absolute;
     border-radius:50%;
     background:rgba(255,255,255,.07);
 }
 
-header:before {
-    width:180px;
-    height:180px;
-    top:-90px;
-    right:-45px;
+header:before{
+    width:180px;height:180px;
+    top:-90px;right:-45px;
 }
 
-header:after {
-    width:120px;
-    height:120px;
-    bottom:-75px;
-    left:-25px;
+header:after{
+    width:120px;height:120px;
+    bottom:-75px;left:-25px;
 }
 
-.header-content {
-    position:relative;
-    z-index:1;
-}
+.header-content{position:relative;z-index:1}
 
-.header-icon {
-    width:60px;
-    height:60px;
+.header-icon{
+    width:60px;height:60px;
     margin:0 auto 12px;
     border-radius:19px;
     background:rgba(255,255,255,.16);
@@ -104,19 +76,10 @@ header:after {
     font-size:29px;
 }
 
-header h2 {
-    margin:0 0 9px;
-    font-size:24px;
-}
+header h2{margin:0 0 9px;font-size:24px}
+header p{margin:0;font-size:13px;opacity:.93;line-height:1.8}
 
-header p {
-    margin:0;
-    font-size:13px;
-    opacity:.93;
-    line-height:1.8;
-}
-
-.role-label {
+.role-label{
     display:inline-block;
     margin-top:13px;
     padding:7px 15px;
@@ -125,15 +88,13 @@ header p {
     font-size:12px;
 }
 
-.container {
+.container{
     max-width:680px;
     margin:auto;
     padding:17px 13px;
 }
 
-/* مركز الإشعارات */
-
-.notification-box {
+.notification-box{
     background:white;
     border:1px solid var(--border);
     border-radius:18px;
@@ -142,7 +103,7 @@ header p {
     overflow:hidden;
 }
 
-.notification-head {
+.notification-head{
     display:flex;
     align-items:center;
     justify-content:space-between;
@@ -151,7 +112,7 @@ header p {
     cursor:pointer;
 }
 
-.notification-title {
+.notification-title{
     display:flex;
     align-items:center;
     gap:10px;
@@ -159,20 +120,18 @@ header p {
     font-size:15px;
 }
 
-.notification-icon {
-    width:39px;
-    height:39px;
+.notification-icon{
+    width:39px;height:39px;
     border-radius:13px;
     display:flex;
     align-items:center;
     justify-content:center;
-    background:var(--green-light);
+    background:var(--light);
     font-size:20px;
 }
 
-.notification-count {
-    min-width:23px;
-    height:23px;
+.notification-count{
+    min-width:23px;height:23px;
     padding:0 7px;
     border-radius:20px;
     background:#e53935;
@@ -183,112 +142,86 @@ header p {
     justify-content:center;
 }
 
-.notification-count.zero {
+.notification-count.zero{
     background:#e9efeb;
-    color:#75847b;
+    color:var(--muted);
 }
 
-.notification-actions {
+.notification-actions{
     display:flex;
     align-items:center;
     gap:7px;
 }
 
-.small-button {
+.small-button{
     border:none;
     border-radius:9px;
     padding:8px 10px;
     font-size:11px;
-    background:#e8f5ee;
+    background:var(--light);
     color:var(--green);
     cursor:pointer;
 }
 
-.notification-list {
+.notification-list{
     border-top:1px solid var(--border);
     display:none;
 }
 
-.notification-list.open {
+.notification-list.open{
     display:block;
     animation:appear .25s ease;
 }
 
-.notification-item {
+.notification-item{
     padding:13px 15px;
     border-bottom:1px solid var(--border);
     display:flex;
     gap:11px;
     align-items:flex-start;
     cursor:pointer;
-    transition:background .2s;
 }
 
-.notification-item:last-child {
-    border-bottom:none;
-}
+.notification-item:last-child{border-bottom:none}
+.notification-item.unread{background:#f0faf4}
 
-.notification-item:active {
-    background:#f1f8f4;
-}
-
-.notification-item.unread {
-    background:#f0faf4;
-}
-
-.notification-item-icon {
-    width:38px;
-    height:38px;
+.notification-item-icon{
+    width:38px;height:38px;
     min-width:38px;
     border-radius:12px;
-    background:#e8f5ee;
+    background:var(--light);
     display:flex;
     align-items:center;
     justify-content:center;
     font-size:19px;
 }
 
-.notification-content {
-    flex:1;
-    min-width:0;
-}
-
-.notification-content strong {
-    display:block;
-    font-size:13px;
-    margin-bottom:5px;
-}
-
-.notification-content p {
-    margin:0;
-    color:var(--muted);
-    font-size:12px;
-    line-height:1.8;
+.notification-content{flex:1;min-width:0}
+.notification-content strong{display:block;font-size:13px;margin-bottom:5px}
+.notification-content p{
+    margin:0;color:var(--muted);
+    font-size:12px;line-height:1.8;
     overflow-wrap:anywhere;
 }
 
-.notification-time {
+.notification-time{
     display:block;
     font-size:10px;
     color:#9aa59e;
     margin-top:5px;
 }
 
-.empty-notifications {
+.empty-notifications{
     padding:20px;
     text-align:center;
     color:var(--muted);
     font-size:13px;
 }
 
-/* التنبيه المؤقت */
-
-.toast {
+.toast{
     position:fixed;
     z-index:9999;
-    top:15px;
-    left:12px;
-    right:12px;
+    top:15px;left:12px;right:12px;
     max-width:500px;
     margin:auto;
     padding:15px;
@@ -300,15 +233,12 @@ header p {
     animation:appear .3s ease;
     line-height:1.8;
     font-size:13px;
+    white-space:pre-line;
 }
 
-.toast.show {
-    display:block;
-}
+.toast.show{display:block}
 
-/* العناوين والرسائل */
-
-.section-heading {
+.section-heading{
     display:flex;
     align-items:center;
     justify-content:space-between;
@@ -316,13 +246,10 @@ header p {
     margin:8px 2px 15px;
 }
 
-.section-heading h3 {
-    margin:0;
-    font-size:17px;
-}
+.section-heading h3{margin:0;font-size:17px}
 
-.orders-count {
-    background:var(--green-light);
+.orders-count{
+    background:var(--light);
     color:var(--green);
     padding:6px 11px;
     border-radius:20px;
@@ -330,7 +257,7 @@ header p {
     font-weight:bold;
 }
 
-.message {
+.message{
     background:white;
     padding:25px 16px;
     border-radius:18px;
@@ -342,40 +269,31 @@ header p {
     border:1px solid var(--border);
 }
 
-.message-icon {
+.message-icon{
     font-size:38px;
     display:block;
     margin-bottom:10px;
 }
 
-.message-text {
+.message-text{
     font-size:14px;
     overflow-wrap:anywhere;
 }
 
-.hidden {
-    display:none !important;
-}
+.hidden{display:none!important}
 
-.loading-dot {
+.loading-dot{
     display:inline-block;
-    width:7px;
-    height:7px;
+    width:7px;height:7px;
     margin:0 3px;
     border-radius:50%;
     background:var(--green);
     animation:pulse 1s infinite alternate;
 }
 
-.loading-dot:nth-child(2) {
-    animation-delay:.2s;
-}
+@keyframes pulse{from{opacity:.3}to{opacity:1}}
 
-.loading-dot:nth-child(3) {
-    animation-delay:.4s;
-}
-
-button {
+button{
     border:none;
     border-radius:12px;
     padding:12px 20px;
@@ -384,16 +302,12 @@ button {
     font-weight:bold;
     cursor:pointer;
     font-size:13px;
-    transition:transform .2s,background .2s;
+    transition:transform .2s;
 }
 
-button:active {
-    transform:scale(.96);
-}
+button:active{transform:scale(.96)}
 
-/* بطاقة الطلب */
-
-.order-card {
+.order-card{
     background:white;
     border-radius:19px;
     padding:16px;
@@ -404,12 +318,12 @@ button:active {
     scroll-margin-top:15px;
 }
 
-.order-card.highlight {
+.order-card.highlight{
     border:2px solid var(--green);
     box-shadow:0 0 0 5px rgba(8,127,91,.09);
 }
 
-.order-head {
+.order-head{
     display:flex;
     justify-content:space-between;
     align-items:center;
@@ -418,7 +332,7 @@ button:active {
     padding-bottom:13px;
 }
 
-.order-head h3 {
+.order-head h3{
     margin:0;
     color:var(--green);
     font-size:15px;
@@ -426,7 +340,7 @@ button:active {
     overflow-wrap:anywhere;
 }
 
-.status-badge {
+.status-badge{
     background:#e7f5ed;
     color:var(--green);
     border-radius:25px;
@@ -435,27 +349,12 @@ button:active {
     font-weight:bold;
 }
 
-.status-badge.cancelled {
-    background:#ffebee;
-    color:#c62828;
-}
+.status-badge.cancelled{background:#ffebee;color:#c62828}
+.status-badge.delivered{background:#e3f2fd;color:#1565c0}
+.status-badge.preparing{background:#fff4dc;color:#a66b00}
+.status-badge.onway{background:#e7f1ff;color:#145da0}
 
-.status-badge.delivered {
-    background:#e3f2fd;
-    color:#1565c0;
-}
-
-.status-badge.preparing {
-    background:#fff4dc;
-    color:#a66b00;
-}
-
-.status-badge.onway {
-    background:#e7f1ff;
-    color:#145da0;
-}
-
-.order-info {
+.order-info{
     line-height:1.9;
     font-size:13px;
     margin:13px 0;
@@ -463,13 +362,9 @@ button:active {
     overflow-wrap:anywhere;
 }
 
-.order-info p {
-    margin:5px 0;
-}
+.order-info p{margin:5px 0}
 
-/* المنتجات */
-
-.items {
+.items{
     background:#f8faf9;
     border:1px solid var(--border);
     border-radius:14px;
@@ -479,13 +374,13 @@ button:active {
     line-height:2;
 }
 
-.items strong {
+.items strong{
     display:block;
     color:var(--text);
     margin-bottom:7px;
 }
 
-.item-line {
+.item-line{
     display:flex;
     justify-content:space-between;
     gap:8px;
@@ -493,22 +388,11 @@ button:active {
     padding:5px 0;
 }
 
-.item-line:last-child {
-    border-bottom:none;
-}
+.item-line:last-child{border-bottom:none}
+.item-name{flex:1;overflow-wrap:anywhere}
+.item-price{color:#526158;white-space:nowrap;font-weight:bold}
 
-.item-name {
-    flex:1;
-    overflow-wrap:anywhere;
-}
-
-.item-price {
-    color:#526158;
-    white-space:nowrap;
-    font-weight:bold;
-}
-
-.total {
+.total{
     background:linear-gradient(135deg,#eaf6ef,#f1faf4);
     color:var(--green);
     border-radius:13px;
@@ -519,9 +403,7 @@ button:active {
     text-align:center;
 }
 
-/* التتبع */
-
-.tracking {
+.tracking{
     margin-top:17px;
     padding:17px 13px;
     background:#f9fbfa;
@@ -529,12 +411,9 @@ button:active {
     border-radius:14px;
 }
 
-.tracking h4 {
-    margin:0 0 20px;
-    font-size:14px;
-}
+.tracking h4{margin:0 0 20px;font-size:14px}
 
-.track-step {
+.track-step{
     display:flex;
     align-items:flex-start;
     gap:12px;
@@ -542,7 +421,7 @@ button:active {
     min-height:52px;
 }
 
-.track-step:not(:last-child):after {
+.track-step:not(:last-child):after{
     content:"";
     position:absolute;
     right:10px;
@@ -552,13 +431,10 @@ button:active {
     background:#dce5df;
 }
 
-.track-step.done:not(:last-child):after {
-    background:var(--green);
-}
+.track-step.done:not(:last-child):after{background:var(--green)}
 
-.track-dot {
-    width:22px;
-    height:22px;
+.track-dot{
+    width:22px;height:22px;
     min-width:22px;
     border-radius:50%;
     background:#e1e8e3;
@@ -570,33 +446,20 @@ button:active {
     z-index:1;
 }
 
-.track-step.done .track-dot {
-    background:var(--green);
-    color:white;
-}
+.track-step.done .track-dot{background:var(--green);color:white}
+.track-step.current .track-dot{box-shadow:0 0 0 5px rgba(8,127,91,.13)}
 
-.track-step.current .track-dot {
-    box-shadow:0 0 0 5px rgba(8,127,91,.13);
-}
-
-.track-label {
+.track-label{
     padding-top:3px;
     font-size:13px;
     color:#929c95;
     line-height:1.6;
 }
 
-.track-step.done .track-label {
-    color:var(--green);
-    font-weight:bold;
-}
+.track-step.done .track-label{color:var(--green);font-weight:bold}
+.track-step.current .track-label{color:var(--text);font-weight:bold}
 
-.track-step.current .track-label {
-    color:var(--text);
-    font-weight:bold;
-}
-
-.track-time {
+.track-time{
     display:block;
     font-size:11px;
     color:var(--muted);
@@ -604,7 +467,7 @@ button:active {
     font-weight:normal;
 }
 
-.courier-note {
+.courier-note{
     background:#e8f5ee;
     color:var(--green);
     border-radius:11px;
@@ -614,7 +477,7 @@ button:active {
     margin-top:12px;
 }
 
-.cancel-message {
+.cancel-message{
     color:#c62828;
     background:#ffebee;
     border-radius:12px;
@@ -625,7 +488,7 @@ button:active {
     text-align:center;
 }
 
-.unknown-status {
+.unknown-status{
     background:#fff8e1;
     color:#8d6e00;
     padding:13px;
@@ -635,7 +498,7 @@ button:active {
     line-height:1.8;
 }
 
-.footer-note {
+.footer-note{
     text-align:center;
     color:#87948c;
     font-size:12px;
@@ -643,106 +506,112 @@ button:active {
     line-height:1.9;
 }
 
-@media(max-width:420px) {
-    .order-card {
-        padding:13px;
-    }
-
-    .order-head {
-        align-items:flex-start;
-        flex-direction:column;
-    }
+#accessGate{
+    position:fixed;
+    inset:0;
+    z-index:10000;
+    background:rgba(241,245,243,.98);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:22px;
 }
 
-@media(prefers-reduced-motion:reduce) {
-    *,
-    *:before,
-    *:after {
-        scroll-behavior:auto !important;
-        animation-duration:.01ms !important;
-        animation-iteration-count:1 !important;
-        transition-duration:.01ms !important;
+.gate-card{
+    width:100%;
+    max-width:390px;
+    background:white;
+    border-radius:22px;
+    padding:28px 20px;
+    text-align:center;
+    box-shadow:var(--shadow);
+    border:1px solid var(--border);
+}
+
+.gate-icon{font-size:42px;margin-bottom:12px}
+.gate-card h2{font-size:19px;color:var(--green);margin:0 0 10px}
+.gate-card p{font-size:13px;color:var(--muted);line-height:1.9;margin:0 0 18px}
+.gate-card button{width:100%;margin-top:8px}
+
+@media(max-width:420px){
+    .order-card{padding:13px}
+    .order-head{align-items:flex-start;flex-direction:column}
+}
+
+@media(prefers-reduced-motion:reduce){
+    *,*:before,*:after{
+        scroll-behavior:auto!important;
+        animation-duration:.01ms!important;
+        animation-iteration-count:1!important;
+        transition-duration:.01ms!important;
     }
 }
-</style>
-</head>
-
-<body>
-
-<header>
+</style></head><body><div id="accessGate">
+    <div class="gate-card">
+        <div class="gate-icon">🔐</div>
+        <h2 id="gateTitle">جارٍ التحقق من الحساب</h2>
+        <p id="gateMessage">يرجى الانتظار حتى نتحقق من صلاحية الدخول إلى طلباتك.</p>
+        <div id="gateLoading">
+            <span class="loading-dot"></span>
+            <span class="loading-dot"></span>
+            <span class="loading-dot"></span>
+        </div>
+        <button id="gateLoginButton" class="hidden" type="button"
+                onclick="location.href='login.html'">
+            تسجيل الدخول
+        </button>
+        <button id="gateHomeButton" class="hidden" type="button"
+                onclick="location.href='index.html'">
+            العودة للرئيسية
+        </button>
+    </div>
+</div><header>
     <div class="header-content">
         <div class="header-icon">📦</div>
         <h2 id="pageTitle">طلباتي</h2>
-        <p id="pageDescription">
-            تابع طلباتك من المتجر حتى باب منزلك 💚
-        </p>
-        <div id="roleLabel" class="role-label hidden"></div>
+        <p id="pageDescription">تابع طلباتك من المتجر حتى باب منزلك 💚</p>
+        <div id="roleLabel" class="role-label hidden">حساب زبون</div>
     </div>
-</header>
-
-<div class="container">
-
-    <!-- مركز الإشعارات -->
-
-    <div id="notificationBox" class="notification-box hidden">
-
-        <div class="notification-head" id="notificationToggle">
-
-            <div class="notification-title">
-                <div class="notification-icon">🔔</div>
-                <span>إشعارات سِلّتي</span>
-                <span id="notificationCount"
-                      class="notification-count zero">0</span>
-            </div>
-
-            <div class="notification-actions">
-                <button class="small-button"
-                        id="markAllRead"
-                        type="button">
-                    قراءة الكل
-                </button>
-
-                <span id="notificationArrow">⌄</span>
-            </div>
-
+</header><div class="container"><div id="notificationBox" class="notification-box hidden">
+    <div class="notification-head" id="notificationToggle">
+        <div class="notification-title">
+            <div class="notification-icon">🔔</div>
+            <span>إشعارات سِلّتي</span>
+            <span id="notificationCount" class="notification-count zero">0</span>
         </div>
 
-        <div id="notificationList" class="notification-list">
-
-            <div class="empty-notifications">
-                لا توجد إشعارات حتى الآن 🌿
-            </div>
-
+        <div class="notification-actions">
+            <button class="small-button" id="markAllRead" type="button">
+                قراءة الكل
+            </button>
+            <span id="notificationArrow">⌄</span>
         </div>
-
     </div>
 
-    <div id="message" class="message">
-        <span class="message-icon">⏳</span>
-        <div class="message-text">جارٍ تحميل البيانات</div>
-        <span class="loading-dot"></span>
-        <span class="loading-dot"></span>
-        <span class="loading-dot"></span>
+    <div id="notificationList" class="notification-list">
+        <div class="empty-notifications">لا توجد إشعارات حتى الآن 🌿</div>
     </div>
-
-    <div id="sectionHeading" class="section-heading hidden">
-        <h3 id="sectionTitle">الطلبات</h3>
-        <span id="ordersCount" class="orders-count">0 طلب</span>
-    </div>
-
-    <div id="ordersContainer"></div>
-
-    <div class="footer-note">
-        سِلّتي | دكان حلتك أصبح أقرب إليك 🛒
-        <br>
-        راحتك تبدأ من هنا 💚
-    </div>
-
 </div>
 
-<div id="toast" class="toast"></div>
+<div id="message" class="message">
+    <span class="message-icon">⏳</span>
+    <div class="message-text">جارٍ التحقق من الحساب...</div>
+</div>
 
-<script type="module">
+<div id="sectionHeading" class="section-heading hidden">
+    <h3 id="sectionTitle">طلباتي الأخيرة</h3>
+    <span id="ordersCount" class="orders-count">0 طلب</span>
+</div>
+
+<div id="ordersContainer"></div>
+
+<div class="footer-note">
+    سِلّتي | دكان حلتك أصبح أقرب إليك 🛒
+    <br>
+    راحتك تبدأ من هنا 💚
+</div>
+
+</div><div id="toast" class="toast"></div><script type="module">
 
 import { auth, db } from "./firebase.js";
 
@@ -767,44 +636,33 @@ import {
 const message = document.getElementById("message");
 const container = document.getElementById("ordersContainer");
 const sectionHeading = document.getElementById("sectionHeading");
-const sectionTitle = document.getElementById("sectionTitle");
 const ordersCount = document.getElementById("ordersCount");
-const pageTitle = document.getElementById("pageTitle");
-const pageDescription = document.getElementById("pageDescription");
 const roleLabel = document.getElementById("roleLabel");
 
-const notificationBox =
-    document.getElementById("notificationBox");
-
-const notificationList =
-    document.getElementById("notificationList");
-
-const notificationCount =
-    document.getElementById("notificationCount");
-
-const notificationToggle =
-    document.getElementById("notificationToggle");
-
-const notificationArrow =
-    document.getElementById("notificationArrow");
-
-const markAllRead =
-    document.getElementById("markAllRead");
+const notificationBox = document.getElementById("notificationBox");
+const notificationList = document.getElementById("notificationList");
+const notificationCount = document.getElementById("notificationCount");
+const notificationToggle = document.getElementById("notificationToggle");
+const notificationArrow = document.getElementById("notificationArrow");
+const markAllRead = document.getElementById("markAllRead");
 
 const toast = document.getElementById("toast");
 
+const accessGate = document.getElementById("accessGate");
+const gateTitle = document.getElementById("gateTitle");
+const gateMessage = document.getElementById("gateMessage");
+const gateLoading = document.getElementById("gateLoading");
+const gateLoginButton = document.getElementById("gateLoginButton");
+const gateHomeButton = document.getElementById("gateHomeButton");
+
 let unsubscribeOrders = null;
 let currentUser = null;
-let currentRole = null;
 let authCheckNumber = 0;
-
 let firstSnapshotReceived = false;
-
 let previousOrders = new Map();
-
 let notifications = [];
-
 let toastTimer = null;
+let bottomNavLoaded = false;
 
 
 // ==========================================
@@ -812,87 +670,147 @@ let toastTimer = null;
 // ==========================================
 
 const steps = [
-    {
-        status:"جديد",
-        label:"تم استلام الطلب",
-        icon:"🛒"
-    },
-    {
-        status:"قيد التجهيز",
-        label:"المتجر يجهّز طلبك",
-        icon:"👨‍🍳"
-    },
-    {
-        status:"جاهز للتسليم",
-        label:"الطلب جاهز للتوصيل",
-        icon:"📦"
-    },
-    {
-        status:"المندوب في الطريق",
-        label:"المندوب في الطريق إليك",
-        icon:"🚚"
-    },
-    {
-        status:"تم التسليم",
-        label:"تم تسليم طلبك بنجاح",
-        icon:"✅"
-    }
+    {status:"جديد",label:"تم استلام الطلب",icon:"🛒"},
+    {status:"قيد التجهيز",label:"المتجر يجهّز طلبك",icon:"👨‍🍳"},
+    {status:"جاهز للتسليم",label:"الطلب جاهز للتوصيل",icon:"📦"},
+    {status:"المندوب في الطريق",label:"المندوب في الطريق إليك",icon:"🚚"},
+    {status:"تم التسليم",label:"تم تسليم طلبك بنجاح",icon:"✅"}
 ];
 
 
 // ==========================================
-// أسماء الأدوار
+// بوابة الدخول
 // ==========================================
 
-const roleNames = {
-    customer:"حساب زبون",
-    merchant:"حساب تاجر",
-    courier:"حساب مندوب",
-    admin:"حساب مدير"
-};
+function showGate(title, text, mode = "loading") {
+
+    accessGate.style.display = "flex";
+    gateTitle.textContent = title;
+    gateMessage.textContent = text;
+
+    gateLoading.classList.toggle("hidden", mode !== "loading");
+    gateLoginButton.classList.toggle("hidden", mode !== "login");
+    gateHomeButton.classList.toggle("hidden", mode !== "home");
+}
+
+function hideGate() {
+    accessGate.style.display = "none";
+}
 
 
 // ==========================================
-// إدارة الإشعارات المحلية
+// تحميل شريط التنقل بعد التحقق فقط
+// ==========================================
+
+function loadBottomNavigation() {
+
+    if (bottomNavLoaded) return;
+
+    bottomNavLoaded = true;
+
+    const script = document.createElement("script");
+
+    script.src = "./bottom-nav.js";
+    script.defer = true;
+
+    script.onerror = () => {
+        console.warn("تعذر تحميل شريط التنقل.");
+    };
+
+    document.body.appendChild(script);
+}
+
+
+// ==========================================
+// أدوات مساعدة
+// ==========================================
+
+function normalizeStatus(status) {
+
+    const aliases = {
+        "في الطريق":"المندوب في الطريق",
+        "جاري التوصيل":"المندوب في الطريق",
+        "قيد التوصيل":"المندوب في الطريق",
+        "تم التوصيل":"تم التسليم",
+        "مكتمل":"تم التسليم",
+        "تم التسليم بنجاح":"تم التسليم"
+    };
+
+    status = String(status || "جديد").trim();
+
+    return aliases[status] || status;
+}
+
+function formatDate(order) {
+
+    try {
+        if (order.createdAt && typeof order.createdAt.toDate === "function") {
+            return order.createdAt.toDate().toLocaleString("ar");
+        }
+
+        if (order.date) return order.date;
+
+        return "غير محدد";
+
+    } catch (error) {
+        return "غير محدد";
+    }
+}
+
+function getOrderTime(order) {
+
+    if (order.createdAt && typeof order.createdAt.toMillis === "function") {
+        return order.createdAt.toMillis();
+    }
+
+    if (order.date) {
+        const parsed = new Date(order.date).getTime();
+        if (!isNaN(parsed)) return parsed;
+    }
+
+    return 0;
+}
+
+function calculateItemsTotal(items) {
+
+    if (!Array.isArray(items)) return 0;
+
+    return items.reduce((sum, item) => {
+        const price = Number(item.price) || 0;
+        const quantity = Number(item.quantity) || 1;
+        return sum + price * quantity;
+    }, 0);
+}
+
+
+// ==========================================
+// الإشعارات المحلية
 // ==========================================
 
 function notificationStorageKey() {
-
     return "silatiNotifications_" + currentUser.uid;
 }
-
 
 function loadNotifications() {
 
     try {
-
-        const saved = localStorage.getItem(
-            notificationStorageKey()
-        );
-
-        notifications = saved
-            ? JSON.parse(saved)
-            : [];
+        const saved = localStorage.getItem(notificationStorageKey());
+        notifications = saved ? JSON.parse(saved) : [];
 
         if (!Array.isArray(notifications)) {
             notifications = [];
         }
 
     } catch (error) {
-
         notifications = [];
     }
 
     renderNotifications();
 }
 
-
 function saveNotifications() {
 
     try {
-
-        // الاحتفاظ بآخر 50 إشعاراً فقط
-
         notifications = notifications.slice(0, 50);
 
         localStorage.setItem(
@@ -901,20 +819,23 @@ function saveNotifications() {
         );
 
     } catch (error) {
-
-        console.warn(
-            "تعذر حفظ إشعارات سِلّتي محلياً:",
-            error
-        );
+        console.warn("تعذر حفظ الإشعارات محلياً:", error);
     }
 
     renderNotifications();
 }
 
+function showToast(text) {
 
-// ==========================================
-// إنشاء إشعار
-// ==========================================
+    toast.textContent = text;
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 5000);
+}
 
 function addNotification(data) {
 
@@ -924,110 +845,47 @@ function addNotification(data) {
 
     if (exists) return;
 
-    const notification = {
-
-        id: Date.now() + "_" +
-            Math.random().toString(36).slice(2, 8),
-
-        eventKey: data.eventKey,
-
-        title: data.title,
-
-        body: data.body,
-
-        icon: data.icon || "🔔",
-
-        orderId: data.orderId,
-
-        date: Date.now(),
-
-        read: false
-    };
-
-    notifications.unshift(notification);
+    notifications.unshift({
+        id:Date.now() + "_" + Math.random().toString(36).slice(2,8),
+        eventKey:data.eventKey,
+        title:data.title,
+        body:data.body,
+        icon:data.icon || "🔔",
+        orderId:data.orderId,
+        date:Date.now(),
+        read:false
+    });
 
     saveNotifications();
 
-    showToast(
-        notification.icon + " " +
-        notification.title +
-        "\n" +
-        notification.body
-    );
-
+    showToast(data.icon + " " + data.title + "\n" + data.body);
 }
-
-
-// ==========================================
-// عرض التنبيه المؤقت
-// ==========================================
-
-function showToast(text) {
-
-    toast.textContent = text;
-
-    toast.classList.add("show");
-
-    clearTimeout(toastTimer);
-
-    toastTimer = setTimeout(() => {
-
-        toast.classList.remove("show");
-
-    }, 5000);
-
-}
-
-
-// ==========================================
-// تنسيق وقت الإشعار
-// ==========================================
 
 function formatNotificationTime(date) {
 
     try {
-
         return new Date(date).toLocaleString("ar");
-
     } catch (error) {
-
         return "";
     }
-
 }
-
-
-// ==========================================
-// عرض مركز الإشعارات
-// ==========================================
 
 function renderNotifications() {
 
-    const unread = notifications.filter(
-        item => !item.read
-    ).length;
+    const unread = notifications.filter(item => !item.read).length;
 
-    notificationCount.textContent =
-        unread.toLocaleString("ar");
-
-    notificationCount.classList.toggle(
-        "zero",
-        unread === 0
-    );
+    notificationCount.textContent = unread.toLocaleString("ar");
+    notificationCount.classList.toggle("zero", unread === 0);
 
     notificationList.innerHTML = "";
 
-    if (notifications.length === 0) {
+    if (!notifications.length) {
 
         const empty = document.createElement("div");
-
         empty.className = "empty-notifications";
-
-        empty.textContent =
-            "لا توجد إشعارات حتى الآن 🌿";
+        empty.textContent = "لا توجد إشعارات حتى الآن 🌿";
 
         notificationList.appendChild(empty);
-
         return;
     }
 
@@ -1036,53 +894,41 @@ function renderNotifications() {
         const row = document.createElement("div");
 
         row.className =
-            "notification-item" +
-            (!item.read ? " unread" : "");
+            "notification-item" + (!item.read ? " unread" : "");
 
         const icon = document.createElement("div");
-
         icon.className = "notification-item-icon";
-
         icon.textContent = item.icon || "🔔";
 
         const content = document.createElement("div");
-
         content.className = "notification-content";
 
         const title = document.createElement("strong");
-
-        title.textContent = item.title;
+        title.textContent = item.title || "إشعار";
 
         const body = document.createElement("p");
-
-        body.textContent = item.body;
+        body.textContent = item.body || "";
 
         const time = document.createElement("span");
-
         time.className = "notification-time";
-
-        time.textContent =
-            formatNotificationTime(item.date);
+        time.textContent = formatNotificationTime(item.date);
 
         content.append(title, body, time);
-
         row.append(icon, content);
 
         row.addEventListener("click", () => {
 
             item.read = true;
-
             saveNotifications();
 
             notificationList.classList.remove("open");
-
             notificationArrow.textContent = "⌄";
 
             if (item.orderId) {
 
-                const target = document.querySelector(
-                    '[data-order-id="' + item.orderId + '"]'
-                );
+                const target = Array.from(
+                    document.querySelectorAll(".order-card")
+                ).find(card => card.dataset.orderId === item.orderId);
 
                 if (target) {
 
@@ -1098,19 +944,11 @@ function renderNotifications() {
                     }, 3000);
                 }
             }
-
         });
 
         notificationList.appendChild(row);
-
     });
-
 }
-
-
-// ==========================================
-// فتح وإغلاق مركز الإشعارات
-// ==========================================
 
 notificationToggle.addEventListener("click", event => {
 
@@ -1119,16 +957,8 @@ notificationToggle.addEventListener("click", event => {
     notificationList.classList.toggle("open");
 
     notificationArrow.textContent =
-        notificationList.classList.contains("open")
-            ? "⌃"
-            : "⌄";
-
+        notificationList.classList.contains("open") ? "⌃" : "⌄";
 });
-
-
-// ==========================================
-// قراءة جميع الإشعارات
-// ==========================================
 
 markAllRead.addEventListener("click", event => {
 
@@ -1139,12 +969,11 @@ markAllRead.addEventListener("click", event => {
     });
 
     saveNotifications();
-
 });
 
 
 // ==========================================
-// تحليل التغيرات وإنشاء الإشعارات
+// معالجة تغييرات الطلبات
 // ==========================================
 
 function processOrderChanges(snapshot) {
@@ -1154,11 +983,8 @@ function processOrderChanges(snapshot) {
     snapshot.docs.forEach(documentSnapshot => {
 
         const order = documentSnapshot.data();
-
         const orderId = documentSnapshot.id;
-
-        const currentStatus =
-            normalizeStatus(order.status);
+        const currentStatus = normalizeStatus(order.status);
 
         currentOrders.set(orderId, {
             ...order,
@@ -1167,296 +993,78 @@ function processOrderChanges(snapshot) {
 
         const previous = previousOrders.get(orderId);
 
-        // أول تحميل: تسجيل الحالة دون إرسال إشعارات قديمة
-
-        if (!firstSnapshotReceived) {
-            return;
-        }
-
-        // طلب جديد ظهر بعد التحميل الأول
+        // تجاهل إشعارات الطلبات القديمة عند أول تحميل
+        if (!firstSnapshotReceived) return;
 
         if (!previous) {
 
-            if (
-                currentRole === "merchant" ||
-                currentRole === "admin"
-            ) {
-
-                addNotification({
-
-                    eventKey:
-                        "new_order_" + orderId,
-
-                    title:"طلب جديد! 🛍️",
-
-                    body:
-                        "وصل طلب جديد من الزبون " +
-                        (
-                            order.customer?.name ||
-                            "أحد الزبائن"
-                        ) +
-                        " إلى " +
-                        (order.storeName || "متجرك") +
-                        ".",
-
-                    icon:"📦",
-
-                    orderId
-                });
-
-            } else if (currentRole === "courier") {
-
-                addNotification({
-
-                    eventKey:
-                        "assigned_order_" + orderId,
-
-                    title:"طلب جديد مسند إليك 🚚",
-
-                    body:
-                        "تم إسناد طلب " +
-                        (order.storeName || "من أحد المتاجر") +
-                        " إليك للتوصيل.",
-
-                    icon:"🚚",
-
-                    orderId
-                });
-
-            } else if (currentRole === "customer") {
-
-                addNotification({
-
-                    eventKey:
-                        "customer_new_order_" + orderId,
-
-                    title:"تم تسجيل طلبك بنجاح 🛒",
-
-                    body:
-                        "تم تسجيل طلبك من " +
-                        (order.storeName || "المتجر") +
-                        " بنجاح.",
-
-                    icon:"🛒",
-
-                    orderId
-                });
-
-            }
+            addNotification({
+                eventKey:"customer_new_order_" + orderId,
+                title:"تم تسجيل طلبك بنجاح 🛒",
+                body:"تم تسجيل طلبك من " +
+                    (order.storeName || "المتجر") +
+                    " بنجاح.",
+                icon:"🛒",
+                orderId
+            });
 
             return;
         }
 
-        // تغير حالة الطلب
-
-        const oldStatus =
-            normalizeStatus(previous.status);
+        const oldStatus = normalizeStatus(previous.status);
 
         if (oldStatus !== currentStatus) {
 
-            let title = "";
-            let body = "";
-            let icon = "🔔";
+            let title = "تحديث طلبك";
+            let body = "تم تحديث حالة طلبك من " +
+                oldStatus + " إلى " + currentStatus + ".";
+            let icon = "📦";
 
-            if (currentRole === "customer") {
+            if (currentStatus === "قيد التجهيز") {
+                title = "المتجر يجهّز طلبك";
+                icon = "👨‍🍳";
+            }
 
-                title = "تحديث طلبك";
-
+            if (currentStatus === "جاهز للتسليم") {
+                title = "طلبك أصبح جاهزاً";
                 icon = "📦";
+            }
 
-                body =
-                    "تم تحديث طلبك من " +
-                    oldStatus +
-                    " إلى " +
-                    currentStatus +
-                    ".";
+            if (currentStatus === "المندوب في الطريق") {
 
-                if (currentStatus === "قيد التجهيز") {
-                    icon = "👨‍🍳";
-                    title = "المتجر يجهّز طلبك";
-                }
-
-                if (currentStatus === "جاهز للتسليم") {
-                    icon = "📦";
-                    title = "طلبك أصبح جاهزاً";
-                }
-
-                if (
-                    currentStatus === "المندوب في الطريق"
-                ) {
-                    icon = "🚚";
-                    title = "المندوب في الطريق إليك";
-
-                    if (order.courierName) {
-
-                        body =
-                            "المندوب " +
-                            order.courierName +
-                            " بدأ توصيل طلبك. استعد لاستلامه.";
-                    }
-                }
-
-                if (currentStatus === "تم التسليم") {
-                    icon = "✅";
-                    title = "تم تسليم طلبك";
-                    body =
-                        "تم تسليم طلبك بنجاح. شكراً لاستخدامك سِلّتي.";
-                }
-
-                if (currentStatus === "ملغي") {
-                    icon = "❌";
-                    title = "تم إلغاء الطلب";
-                }
-
-            } else if (currentRole === "merchant") {
-
-                title = "تحديث حالة الطلب";
-                icon = "📦";
-
-                body =
-                    "تم تحديث حالة الطلب رقم " +
-                    orderId +
-                    " إلى " +
-                    currentStatus +
-                    ".";
-
-            } else if (currentRole === "courier") {
-
-                title = "تحديث طلب التوصيل";
+                title = "المندوب في الطريق إليك";
                 icon = "🚚";
 
-                body =
-                    "تم تحديث حالة الطلب رقم " +
-                    orderId +
-                    " إلى " +
-                    currentStatus +
-                    ".";
-
-                if (currentStatus === "تم التسليم") {
-                    icon = "✅";
-                    title = "اكتمل التوصيل";
-                }
-
-            } else if (currentRole === "admin") {
-
-                title = "تحديث في الطلبات";
-                body =
-                    "تغيرت حالة الطلب رقم " +
-                    orderId +
-                    " إلى " +
-                    currentStatus +
-                    ".";
+                body = order.courierName
+                    ? "المندوب " + order.courierName +
+                      " بدأ توصيل طلبك. استعد لاستلامه."
+                    : "بدأ المندوب توصيل طلبك. استعد لاستلامه.";
             }
 
-            if (title) {
-
-                addNotification({
-
-                    eventKey:
-                        "status_" +
-                        orderId +
-                        "_" +
-                        currentStatus,
-
-                    title,
-
-                    body,
-
-                    icon,
-
-                    orderId
-                });
-
+            if (currentStatus === "تم التسليم") {
+                title = "تم تسليم طلبك";
+                icon = "✅";
+                body = "تم تسليم طلبك بنجاح. شكراً لاستخدامك سِلّتي.";
             }
 
-        }
-
-        // تنبيه المندوب عند إسناد طلب إليه
-
-        if (
-            currentRole === "courier" &&
-            !previous.courierUid &&
-            order.courierUid === currentUser.uid
-        ) {
+            if (currentStatus === "ملغي") {
+                title = "تم إلغاء الطلب";
+                icon = "❌";
+                body = "تم إلغاء طلبك.";
+            }
 
             addNotification({
-
-                eventKey:
-                    "courier_received_" + orderId,
-
-                title:"تم إسناد الطلب إليك 🚚",
-
-                body:
-                    "أصبح الطلب رقم " +
-                    orderId +
-                    " ضمن طلبات التوصيل الخاصة بك.",
-
-                icon:"🚚",
-
+                eventKey:"status_" + orderId + "_" + currentStatus,
+                title,
+                body,
+                icon,
                 orderId
             });
-
         }
-
     });
 
     previousOrders = currentOrders;
-
     firstSnapshotReceived = true;
-
-}
-
-
-// ==========================================
-// إعداد واجهة الدور
-// ==========================================
-
-function setupRoleInterface(role) {
-
-    currentRole = role;
-
-    roleLabel.textContent =
-        roleNames[role] || "حساب مستخدم";
-
-    roleLabel.classList.remove("hidden");
-
-    if (role === "customer") {
-
-        pageTitle.textContent = "📦 طلباتي";
-
-        pageDescription.textContent =
-            "تابع طلباتك من المتجر حتى باب منزلك 💚";
-
-        sectionTitle.textContent = "طلباتي الأخيرة";
-
-    } else if (role === "courier") {
-
-        pageTitle.textContent = "🚚 طلباتي للتوصيل";
-
-        pageDescription.textContent =
-            "تابع الطلبات المسندة إليك حتى إتمام التوصيل";
-
-        sectionTitle.textContent = "الطلبات المسندة إليّ";
-
-    } else if (role === "merchant") {
-
-        pageTitle.textContent = "🏪 طلبات متاجري";
-
-        pageDescription.textContent =
-            "تابع طلبات زبائن متاجرك وأحدث حالاتها";
-
-        sectionTitle.textContent = "طلبات متاجري";
-
-    } else if (role === "admin") {
-
-        pageTitle.textContent = "📊 جميع الطلبات";
-
-        pageDescription.textContent =
-            "متابعة طلبات تطبيق سِلّتي";
-
-        sectionTitle.textContent = "جميع الطلبات";
-
-    }
 }
 
 
@@ -1470,36 +1078,22 @@ function showMessage(text, icon = "ℹ️", buttonText = null, action = null) {
     message.style.display = "block";
 
     const iconElement = document.createElement("span");
-
     iconElement.className = "message-icon";
-
     iconElement.textContent = icon;
 
     const textElement = document.createElement("div");
-
     textElement.className = "message-text";
-
     textElement.textContent = text;
 
     message.append(iconElement, textElement);
 
     if (buttonText && action) {
-
         const button = document.createElement("button");
-
         button.textContent = buttonText;
-
         button.onclick = action;
-
         message.appendChild(button);
     }
-
 }
-
-
-// ==========================================
-// شاشة التحميل
-// ==========================================
 
 function showLoading() {
 
@@ -1507,7 +1101,7 @@ function showLoading() {
 
     message.innerHTML = `
         <span class="message-icon">⏳</span>
-        <div class="message-text">جارٍ تحميل الطلبات...</div>
+        <div class="message-text">جارٍ تحميل طلباتك...</div>
         <span class="loading-dot"></span>
         <span class="loading-dot"></span>
         <span class="loading-dot"></span>
@@ -1516,106 +1110,7 @@ function showLoading() {
 
 
 // ==========================================
-// توحيد أسماء الحالات
-// ==========================================
-
-function normalizeStatus(status) {
-
-    const aliases = {
-
-        "في الطريق":"المندوب في الطريق",
-        "جاري التوصيل":"المندوب في الطريق",
-        "قيد التوصيل":"المندوب في الطريق",
-        "تم التوصيل":"تم التسليم",
-        "مكتمل":"تم التسليم",
-        "تم التسليم بنجاح":"تم التسليم"
-
-    };
-
-    status = String(status || "جديد").trim();
-
-    return aliases[status] || status;
-}
-
-
-// ==========================================
-// تنسيق التاريخ
-// ==========================================
-
-function formatDate(order) {
-
-    try {
-
-        if (
-            order.createdAt &&
-            typeof order.createdAt.toDate === "function"
-        ) {
-            return order.createdAt.toDate().toLocaleString("ar");
-        }
-
-        if (order.date) {
-            return order.date;
-        }
-
-        return "غير محدد";
-
-    } catch (error) {
-
-        return "غير محدد";
-    }
-}
-
-
-// ==========================================
-// استخراج وقت الطلب
-// ==========================================
-
-function getOrderTime(order) {
-
-    if (
-        order.createdAt &&
-        typeof order.createdAt.toMillis === "function"
-    ) {
-        return order.createdAt.toMillis();
-    }
-
-    if (order.date) {
-
-        const parsed = new Date(order.date).getTime();
-
-        if (!isNaN(parsed)) {
-            return parsed;
-        }
-    }
-
-    return 0;
-}
-
-
-// ==========================================
-// حساب إجمالي المنتجات
-// ==========================================
-
-function calculateItemsTotal(items) {
-
-    if (!Array.isArray(items)) {
-        return 0;
-    }
-
-    return items.reduce((sum, item) => {
-
-        const price = Number(item.price) || 0;
-
-        const quantity = Number(item.quantity) || 1;
-
-        return sum + (price * quantity);
-
-    }, 0);
-}
-
-
-// ==========================================
-// إنشاء شريط تتبع الطلب
+// تتبع الطلب
 // ==========================================
 
 function createTracking(status, order) {
@@ -1625,9 +1120,7 @@ function createTracking(status, order) {
     if (status === "ملغي") {
 
         const cancel = document.createElement("div");
-
         cancel.className = "cancel-message";
-
         cancel.textContent = "❌ تم إلغاء هذا الطلب.";
 
         return cancel;
@@ -1640,9 +1133,7 @@ function createTracking(status, order) {
     if (currentIndex < 0) {
 
         const unknown = document.createElement("div");
-
         unknown.className = "unknown-status";
-
         unknown.textContent =
             "حالة الطلب الحالية: " + status +
             ". ستظهر مراحل التتبع عند تحديث الحالة.";
@@ -1651,11 +1142,9 @@ function createTracking(status, order) {
     }
 
     const tracking = document.createElement("div");
-
     tracking.className = "tracking";
 
     const title = document.createElement("h4");
-
     title.textContent = "🚚 رحلة طلبك";
 
     tracking.appendChild(title);
@@ -1663,7 +1152,6 @@ function createTracking(status, order) {
     steps.forEach((step, index) => {
 
         const done = index <= currentIndex;
-
         const current = index === currentIndex;
 
         const row = document.createElement("div");
@@ -1674,60 +1162,40 @@ function createTracking(status, order) {
             (current ? " current" : "");
 
         const dot = document.createElement("div");
-
         dot.className = "track-dot";
-
         dot.textContent = done ? "✓" : "";
 
         const label = document.createElement("div");
-
         label.className = "track-label";
-
-        label.textContent =
-            step.icon + " " + step.label;
+        label.textContent = step.icon + " " + step.label;
 
         if (current) {
-
             const currentText = document.createElement("span");
-
             currentText.className = "track-time";
-
             currentText.textContent = "أنت هنا الآن";
-
             label.appendChild(currentText);
         }
 
         row.append(dot, label);
-
         tracking.appendChild(row);
     });
 
-    if (
-        order.courierUid &&
-        status === "جاهز للتسليم"
-    ) {
+    if (order.courierUid && status === "جاهز للتسليم") {
 
         const note = document.createElement("div");
-
         note.className = "courier-note";
 
         note.textContent =
             "🚚 تم إسناد طلبك إلى المندوب" +
-            (order.courierName
-                ? ": " + order.courierName
-                : "") +
+            (order.courierName ? ": " + order.courierName : "") +
             ". سيظهر تحديث جديد عندما يبدأ المندوب التوصيل.";
 
         tracking.appendChild(note);
     }
 
-    if (
-        order.courierName &&
-        status === "المندوب في الطريق"
-    ) {
+    if (order.courierName && status === "المندوب في الطريق") {
 
         const note = document.createElement("div");
-
         note.className = "courier-note";
 
         note.textContent =
@@ -1740,9 +1208,7 @@ function createTracking(status, order) {
     if (status === "تم التسليم") {
 
         const note = document.createElement("div");
-
         note.className = "courier-note";
-
         note.textContent =
             "🎉 اكتملت رحلتك! شكراً لاستخدامك سِلّتي.";
 
@@ -1762,100 +1228,67 @@ function renderOrder(order, index) {
     const status = normalizeStatus(order.status);
 
     const card = document.createElement("div");
-
     card.className = "order-card";
-
     card.dataset.orderId = order.id;
-
-    card.style.animationDelay =
-        (index * 0.05) + "s";
+    card.style.animationDelay = (index * 0.05) + "s";
 
     const head = document.createElement("div");
-
     head.className = "order-head";
 
     const title = document.createElement("h3");
-
-    title.textContent =
-        "🏪 " + (order.storeName || "متجر سِلّتي");
+    title.textContent = "🏪 " + (order.storeName || "متجر سِلّتي");
 
     const badge = document.createElement("span");
-
     badge.className = "status-badge";
-
     badge.textContent = status;
 
     if (status === "ملغي") {
-
         badge.classList.add("cancelled");
-
     } else if (status === "تم التسليم") {
-
         badge.classList.add("delivered");
-
     } else if (status === "قيد التجهيز") {
-
         badge.classList.add("preparing");
-
     } else if (status === "المندوب في الطريق") {
-
         badge.classList.add("onway");
     }
 
     head.append(title, badge);
 
     const info = document.createElement("div");
-
     info.className = "order-info";
 
     const id = document.createElement("p");
-
-    id.textContent =
-        "🔢 رقم الطلب: " + order.id;
+    id.textContent = "🔢 رقم الطلب: " + order.id;
 
     const date = document.createElement("p");
-
-    date.textContent =
-        "📅 تاريخ الطلب: " + formatDate(order);
+    date.textContent = "📅 تاريخ الطلب: " + formatDate(order);
 
     info.append(id, date);
 
-    if (
-        currentRole === "customer" &&
-        order.courierName
-    ) {
+    if (order.courierName) {
 
         const courier = document.createElement("p");
-
-        courier.textContent =
-            "🚚 المندوب: " + order.courierName;
+        courier.textContent = "🚚 المندوب: " + order.courierName;
 
         info.appendChild(courier);
     }
 
     const itemsBox = document.createElement("div");
-
     itemsBox.className = "items";
 
     const itemsTitle = document.createElement("strong");
-
     itemsTitle.textContent = "🛍️ المنتجات";
 
     itemsBox.appendChild(itemsTitle);
 
-    if (
-        Array.isArray(order.items) &&
-        order.items.length > 0
-    ) {
+    if (Array.isArray(order.items) && order.items.length > 0) {
 
         order.items.forEach(item => {
 
             const line = document.createElement("div");
-
             line.className = "item-line";
 
             const name = document.createElement("span");
-
             name.className = "item-name";
 
             const quantity = Number(item.quantity) || 1;
@@ -1864,53 +1297,37 @@ function renderOrder(order, index) {
                 (item.name || "منتج") + " × " + quantity;
 
             const price = document.createElement("span");
-
             price.className = "item-price";
 
             price.textContent =
-                (
-                    (Number(item.price) || 0) * quantity
-                ).toLocaleString("ar") + " جنيه";
+                ((Number(item.price) || 0) * quantity)
+                .toLocaleString("ar") + " جنيه";
 
             line.append(name, price);
-
             itemsBox.appendChild(line);
         });
 
     } else {
 
         const emptyItems = document.createElement("div");
-
-        emptyItems.textContent =
-            "لا توجد تفاصيل للمنتجات.";
-
+        emptyItems.textContent = "لا توجد تفاصيل للمنتجات.";
         itemsBox.appendChild(emptyItems);
     }
 
     const total = document.createElement("div");
-
     total.className = "total";
 
     const orderTotal =
-        order.total !== undefined &&
-        order.total !== null
+        order.total !== undefined && order.total !== null
             ? Number(order.total) || 0
             : calculateItemsTotal(order.items);
 
     total.textContent =
-        "الإجمالي: " +
-        orderTotal.toLocaleString("ar") +
-        " جنيه";
+        "الإجمالي: " + orderTotal.toLocaleString("ar") + " جنيه";
 
     const tracking = createTracking(status, order);
 
-    card.append(
-        head,
-        info,
-        itemsBox,
-        total,
-        tracking
-    );
+    card.append(head, info, itemsBox, total, tracking);
 
     container.appendChild(card);
 }
@@ -1923,42 +1340,24 @@ function renderOrder(order, index) {
 function showOrders(snapshot) {
 
     container.innerHTML = "";
-
     sectionHeading.classList.remove("hidden");
 
     const orders = snapshot.docs.map(documentSnapshot => ({
         ...documentSnapshot.data(),
-        id: documentSnapshot.id
+        id:documentSnapshot.id
     }));
 
-    orders.sort((a, b) => {
-        return getOrderTime(b) - getOrderTime(a);
-    });
+    orders.sort((a, b) => getOrderTime(b) - getOrderTime(a));
 
     ordersCount.textContent =
         orders.length.toLocaleString("ar") + " طلب";
 
     if (orders.length === 0) {
 
-        let emptyText = "لا توجد طلبات حتى الآن.";
-
-        if (currentRole === "courier") {
-
-            emptyText =
-                "لا توجد طلبات مسندة إليك حالياً.";
-
-        } else if (currentRole === "merchant") {
-
-            emptyText =
-                "لا توجد طلبات على متاجرك حتى الآن.";
-
-        } else if (currentRole === "admin") {
-
-            emptyText =
-                "لا توجد طلبات مسجلة في التطبيق حتى الآن.";
-        }
-
-        showMessage(emptyText, "🛒");
+        showMessage(
+            "لا توجد طلبات حتى الآن. ابدأ التسوق من متاجر سِلّتي 💚",
+            "🛒"
+        );
 
         return;
     }
@@ -1972,7 +1371,20 @@ function showOrders(snapshot) {
 
 
 // ==========================================
-// معالجة أخطاء Firestore
+// إيقاف مراقبة الطلبات
+// ==========================================
+
+function stopOrdersListener() {
+
+    if (unsubscribeOrders) {
+        unsubscribeOrders();
+        unsubscribeOrders = null;
+    }
+}
+
+
+// ==========================================
+// أخطاء تحميل الطلبات
 // ==========================================
 
 function handleOrdersError(error) {
@@ -1980,22 +1392,18 @@ function handleOrdersError(error) {
     console.error("Silati Orders Error:", error);
 
     container.innerHTML = "";
-
     sectionHeading.classList.add("hidden");
 
     let errorText =
-        "تعذر تحميل الطلبات. تحقق من الاتصال بالإنترنت.";
+        "تعذر تحميل طلباتك. تحقق من الاتصال بالإنترنت.";
 
     if (
         error.code === "permission-denied" ||
         error.code === "unauthenticated"
     ) {
-
         errorText =
-            "ليس لديك صلاحية قراءة هذه الطلبات. يرجى مراجعة صلاحيات حسابك في Firebase.";
-
+            "تعذر الوصول إلى طلباتك بسبب صلاحيات قاعدة البيانات.";
     } else if (error.code === "unavailable") {
-
         errorText =
             "خدمة Firebase غير متاحة حالياً. تحقق من الإنترنت وحاول مجدداً.";
     }
@@ -2006,10 +1414,7 @@ function handleOrdersError(error) {
         "إعادة المحاولة",
         () => {
             if (currentUser) {
-                loadOrdersForUser(
-                    currentUser,
-                    authCheckNumber
-                );
+                loadCustomerOrders(currentUser, authCheckNumber);
             }
         }
     );
@@ -2017,37 +1422,19 @@ function handleOrdersError(error) {
 
 
 // ==========================================
-// إيقاف مراقبة الطلبات
+// تحميل طلبات الزبون فقط
 // ==========================================
 
-function stopOrdersListener() {
-
-    if (unsubscribeOrders) {
-
-        unsubscribeOrders();
-
-        unsubscribeOrders = null;
-    }
-
-}
-
-
-// ==========================================
-// تحميل الطلبات حسب نوع المستخدم
-// ==========================================
-
-async function loadOrdersForUser(user, checkNumber) {
+async function loadCustomerOrders(user, checkNumber) {
 
     if (!user) return;
 
     stopOrdersListener();
 
     firstSnapshotReceived = false;
-
     previousOrders = new Map();
 
     container.innerHTML = "";
-
     sectionHeading.classList.add("hidden");
 
     showLoading();
@@ -2055,16 +1442,20 @@ async function loadOrdersForUser(user, checkNumber) {
     try {
 
         const userRef = doc(db, "users", user.uid);
-
         const userSnapshot = await getDoc(userRef);
 
-        if (checkNumber !== authCheckNumber) return;
+        if (
+            checkNumber !== authCheckNumber ||
+            !auth.currentUser ||
+            auth.currentUser.uid !== user.uid
+        ) return;
 
         if (!userSnapshot.exists()) {
 
-            showMessage(
+            showGate(
+                "الحساب غير مكتمل",
                 "لم يتم العثور على بيانات حسابك. يرجى التواصل مع الإدارة.",
-                "⚠️"
+                "home"
             );
 
             return;
@@ -2072,60 +1463,41 @@ async function loadOrdersForUser(user, checkNumber) {
 
         const userData = userSnapshot.data();
 
-        const role = userData.role;
+        // السماح للزبون فقط
+        if (userData.role !== "customer") {
 
-        const allowedRoles = [
-            "customer",
-            "merchant",
-            "courier",
-            "admin"
-        ];
+            stopOrdersListener();
 
-        if (!allowedRoles.includes(role)) {
+            notificationBox.classList.add("hidden");
+            sectionHeading.classList.add("hidden");
+            container.innerHTML = "";
 
-            showMessage(
-                "نوع الحساب غير معروف. يرجى مراجعة الإدارة.",
-                "⚠️"
+            showGate(
+                "هذه الصفحة مخصصة للزبائن",
+                "هذا الحساب ليس حساب زبون. استخدم الصفحة المخصصة لنوع حسابك.",
+                "home"
             );
 
             return;
         }
 
-        setupRoleInterface(role);
+        currentUser = user;
+
+        roleLabel.textContent = "حساب زبون";
+        roleLabel.classList.remove("hidden");
 
         notificationBox.classList.remove("hidden");
-
         loadNotifications();
 
-        let ordersQuery;
+        // الاستعلام باستخدام حقل ملكية الطلب المعتمد
+        const ordersQuery = query(
+            collection(db, "orders"),
+            where("customerId", "==", user.uid)
+        );
 
-        if (role === "customer") {
-
-            ordersQuery = query(
-                collection(db, "orders"),
-                where("customerId", "==", user.uid)
-            );
-
-        } else if (role === "courier") {
-
-            ordersQuery = query(
-                collection(db, "orders"),
-                where("courierUid", "==", user.uid)
-            );
-
-        } else if (role === "merchant") {
-
-            ordersQuery = query(
-                collection(db, "orders"),
-                where("ownerUid", "==", user.uid)
-            );
-
-        } else if (role === "admin") {
-
-            ordersQuery = query(
-                collection(db, "orders")
-            );
-        }
+        // تحميل شريط التنقل بعد نجاح التحقق من الدور
+        hideGate();
+        loadBottomNavigation();
 
         unsubscribeOrders = onSnapshot(
 
@@ -2133,10 +1505,13 @@ async function loadOrdersForUser(user, checkNumber) {
 
             snapshot => {
 
-                if (checkNumber !== authCheckNumber) return;
+                if (
+                    checkNumber !== authCheckNumber ||
+                    !auth.currentUser ||
+                    auth.currentUser.uid !== user.uid
+                ) return;
 
                 processOrderChanges(snapshot);
-
                 showOrders(snapshot);
             },
 
@@ -2150,9 +1525,15 @@ async function loadOrdersForUser(user, checkNumber) {
 
     } catch (error) {
 
-        console.error("Load Orders Error:", error);
+        console.error("Load Customer Orders Error:", error);
 
         if (checkNumber !== authCheckNumber) return;
+
+        showGate(
+            "تعذر التحقق من الحساب",
+            "حدث خطأ أثناء التحقق من بياناتك. حاول مرة أخرى.",
+            "home"
+        );
 
         handleOrdersError(error);
     }
@@ -2160,7 +1541,7 @@ async function loadOrdersForUser(user, checkNumber) {
 
 
 // ==========================================
-// متابعة تسجيل الدخول
+// متابعة حالة تسجيل الدخول
 // ==========================================
 
 onAuthStateChanged(auth, async user => {
@@ -2171,50 +1552,48 @@ onAuthStateChanged(auth, async user => {
 
     currentUser = user;
 
-    currentRole = null;
-
-    previousOrders = new Map();
-
     firstSnapshotReceived = false;
+    previousOrders = new Map();
+    notifications = [];
 
     container.innerHTML = "";
-
     sectionHeading.classList.add("hidden");
-
     notificationBox.classList.add("hidden");
-
-    notifications = [];
+    roleLabel.classList.add("hidden");
 
     renderNotifications();
 
     if (!user) {
 
-        roleLabel.classList.add("hidden");
+        currentUser = null;
 
-        pageTitle.textContent = "📦 طلباتي";
-
-        pageDescription.textContent =
-            "سجل دخولك لمتابعة طلباتك";
-
-        showMessage(
-            "يرجى تسجيل الدخول أولاً لعرض الطلبات.",
-            "🔐",
-            "تسجيل الدخول",
-            () => {
-                location.href = "login.html";
-            }
+        showGate(
+            "يلزم تسجيل الدخول",
+            "سجل دخولك أولاً حتى تتمكن من مشاهدة طلباتك.",
+            "login"
         );
 
         return;
     }
 
-    await loadOrdersForUser(user, checkNumber);
+    showGate(
+        "جارٍ التحقق من الحساب",
+        "نتحقق من صلاحية حسابك للوصول إلى طلباتك.",
+        "loading"
+    );
+
+    await loadCustomerOrders(user, checkNumber);
 
 });
 
-</script>
 
-<script src="bottom-nav.js" defer></script>
+// ==========================================
+// تنظيف عند مغادرة الصفحة
+// ==========================================
 
-</body>
-    </html> 
+window.addEventListener("pagehide", () => {
+    stopOrdersListener();
+});
+
+</script></body>
+</html>
