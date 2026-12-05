@@ -10,8 +10,10 @@ import {
   getDoc,
   getDocs,
   updateDoc,
+  writeBatch,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
 
 /* =====================================
    وحدة إدارة التجار والمتاجر
@@ -23,6 +25,10 @@ const MerchantAdmin = (() => {
   let stores = [];
   let merchants = [];
   let ready = false;
+  let currentAdmin = null;
+
+  const ACTIVE = "active";
+  const PAUSED = "paused";
 
   const style = document.createElement("style");
 
@@ -166,18 +172,40 @@ const MerchantAdmin = (() => {
       background:#e8f5ee;
       color:#087f5b;
       border-radius:20px;
-      padding:5px 10px;
-      font-size:11px;
-      margin:3px;
+      padding:6px 11px;
+      font-size:12px;
+      margin:5px 3px;
+      font-weight:bold;
+    }
+
+    .ma-status-active{
+      background:#e1f5e9;
+      color:#087f45;
+    }
+
+    .ma-status-paused{
+      background:#ffebeb;
+      color:#bd2525;
+    }
+
+    .ma-reason{
+      background:#fff8e8;
+      color:#80621d;
+      border-radius:9px;
+      padding:10px;
+      margin-top:8px;
+      font-size:12px;
+      line-height:1.8;
     }
 
     .ma-button{
       border:0;
       border-radius:9px;
-      padding:10px 14px;
+      padding:11px 14px;
       cursor:pointer;
       font-size:13px;
-      margin:5px 3px 0 0;
+      margin:6px 3px 0 0;
+      font-weight:bold;
     }
 
     .ma-edit{
@@ -188,6 +216,21 @@ const MerchantAdmin = (() => {
     .ma-refresh{
       background:#e8f5ee;
       color:#075b43;
+    }
+
+    .ma-pause{
+      background:#ffeded;
+      color:#bd2525;
+    }
+
+    .ma-activate{
+      background:#e1f5e9;
+      color:#087f45;
+    }
+
+    .ma-button:disabled{
+      opacity:.55;
+      cursor:not-allowed;
     }
 
     .ma-message{
@@ -239,7 +282,8 @@ const MerchantAdmin = (() => {
     }
 
     .ma-modal-box input,
-    .ma-modal-box select{
+    .ma-modal-box select,
+    .ma-modal-box textarea{
       width:100%;
       padding:12px;
       border:1px solid #ddd;
@@ -247,6 +291,12 @@ const MerchantAdmin = (() => {
       margin-top:6px;
       font-size:15px;
       background:white;
+      font-family:inherit;
+    }
+
+    .ma-modal-box textarea{
+      min-height:95px;
+      resize:vertical;
     }
 
     @media(min-width:650px){
@@ -257,6 +307,7 @@ const MerchantAdmin = (() => {
   `;
 
   document.head.appendChild(style);
+
 
   document.body.insertAdjacentHTML("beforeend", `
 
@@ -285,6 +336,7 @@ const MerchantAdmin = (() => {
           <h3>نظرة عامة</h3>
 
           <div class="ma-stats">
+
             <div class="ma-stat">
               <span>إجمالي المتاجر</span>
               <strong id="maStoreCount">0</strong>
@@ -296,18 +348,20 @@ const MerchantAdmin = (() => {
             </div>
 
             <div class="ma-stat">
-              <span>متاجر ببيانات مالك</span>
-              <strong id="maLinkedCount">0</strong>
+              <span>متاجر نشطة</span>
+              <strong id="maActiveCount">0</strong>
             </div>
 
             <div class="ma-stat">
-              <span>متاجر بلا ربط مالك</span>
-              <strong id="maUnlinkedCount">0</strong>
+              <span>متاجر موقوفة</span>
+              <strong id="maPausedCount">0</strong>
             </div>
+
           </div>
         </div>
 
         <div class="ma-card">
+
           <h3>قائمة المتاجر</h3>
 
           <input
@@ -325,10 +379,12 @@ const MerchantAdmin = (() => {
           <div id="maStoresList">
             <div class="ma-empty">جارٍ التحميل...</div>
           </div>
+
         </div>
 
       </main>
     </section>
+
 
     <div class="ma-modal" id="maEditModal">
       <div class="ma-modal-box">
@@ -379,21 +435,32 @@ const MerchantAdmin = (() => {
 
   `);
 
+
   const $ = id => document.getElementById(id);
 
-  const escapeHTML = value =>
-    String(value ?? "").replace(/[&<>"']/g, char => ({
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
       "&":"&amp;",
       "<":"&lt;",
       ">":"&gt;",
       '"':"&quot;",
       "'":"&#39;"
     }[char]));
+  }
+
+
+  function getStatus(store) {
+    return store.status === PAUSED ? PAUSED : ACTIVE;
+  }
+
 
   function message(text, error = false) {
+
     $("maMessage").innerHTML = "";
 
     const box = document.createElement("div");
+
     box.className = "ma-message";
     box.style.background = error ? "#fbeaea" : "#e8f5ee";
     box.style.color = error ? "#a53f3f" : "#075b43";
@@ -401,6 +468,11 @@ const MerchantAdmin = (() => {
 
     $("maMessage").appendChild(box);
   }
+
+
+  /* =====================================
+     تحميل البيانات
+  ===================================== */
 
   async function loadData() {
 
@@ -424,7 +496,9 @@ const MerchantAdmin = (() => {
 
     const ownerResults = await Promise.all(
       ownerIds.map(async uid => {
+
         try {
+
           const userSnapshot = await getDoc(
             doc(db, "users", uid)
           );
@@ -437,9 +511,15 @@ const MerchantAdmin = (() => {
           };
 
         } catch (error) {
+
           console.error("تعذر قراءة بيانات التاجر:", uid, error);
-          return { uid, data: null };
+
+          return {
+            uid,
+            data: null
+          };
         }
+
       })
     );
 
@@ -453,11 +533,14 @@ const MerchantAdmin = (() => {
     message("تم تحميل بيانات المتاجر من Firebase بنجاح 💚");
   }
 
+
   function getMerchant(uid) {
     return merchants.find(item => item.uid === uid)?.data || null;
   }
 
+
   function merchantName(user) {
+
     if (!user) return "بيانات الحساب غير متاحة";
 
     return user.name ||
@@ -467,20 +550,35 @@ const MerchantAdmin = (() => {
       "اسم غير مسجل";
   }
 
+
+  /* =====================================
+     الإحصائيات
+  ===================================== */
+
   function renderStats() {
 
     const linked = stores.filter(store => store.ownerUid).length;
+
+    const active = stores.filter(
+      store => getStatus(store) === ACTIVE
+    ).length;
+
+    const paused = stores.length - active;
 
     $("maStoreCount").textContent = stores.length;
 
     $("maMerchantCount").textContent =
       new Set(stores.map(store => store.ownerUid).filter(Boolean)).size;
 
-    $("maLinkedCount").textContent = linked;
+    $("maActiveCount").textContent = active;
 
-    $("maUnlinkedCount").textContent =
-      stores.length - linked;
+    $("maPausedCount").textContent = paused;
   }
+
+
+  /* =====================================
+     عرض المتاجر
+  ===================================== */
 
   function renderStores() {
 
@@ -503,21 +601,53 @@ const MerchantAdmin = (() => {
       return values.includes(search);
     });
 
+
     const container = $("maStoresList");
 
     if (!filtered.length) {
+
       container.innerHTML =
         '<div class="ma-empty">لا توجد متاجر مطابقة للبحث.</div>';
+
       return;
     }
+
 
     container.innerHTML = filtered.map(store => {
 
       const user = getMerchant(store.ownerUid);
 
-      const status = store.status
-        ? `<span class="ma-badge">الحالة: ${escapeHTML(store.status)}</span>`
+      const active = getStatus(store) === ACTIVE;
+
+      const statusBadge = active
+        ? `<span class="ma-badge ma-status-active">● نشط</span>`
+        : `<span class="ma-badge ma-status-paused">● موقوف مؤقتاً</span>`;
+
+      const reason = !active && store.pauseReason
+        ? `
+          <div class="ma-reason">
+            <strong>سبب الإيقاف:</strong>
+            ${escapeHTML(store.pauseReason)}
+          </div>
+        `
         : "";
+
+      const statusButton = active
+        ? `
+          <button
+            class="ma-button ma-pause"
+            data-pause="${escapeHTML(store.id)}">
+            ⏸️ إيقاف المتجر
+          </button>
+        `
+        : `
+          <button
+            class="ma-button ma-activate"
+            data-activate="${escapeHTML(store.id)}">
+            ✅ إعادة تفعيل المتجر
+          </button>
+        `;
+
 
       return `
         <article class="ma-store">
@@ -561,27 +691,60 @@ const MerchantAdmin = (() => {
               ${escapeHTML(store.id)}
             </div>
 
-            ${status}
-
           </div>
 
-          <button
-            class="ma-button ma-edit"
-            data-edit="${escapeHTML(store.id)}">
-            ✏️ تعديل بيانات المتجر
-          </button>
+          ${statusBadge}
+
+          ${reason}
+
+          <div>
+            <button
+              class="ma-button ma-edit"
+              data-edit="${escapeHTML(store.id)}">
+              ✏️ تعديل بيانات المتجر
+            </button>
+
+            ${statusButton}
+          </div>
 
         </article>
       `;
 
     }).join("");
 
+
     container.querySelectorAll("[data-edit]").forEach(button => {
+
       button.addEventListener("click", () => {
         openEditor(button.dataset.edit);
       });
+
     });
+
+
+    container.querySelectorAll("[data-pause]").forEach(button => {
+
+      button.addEventListener("click", () => {
+        pauseStore(button.dataset.pause);
+      });
+
+    });
+
+
+    container.querySelectorAll("[data-activate]").forEach(button => {
+
+      button.addEventListener("click", () => {
+        activateStore(button.dataset.activate);
+      });
+
+    });
+
   }
+
+
+  /* =====================================
+     تعديل بيانات المتجر
+  ===================================== */
 
   function openEditor(id) {
 
@@ -592,11 +755,13 @@ const MerchantAdmin = (() => {
     $("maEditId").value = store.id;
     $("maEditName").value = store.name || "";
     $("maEditType").value = store.type || "أخرى";
+
     $("maEditRegion").value =
       store.region || "منطقة أخرى بشرق النيل";
 
     $("maEditModal").style.display = "flex";
   }
+
 
   async function saveStore() {
 
@@ -618,6 +783,7 @@ const MerchantAdmin = (() => {
     }
 
     const button = $("maSave");
+
     button.disabled = true;
     button.textContent = "جارٍ الحفظ...";
 
@@ -657,30 +823,228 @@ const MerchantAdmin = (() => {
     }
   }
 
+
+  /* =====================================
+     إيقاف المتجر
+  ===================================== */
+
+  async function pauseStore(id) {
+
+    const store = stores.find(item => item.id === id);
+
+    if (!store) return;
+
+    const reason = prompt(
+      `اكتب سبب إيقاف متجر "${store.name || ""}":`
+    );
+
+    if (reason === null) return;
+
+    if (!reason.trim()) {
+      alert("يجب كتابة سبب الإيقاف.");
+      return;
+    }
+
+    const confirmed = confirm(
+      `هل أنت متأكد من إيقاف متجر "${store.name || ""}"؟`
+    );
+
+    if (!confirmed) return;
+
+    await changeStatus(
+      store,
+      PAUSED,
+      reason.trim()
+    );
+  }
+
+
+  /* =====================================
+     إعادة تفعيل المتجر
+  ===================================== */
+
+  async function activateStore(id) {
+
+    const store = stores.find(item => item.id === id);
+
+    if (!store) return;
+
+    const confirmed = confirm(
+      `هل تريد إعادة تفعيل متجر "${store.name || ""}"؟`
+    );
+
+    if (!confirmed) return;
+
+    await changeStatus(
+      store,
+      ACTIVE,
+      ""
+    );
+  }
+
+
+  /* =====================================
+     تغيير الحالة وتسجيل الحدث الأمني
+  ===================================== */
+
+  async function changeStatus(store, newStatus, reason) {
+
+    if (!currentAdmin) {
+      alert("تعذر التحقق من حساب المدير.");
+      return;
+    }
+
+    const oldStatus = getStatus(store);
+
+    if (oldStatus === newStatus) {
+      alert("المتجر يحمل هذه الحالة بالفعل.");
+      return;
+    }
+
+    try {
+
+      const batch = writeBatch(db);
+
+      const storeRef = doc(db, "stores", store.id);
+
+      const eventRef = doc(
+        collection(db, "securityEvents")
+      );
+
+
+      // تحديث حالة المتجر.
+
+      batch.update(storeRef, {
+
+        status: newStatus,
+
+        pauseReason: reason,
+
+        statusUpdatedAt: serverTimestamp(),
+
+        statusUpdatedBy: currentAdmin.uid,
+
+        lastSecurityEventId: eventRef.id
+
+      });
+
+
+      // إنشاء سجل أمني في نفس العملية.
+
+      batch.set(eventRef, {
+
+        eventType: "store_status_changed",
+
+        storeId: store.id,
+
+        storeName: store.name || "",
+
+        oldStatus,
+
+        newStatus,
+
+        reason,
+
+        actorUid: currentAdmin.uid,
+
+        actorEmail: currentAdmin.email || "",
+
+        createdAt: serverTimestamp()
+
+      });
+
+
+      await batch.commit();
+
+
+      // تحديث البيانات محلياً بعد نجاح العملية.
+
+      store.status = newStatus;
+
+      store.pauseReason = reason;
+
+      store.statusUpdatedBy = currentAdmin.uid;
+
+
+      renderStats();
+
+      renderStores();
+
+
+      message(
+        newStatus === PAUSED
+          ? "تم إيقاف المتجر وتسجيل العملية في مركز الأمان بنجاح."
+          : "تمت إعادة تفعيل المتجر وتسجيل العملية في مركز الأمان بنجاح."
+      );
+
+
+    } catch (error) {
+
+      console.error("Store status error:", error);
+
+      if (error.code === "permission-denied") {
+
+        alert(
+          "رفضت قواعد Firestore العملية. لم يتم تغيير حالة المتجر."
+        );
+
+      } else {
+
+        alert(
+          "تعذر تغيير حالة المتجر: " +
+          (error.code || error.message)
+        );
+
+      }
+
+    }
+  }
+
+
+  /* =====================================
+     فتح وإغلاق لوحة الإدارة
+  ===================================== */
+
   function open() {
+
     $("merchantAdminPanel").style.display = "block";
 
     if (!ready) {
+
       loadData().catch(error => {
+
         console.error(error);
+
         message(
           "تعذر تحميل المتاجر: " +
           (error.code || error.message),
           true
         );
+
       });
+
     }
   }
+
 
   function close() {
     $("merchantAdminPanel").style.display = "none";
   }
 
+
+  /* =====================================
+     التحقق من المدير
+  ===================================== */
+
   function start() {
 
     onAuthStateChanged(auth, async user => {
 
-      if (!user) return;
+      if (!user) {
+        currentAdmin = null;
+        $("merchantAdminButton").style.display = "none";
+        return;
+      }
 
       try {
 
@@ -692,45 +1056,73 @@ const MerchantAdmin = (() => {
           !userSnapshot.exists() ||
           userSnapshot.data().role !== "admin"
         ) {
+
+          currentAdmin = null;
+          $("merchantAdminButton").style.display = "none";
+
           return;
         }
+
+        currentAdmin = user;
 
         $("merchantAdminButton").style.display = "block";
 
       } catch (error) {
-        console.error("تعذر التحقق من صلاحية المدير:", error);
+
+        console.error(
+          "تعذر التحقق من صلاحية المدير:",
+          error
+        );
+
       }
 
     });
 
+
     $("merchantAdminButton").addEventListener("click", open);
+
     $("maClose").addEventListener("click", close);
+
+
     $("maRefresh").addEventListener("click", () => {
+
       loadData().catch(error => {
+
         message(
           "تعذر تحديث البيانات: " +
           (error.code || error.message),
           true
         );
+
       });
+
     });
 
+
     $("maSearch").addEventListener("input", renderStores);
+
     $("maSave").addEventListener("click", saveStore);
+
 
     $("maCancel").addEventListener("click", () => {
       $("maEditModal").style.display = "none";
     });
 
+
     $("maEditModal").addEventListener("click", event => {
+
       if (event.target === $("maEditModal")) {
         $("maEditModal").style.display = "none";
       }
+
     });
+
   }
+
 
   return { start };
 
 })();
 
-MerchantAdmin.start();
+
+MerchantAdmin.start(); 
