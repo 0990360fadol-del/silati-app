@@ -1,479 +1,363 @@
-// ==========================================
-// سِلّتي | الشريط السفلي الموحد والبوابة الرئيسية
-// تصميم كحلي ملكي + أخضر زمردي + ذهبي
-// ==========================================
+/* =========================================
+   سِلّتي | نظام الحسابات والتنقل الموحد
+   ========================================= */
 
 (function () {
+    "use strict";
 
-    // ==========================================
-    // إزالة الشريط القديم إن وجد
-    // دون إيقاف بقية الكود
-    // ==========================================
+    if (window.SilatiNavigationLoaded) return;
+    window.SilatiNavigationLoaded = true;
 
-    const oldNav = document.querySelector(".silati-bottom-nav");
+    const ROLE_INFO = {
+        admin: {
+            name: "المدير",
+            icon: "👑",
+            color: "#e5b84b"
+        },
+        customer: {
+            name: "الزبون",
+            icon: "🛍️",
+            color: "#087f5b"
+        },
+        merchant: {
+            name: "التاجر",
+            icon: "🏪",
+            color: "#087f5b"
+        },
+        courier: {
+            name: "المندوب",
+            icon: "🛵",
+            color: "#087f5b"
+        }
+    };
 
-    if (oldNav) {
-        oldNav.remove();
-    }
+    let currentRole = null;
+    let currentUser = null;
+    let cartTimer = null;
 
-    // ==========================================
-    // إنشاء أو تحديث التنسيقات
-    // ==========================================
+    const PAGE = location.pathname.split("/").pop() || "index.html";
 
-    let style = document.getElementById("silati-navigation-style");
+    /* =====================================
+       التنسيقات
+       ===================================== */
 
-    if (!style) {
-        style = document.createElement("style");
+    function addStyles() {
+
+        if (document.getElementById("silati-navigation-style")) return;
+
+        const style = document.createElement("style");
+
         style.id = "silati-navigation-style";
-        document.head.appendChild(style);
-    }
 
-    style.textContent = `
-
-        body {
-            padding-bottom: calc(90px + env(safe-area-inset-bottom)) !important;
+        style.textContent = `
+        .silati-account-badge {
+            direction:rtl;
+            display:flex;
+            align-items:center;
+            gap:11px;
+            margin:10px 12px;
+            padding:12px 15px;
+            border-radius:15px;
+            background:linear-gradient(120deg,#101b3d,#075b43);
+            color:white;
+            box-shadow:0 4px 13px rgba(0,0,0,.10);
+            font-family:Arial,sans-serif;
+            position:relative;
+            z-index:10;
         }
 
-        /* =========================
-           أزرار الفئات الرئيسية
-        ========================= */
-
-        .silati-roles-section {
-            margin: 5px 15px 22px;
-            padding: 18px 14px;
-            background: linear-gradient(145deg, #ffffff, #edf7f2);
-            border: 1px solid #d7eae0;
-            border-radius: 22px;
-            box-shadow: 0 5px 18px rgba(0, 70, 45, .08);
+        .silati-account-icon {
+            width:39px;
+            height:39px;
+            border-radius:12px;
+            background:#ffffff20;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:21px;
+            flex-shrink:0;
         }
 
-        .silati-roles-title {
-            text-align: center;
-            margin: 0 0 6px;
-            color: #064b45;
-            font-size: 18px;
-            font-weight: bold;
+        .silati-account-info {
+            flex:1;
+            min-width:0;
         }
 
-        .silati-roles-subtitle {
-            text-align: center;
-            color: #71817a;
-            font-size: 12px;
-            margin: 0 0 17px;
+        .silati-account-name {
+            font-size:14px;
+            font-weight:bold;
+            display:block;
+            overflow:hidden;
+            text-overflow:ellipsis;
+            white-space:nowrap;
         }
 
-        .silati-roles-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 9px;
+        .silati-account-role {
+            font-size:11px;
+            opacity:.85;
+            display:block;
+            margin-top:4px;
         }
 
-        .silati-role-card {
-            min-width: 0;
-            min-height: 112px;
-            padding: 13px 5px;
-            border-radius: 16px;
-            text-decoration: none;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-            color: white !important;
-            box-shadow: 0 4px 12px rgba(0,0,0,.12);
-            transition: transform .2s, box-shadow .2s;
-            -webkit-tap-highlight-color: transparent;
+        .silati-account-status {
+            font-size:10px;
+            background:#ffffff20;
+            padding:6px 9px;
+            border-radius:20px;
+            white-space:nowrap;
         }
 
-        .silati-role-card:active {
-            transform: scale(.95);
+        .silati-bottom-nav {
+            position:fixed;
+            bottom:0;
+            left:0;
+            right:0;
+            z-index:9998;
+            display:flex;
+            justify-content:space-around;
+            align-items:center;
+            background:#fff;
+            border-top:1px solid #e5ece8;
+            box-shadow:0 -4px 18px rgba(0,0,0,.08);
+            padding:9px 4px calc(9px + env(safe-area-inset-bottom));
+            font-family:Arial,sans-serif;
+            direction:rtl;
         }
 
-        .silati-role-card.merchant {
-            background: linear-gradient(145deg, #00a878, #006747) !important;
+        .silati-nav-item {
+            flex:1;
+            min-width:0;
+            text-decoration:none;
+            color:#7b8981;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            gap:4px;
+            font-size:10px;
+            position:relative;
+            padding:5px 2px;
+            transition:.2s;
         }
 
-        .silati-role-card.customer {
-            background: linear-gradient(145deg, #ffc928, #d18b00) !important;
+        .silati-nav-item .nav-icon {
+            font-size:21px;
+            line-height:1.2;
         }
 
-        .silati-role-card.delivery {
-            background: linear-gradient(145deg, #398be8, #174b9b) !important;
+        .silati-nav-item.active {
+            color:#087f5b;
+            font-weight:bold;
         }
 
-        .silati-role-icon {
-            font-size: 31px;
-            line-height: 1.2;
-        }
-
-        .silati-role-name {
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .silati-role-desc {
-            font-size: 10px;
-            opacity: .95;
-        }
-
-        @media (max-width: 350px) {
-
-            .silati-roles-grid {
-                gap: 6px;
-            }
-
-            .silati-role-card {
-                min-height: 105px;
-            }
-
-            .silati-role-name {
-                font-size: 11px;
-            }
-
-            .silati-role-desc {
-                font-size: 9px;
-            }
-
-        }
-
-        /* =========================
-           الشريط السفلي الجديد
-        ========================= */
-
-        body .silati-bottom-nav {
-            position: fixed !important;
-            bottom: 0 !important;
-            left: 0 !important;
-            right: 0 !important;
-
-            z-index: 999999 !important;
-
-            min-height: 76px !important;
-
-            padding: 6px 4px env(safe-area-inset-bottom) !important;
-
-            background: linear-gradient(
-                115deg,
-                #101b3d 0%,
-                #123b58 48%,
-                #087f68 100%
-            ) !important;
-
-            background-color: #123b58 !important;
-
-            display: flex !important;
-            justify-content: space-around !important;
-            align-items: center !important;
-
-            box-shadow: 0 -5px 22px rgba(8, 25, 55, .28) !important;
-
-            font-family: Arial, sans-serif !important;
-
-            border-radius: 19px 19px 0 0 !important;
-
-            border-top: 2px solid #e5b947 !important;
-
-            box-sizing: border-box !important;
-        }
-
-        body .silati-bottom-nav a {
-            flex: 1 !important;
-
-            text-decoration: none !important;
-
-            color: #d5e9f0 !important;
-
-            display: flex !important;
-            flex-direction: column !important;
-
-            align-items: center !important;
-            justify-content: center !important;
-
-            gap: 5px !important;
-
-            font-size: 11px !important;
-            font-weight: bold !important;
-
-            height: 65px !important;
-
-            position: relative !important;
-
-            transition: .2s !important;
-
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body .silati-bottom-nav a .nav-icon {
-            font-size: 23px !important;
-            line-height: 1.2 !important;
-            transition: transform .2s !important;
-        }
-
-        body .silati-bottom-nav a.active {
-            color: #ffffff !important;
-        }
-
-        body .silati-bottom-nav a.active .nav-icon {
-            transform: translateY(-3px) scale(1.15);
-        }
-
-        body .silati-bottom-nav a.active::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            width: 34px;
-            height: 3px;
-            background: #ffd45a;
-            border-radius: 0 0 6px 6px;
-        }
-
-        body .silati-bottom-nav a.active::after {
-            content: "";
-            position: absolute;
-            bottom: 3px;
-            width: 42px;
-            height: 42px;
-            border-radius: 14px;
-            background: rgba(255,255,255,.13);
-            z-index: -1;
+        .silati-nav-item.active:before {
+            content:"";
+            position:absolute;
+            top:-9px;
+            width:25px;
+            height:3px;
+            border-radius:5px;
+            background:#e5b84b;
         }
 
         .silati-cart-badge {
-            position: absolute !important;
-            top: 3px !important;
-            right: calc(50% - 20px) !important;
-
-            background: #ffd34e !important;
-            color: #263044 !important;
-
-            min-width: 18px;
-            height: 18px;
-
-            border-radius: 20px;
-
-            font-size: 10px;
-            font-weight: bold;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            padding: 0 4px;
-
-            border: 1px solid white;
+            position:absolute;
+            top:-2px;
+            right:calc(50% - 21px);
+            min-width:17px;
+            height:17px;
+            padding:0 4px;
+            border-radius:20px;
+            background:#e53935;
+            color:white;
+            font-size:10px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-weight:bold;
         }
 
-    `;
-
-
-    // ==========================================
-    // تحديد الصفحة الحالية
-    // ==========================================
-
-    const currentPage =
-        location.pathname.split("/").pop() || "index.html";
-
-
-    // ==========================================
-    // أزرار التاجر والزبون والمندوب
-    // ==========================================
-
-    function addRoleButtons() {
-
-        if (currentPage !== "index.html") {
-            return;
+        body {
+            padding-bottom:calc(85px + env(safe-area-inset-bottom)) !important;
         }
 
-        if (document.querySelector(".silati-roles-section")) {
-            return;
+        @media(max-width:360px) {
+            .silati-nav-item {
+                font-size:9px;
+            }
+
+            .silati-nav-item .nav-icon {
+                font-size:19px;
+            }
         }
-
-        const hero = document.querySelector(".hero");
-
-        if (!hero) {
-            console.warn("سِلّتي: لم يتم العثور على قسم hero");
-            return;
-        }
-
-        const section = document.createElement("section");
-
-        section.className = "silati-roles-section";
-
-        section.innerHTML = `
-
-            <h2 class="silati-roles-title">
-                مرحباً بك في سِلّتي 💚
-            </h2>
-
-            <p class="silati-roles-subtitle">
-                اختر صفتك وابدأ رحلتك معنا
-            </p>
-
-            <div class="silati-roles-grid">
-
-                <a href="merchant.html"
-                   class="silati-role-card merchant">
-
-                    <span class="silati-role-icon">🏪</span>
-
-                    <span class="silati-role-name">
-                        أنا تاجر
-                    </span>
-
-                    <span class="silati-role-desc">
-                        إدارة متجري
-                    </span>
-
-                </a>
-
-                <a href="stores.html"
-                   class="silati-role-card customer">
-
-                    <span class="silati-role-icon">🛒</span>
-
-                    <span class="silati-role-name">
-                        أنا زبون
-                    </span>
-
-                    <span class="silati-role-desc">
-                        تسوق واطلب
-                    </span>
-
-                </a>
-
-                <a href="delivery.html"
-                   class="silati-role-card delivery">
-
-                    <span class="silati-role-icon">🛵</span>
-
-                    <span class="silati-role-name">
-                        أنا مندوب
-                    </span>
-
-                    <span class="silati-role-desc">
-                        توصيل الطلبات
-                    </span>
-
-                </a>
-
-            </div>
-
         `;
 
-        hero.insertAdjacentElement("afterend", section);
-
+        document.head.appendChild(style);
     }
 
 
-    // ==========================================
-    // تحديد الصفحة النشطة
-    // ==========================================
+    /* =====================================
+       إنشاء شارة الحساب
+       ===================================== */
 
-    function getActivePage() {
+    function createAccountBadge() {
 
-        if (
-            currentPage === "store.html" ||
-            currentPage === "stores.html"
-        ) {
-            return "stores";
-        }
+        if (document.getElementById("silatiAccountBadge")) return;
 
-        if (currentPage === "cart.html") {
-            return "cart";
-        }
+        const badge = document.createElement("div");
 
-        if (currentPage === "my-orders.html") {
-            return "orders";
-        }
+        badge.id = "silatiAccountBadge";
+        badge.className = "silati-account-badge";
 
-        if (
-            currentPage === "login.html" ||
-            currentPage === "merchant.html" ||
-            currentPage === "delivery.html"
-        ) {
-            return "account";
-        }
+        badge.innerHTML = `
+            <div class="silati-account-icon">🔐</div>
 
-        return "home";
+            <div class="silati-account-info">
+                <span class="silati-account-name">
+                    جارٍ التحقق من الحساب...
+                </span>
 
-    }
+                <span class="silati-account-role">
+                    نظام حسابات سِلّتي
+                </span>
+            </div>
 
-
-    const active = getActivePage();
-
-
-    // ==========================================
-    // إنشاء الشريط السفلي
-    // ==========================================
-
-    const nav = document.createElement("nav");
-
-    nav.className = "silati-bottom-nav";
-
-    nav.setAttribute(
-        "aria-label",
-        "التنقل الرئيسي"
-    );
-
-    nav.innerHTML = `
-
-        <a href="index.html"
-           class="${active === "home" ? "active" : ""}">
-
-            <span class="nav-icon">🏠</span>
-            <span>الرئيسية</span>
-
-        </a>
-
-        <a href="stores.html"
-           class="${active === "stores" ? "active" : ""}">
-
-            <span class="nav-icon">🏪</span>
-            <span>المتاجر</span>
-
-        </a>
-
-        <a href="cart.html"
-           class="${active === "cart" ? "active" : ""}">
-
-            <span class="nav-icon">🛒</span>
-
-            <span class="silati-cart-badge"
-                  id="silatiNavBadge"
-                  style="display:none">
-                0
+            <span class="silati-account-status">
+                تحقق
             </span>
+        `;
 
-            <span>السلة</span>
+        const header = document.querySelector("header");
 
-        </a>
-
-        <a href="my-orders.html"
-           class="${active === "orders" ? "active" : ""}">
-
-            <span class="nav-icon">📦</span>
-            <span>طلباتي</span>
-
-        </a>
-
-        <a href="login.html"
-           class="${active === "account" ? "active" : ""}">
-
-            <span class="nav-icon">👤</span>
-            <span>حسابي</span>
-
-        </a>
-
-    `;
-
-    document.body.appendChild(nav);
+        if (header) {
+            header.insertAdjacentElement("afterend", badge);
+        } else {
+            document.body.insertBefore(badge, document.body.firstChild);
+        }
+    }
 
 
-    // ==========================================
-    // تحديث عداد السلة
-    // ==========================================
+    /* =====================================
+       تحديث شارة الحساب
+       ===================================== */
 
-    function updateBadge() {
+    function updateAccountBadge(user, role, userData) {
+
+        const badge = document.getElementById("silatiAccountBadge");
+
+        if (!badge) return;
+
+        const name =
+            userData?.name ||
+            userData?.fullName ||
+            userData?.displayName ||
+            user?.displayName ||
+            (user?.email ? user.email.split("@")[0] : "مستخدم");
+
+        if (!user) {
+
+            badge.querySelector(".silati-account-icon").textContent = "👤";
+
+            badge.querySelector(".silati-account-name").textContent =
+                "زائر";
+
+            badge.querySelector(".silati-account-role").textContent =
+                "لم يتم تسجيل الدخول";
+
+            badge.querySelector(".silati-account-status").textContent =
+                "زائر";
+
+            return;
+        }
+
+        const info = ROLE_INFO[role];
+
+        if (!info) {
+
+            badge.querySelector(".silati-account-icon").textContent = "⚠️";
+
+            badge.querySelector(".silati-account-name").textContent = name;
+
+            badge.querySelector(".silati-account-role").textContent =
+                "حساب غير معتمد";
+
+            badge.querySelector(".silati-account-status").textContent =
+                "غير معروف";
+
+            return;
+        }
+
+        badge.querySelector(".silati-account-icon").textContent =
+            info.icon;
+
+        badge.querySelector(".silati-account-name").textContent =
+            name;
+
+        badge.querySelector(".silati-account-role").textContent =
+            "نوع الحساب: " + info.name;
+
+        badge.querySelector(".silati-account-status").textContent =
+            "مسجل";
+    }
+
+
+    /* =====================================
+       روابط التنقل حسب الدور
+       ===================================== */
+
+    function getNavigationItems(role) {
+
+        if (role === "admin") {
+            return [
+                ["index.html", "🏠", "الرئيسية"],
+                ["admin.html", "👑", "الإدارة"],
+                ["my-orders.html", "📦", "الطلبات"],
+                ["login.html", "👤", "الحساب"]
+            ];
+        }
+
+        if (role === "merchant") {
+            return [
+                ["index.html", "🏠", "الرئيسية"],
+                ["merchant.html", "🏪", "متجري"],
+                ["my-orders.html", "📦", "الطلبات"],
+                ["login.html", "👤", "الحساب"]
+            ];
+        }
+
+        if (role === "courier") {
+            return [
+                ["index.html", "🏠", "الرئيسية"],
+                ["delivery.html", "🛵", "التوصيل"],
+                ["my-orders.html", "📦", "طلباتي"],
+                ["login.html", "👤", "الحساب"]
+            ];
+        }
+
+        if (role === "customer") {
+            return [
+                ["index.html", "🏠", "الرئيسية"],
+                ["stores.html", "🏪", "المتاجر"],
+                ["cart.html", "🛒", "السلة"],
+                ["my-orders.html", "📦", "طلباتي"],
+                ["login.html", "👤", "حسابي"]
+            ];
+        }
+
+        return [
+            ["index.html", "🏠", "الرئيسية"],
+            ["stores.html", "🏪", "المتاجر"],
+            ["cart.html", "🛒", "السلة"],
+            ["login.html", "👤", "تسجيل الدخول"]
+        ];
+    }
+
+
+    /* =====================================
+       عداد السلة
+       ===================================== */
+
+    function getCartCount() {
 
         try {
 
@@ -481,72 +365,258 @@
                 localStorage.getItem("silatiCart") || "[]"
             );
 
-            const count = Array.isArray(cart)
-                ? cart.reduce((sum, item) => {
+            if (!Array.isArray(cart)) return 0;
 
-                    return sum + Math.max(
-                        0,
-                        Number(item.quantity) || 0
-                    );
+            return cart.reduce((sum, item) => {
 
-                }, 0)
-                : 0;
+                const quantity = Number(item.quantity);
 
-            const badge =
-                document.getElementById("silatiNavBadge");
+                return sum +
+                    (Number.isFinite(quantity) && quantity > 0
+                        ? quantity
+                        : 0);
 
-            if (badge) {
-
-                badge.textContent =
-                    count > 99 ? "99+" : count;
-
-                badge.style.display =
-                    count > 0 ? "flex" : "none";
-
-            }
+            }, 0);
 
         } catch (error) {
 
-            console.warn(
-                "سِلّتي: تعذر قراءة بيانات السلة",
+            return 0;
+        }
+    }
+
+
+    function updateCartBadge() {
+
+        const badge = document.getElementById("silatiCartBadge");
+
+        if (!badge) return;
+
+        const count = getCartCount();
+
+        badge.textContent = count > 99 ? "99+" : count;
+
+        badge.style.display = count > 0 ? "flex" : "none";
+    }
+
+    window.updateSilatiCartBadge = updateCartBadge;
+
+
+    /* =====================================
+       إنشاء شريط التنقل
+       ===================================== */
+
+    function createNavigation(role) {
+
+        const oldNav = document.querySelector(".silati-bottom-nav");
+
+        if (oldNav) oldNav.remove();
+
+        const nav = document.createElement("nav");
+
+        nav.className = "silati-bottom-nav";
+
+        nav.setAttribute("aria-label", "التنقل الرئيسي");
+
+        const items = getNavigationItems(role);
+
+        items.forEach(item => {
+
+            const [url, icon, label] = item;
+
+            const link = document.createElement("a");
+
+            link.href = url;
+
+            link.className = "silati-nav-item";
+
+            const currentPage = PAGE || "index.html";
+
+            if (
+                currentPage === url ||
+                (currentPage === "" && url === "index.html")
+            ) {
+                link.classList.add("active");
+            }
+
+            const iconElement = document.createElement("span");
+
+            iconElement.className = "nav-icon";
+            iconElement.textContent = icon;
+
+            const textElement = document.createElement("span");
+
+            textElement.textContent = label;
+
+            link.append(iconElement, textElement);
+
+            if (url === "cart.html") {
+
+                const badge = document.createElement("span");
+
+                badge.id = "silatiCartBadge";
+                badge.className = "silati-cart-badge";
+
+                link.appendChild(badge);
+            }
+
+            nav.appendChild(link);
+        });
+
+        document.body.appendChild(nav);
+
+        updateCartBadge();
+    }
+
+
+    /* =====================================
+       تحميل هوية الحساب من Firebase
+       ===================================== */
+
+    async function initializeAccountSystem() {
+
+        addStyles();
+
+        createAccountBadge();
+
+        try {
+
+            const firebase = await import("./firebase.js");
+
+            const authModule = await import(
+                "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js"
+            );
+
+            const firestore = await import(
+                "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js"
+            );
+
+            authModule.onAuthStateChanged(
+                firebase.auth,
+                async user => {
+
+                    currentUser = user;
+                    currentRole = null;
+
+                    if (!user) {
+
+                        updateAccountBadge(null, null, null);
+
+                        createNavigation(null);
+
+                        return;
+                    }
+
+                    try {
+
+                        const userRef = firestore.doc(
+                            firebase.db,
+                            "users",
+                            user.uid
+                        );
+
+                        const userSnapshot = await firestore.getDoc(userRef);
+
+                        if (!userSnapshot.exists()) {
+
+                            updateAccountBadge(user, null, null);
+
+                            createNavigation(null);
+
+                            return;
+                        }
+
+                        const userData = userSnapshot.data();
+
+                        const role = userData.role;
+
+                        if (!ROLE_INFO[role]) {
+
+                            updateAccountBadge(user, null, userData);
+
+                            createNavigation(null);
+
+                            return;
+                        }
+
+                        currentRole = role;
+
+                        updateAccountBadge(
+                            user,
+                            role,
+                            userData
+                        );
+
+                        createNavigation(role);
+
+                    } catch (error) {
+
+                        console.error(
+                            "خطأ تحميل بيانات الحساب:",
+                            error
+                        );
+
+                        updateAccountBadge(user, null, null);
+
+                        createNavigation(null);
+                    }
+                }
+            );
+
+        } catch (error) {
+
+            console.error(
+                "تعذر تشغيل نظام حسابات سِلّتي:",
                 error
             );
 
-        }
+            updateAccountBadge(null, null, null);
 
+            createNavigation(null);
+        }
     }
 
 
-    // ==========================================
-    // تشغيل التحديثات
-    // ==========================================
+    /* =====================================
+       مراقبة تغييرات السلة
+       ===================================== */
 
-    updateBadge();
+    function startCartMonitoring() {
 
-    window.addEventListener("storage", updateBadge);
+        window.addEventListener("storage", updateCartBadge);
 
-    window.addEventListener("pageshow", updateBadge);
+        window.addEventListener("pageshow", updateCartBadge);
 
-    window.updateSilatiCartBadge = updateBadge;
+        window.addEventListener("focus", updateCartBadge);
+
+        if (cartTimer) {
+            clearInterval(cartTimer);
+        }
+
+        cartTimer = setInterval(updateCartBadge, 1500);
+    }
 
 
-    // ==========================================
-    // إضافة الأزرار بعد جاهزية الصفحة
-    // ==========================================
+    /* =====================================
+       التشغيل
+       ===================================== */
+
+    function start() {
+
+        if (!document.body) return;
+
+        initializeAccountSystem();
+
+        startCartMonitoring();
+    }
+
 
     if (document.readyState === "loading") {
 
-        document.addEventListener(
-            "DOMContentLoaded",
-            addRoleButtons
-        );
+        document.addEventListener("DOMContentLoaded", start);
 
     } else {
 
-        addRoleButtons();
-
+        start();
     }
 
-    console.log("سِلّتي: تم تشغيل الشريط السفلي المطوّر بنجاح");
-
-})();
+})(); 
