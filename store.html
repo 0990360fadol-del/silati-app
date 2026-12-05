@@ -4,640 +4,278 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>متجر سِلّتي | تسوق من منطقتك</title>
-
 <meta name="theme-color" content="#101b3d">
-
+<title>متجر سِلّتي | تسوق من منطقتك</title>
 <link rel="stylesheet" href="style.css">
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+:root{
+--navy:#101b3d;--navy-light:#1b405c;
+--green:#087f5b;--green-dark:#056747;
+--green-light:#e7f5ef;--gold:#e5b84b;
+--bg:#f3f6f5;--text:#26332e;
 }
-
-:root {
-    --navy: #101b3d;
-    --navy-light: #1b405c;
-    --green: #087f5b;
-    --green-dark: #056747;
-    --green-light: #e7f5ef;
-    --gold: #e5b84b;
-    --bg: #f3f6f5;
-    --text: #26332e;
+body{
+margin:0;padding-bottom:100px;
+background:var(--bg);font-family:Arial,sans-serif;color:var(--text)
 }
-
-body {
-    margin: 0;
-    padding-bottom: 100px;
-    background: var(--bg);
-    font-family: Arial, sans-serif;
-    color: var(--text);
+.header{
+background:linear-gradient(120deg,var(--navy),var(--navy-light),var(--green));
+color:white;padding:18px;display:flex;
+justify-content:space-between;align-items:center;
+border-bottom:3px solid var(--gold);
+box-shadow:0 4px 15px #101b3d25
 }
-
-/* الرأس */
-
-.header {
-    background: linear-gradient(
-        120deg,
-        var(--navy),
-        var(--navy-light),
-        var(--green)
-    );
-    color: white;
-    padding: 18px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 3px solid var(--gold);
-    box-shadow: 0 4px 15px #101b3d25;
+.logo{font-size:24px;font-weight:bold}
+.cart a{
+color:white;text-decoration:none;background:#ffffff18;
+padding:10px 14px;border-radius:12px;font-size:14px
 }
-
-.logo {
-    font-size: 24px;
-    font-weight: bold;
+.stores{max-width:850px;margin:20px auto;padding:15px}
+.store-info{
+background:linear-gradient(135deg,var(--navy),#174d5a,var(--green));
+color:white;padding:25px 21px;border-radius:20px;
+margin-bottom:20px;box-shadow:0 7px 20px #101b3d20;
+position:relative;overflow:hidden
 }
-
-.cart a {
-    color: white;
-    text-decoration: none;
-    background: #ffffff18;
-    padding: 10px 14px;
-    border-radius: 12px;
-    font-size: 14px;
+.store-info::after{
+content:"🏪";position:absolute;left:12px;bottom:-20px;
+font-size:95px;opacity:.12
 }
-
-/* المحتوى */
-
-.stores {
-    max-width: 850px;
-    margin: 20px auto;
-    padding: 15px;
+.store-info h2{
+color:white;margin:0 0 13px;font-size:23px;
+position:relative;z-index:1
 }
-
-/* واجهة المتجر */
-
-.store-info {
-    background: linear-gradient(
-        135deg,
-        var(--navy),
-        #174d5a,
-        var(--green)
-    );
-    color: white;
-    padding: 25px 21px;
-    border-radius: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 7px 20px #101b3d20;
-    position: relative;
-    overflow: hidden;
+.store-info p{
+color:#e1eee9;line-height:1.9;font-size:14px;
+margin:7px 0;position:relative;z-index:1
 }
-
-.store-info::after {
-    content: "🏪";
-    position: absolute;
-    left: 12px;
-    bottom: -20px;
-    font-size: 95px;
-    opacity: .12;
+.section-heading{
+color:var(--navy);font-size:19px;margin:27px 0 15px;
+display:flex;align-items:center;gap:9px
 }
-
-.store-info h2 {
-    color: white;
-    margin: 0 0 13px;
-    font-size: 23px;
-    position: relative;
-    z-index: 1;
+.section-heading::after{
+content:"";flex:1;height:2px;
+background:linear-gradient(to left,var(--gold),transparent)
 }
-
-.store-info p {
-    color: #e1eee9;
-    line-height: 1.9;
-    font-size: 14px;
-    margin: 7px 0;
-    position: relative;
-    z-index: 1;
+.search-box{
+width:100%;padding:16px;margin:8px 0 18px;
+border:1px solid #dce9e2;border-radius:13px;
+font-size:15px;background:white;outline:none;
+box-shadow:0 3px 12px #00000007
 }
-
-/* عناوين الأقسام */
-
-.section-heading {
-    color: var(--navy);
-    font-size: 19px;
-    margin: 27px 0 15px;
-    display: flex;
-    align-items: center;
-    gap: 9px;
+.search-box:focus{border-color:var(--green)}
+.store-card{
+background:white;padding:19px;margin:14px 0;
+border-radius:17px;box-shadow:0 4px 13px #00000009;
+border:1px solid #e8eeeb;animation:appear .35s ease both
 }
-
-.section-heading::after {
-    content: "";
-    flex: 1;
-    height: 2px;
-    background: linear-gradient(to left, var(--gold), transparent);
+@keyframes appear{
+from{opacity:0;transform:translateY(10px)}
+to{opacity:1;transform:translateY(0)}
 }
-
-/* البحث */
-
-.search-box {
-    width: 100%;
-    padding: 16px;
-    margin: 8px 0 18px;
-    border: 1px solid #dce9e2;
-    border-radius: 13px;
-    font-size: 15px;
-    background: white;
-    outline: none;
-    box-shadow: 0 3px 12px #00000007;
+.store-card h3{
+color:var(--navy);font-size:19px;margin:0 0 13px;line-height:1.7
 }
-
-.search-box:focus {
-    border-color: var(--green);
-    box-shadow: 0 0 0 3px #087f5b18;
+.product-price{
+font-weight:bold;color:var(--green);font-size:21px;
+margin:10px 0;background:var(--green-light);
+display:inline-block;padding:9px 13px;border-radius:11px
 }
-
-/* بطاقات المنتجات */
-
-.store-card {
-    background: white;
-    padding: 19px;
-    margin: 14px 0;
-    border-radius: 17px;
-    box-shadow: 0 4px 13px #00000009;
-    border: 1px solid #e8eeeb;
-    animation: appear .35s ease both;
-    transition: transform .2s;
+.favorite-btn{
+background:#fff0f0;color:#e53935;border:1px solid #ffe0e0;
+padding:10px 14px;border-radius:10px;font-size:14px;
+cursor:pointer;margin:8px 0 13px
 }
-
-.store-card:active {
-    transform: scale(.99);
+.favorite-btn.saved{background:#ffe1e1;border-color:#ffcaca}
+.quantity-select{
+display:block;width:100%;padding:13px;margin:12px 0;
+border:1px solid #dce6e1;border-radius:11px;
+background:white;font-size:16px
 }
-
-@keyframes appear {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.add-button,.review-submit{
+width:100%;background:linear-gradient(110deg,var(--green),var(--green-dark));
+color:white;border:none;padding:15px;border-radius:12px;
+cursor:pointer;font-size:16px;font-weight:bold;
+box-shadow:0 4px 12px #087f5b25
 }
-
-.store-card h3 {
-    color: var(--navy);
-    font-size: 19px;
-    margin: 0 0 13px;
-    line-height: 1.7;
+.add-button:disabled{opacity:.5;cursor:not-allowed}
+.empty-message{
+background:white;padding:27px 20px;border-radius:16px;
+text-align:center;line-height:2;color:#777;
+border:1px solid #e8eeeb;box-shadow:0 3px 12px #00000007
 }
-
-.product-price {
-    font-weight: bold;
-    color: var(--green);
-    font-size: 21px;
-    margin: 10px 0;
-    background: var(--green-light);
-    display: inline-block;
-    padding: 9px 13px;
-    border-radius: 11px;
+.back-link{
+display:block;text-align:center;margin:25px 0;
+color:var(--green);text-decoration:none;font-weight:bold;
+padding:13px;background:var(--green-light);border-radius:12px
 }
-
-/* المفضلة */
-
-.favorite-btn {
-    background: #fff0f0;
-    color: #e53935;
-    border: 1px solid #ffe0e0;
-    padding: 10px 14px;
-    border-radius: 10px;
-    font-size: 14px;
-    cursor: pointer;
-    margin: 8px 0 13px;
+.rating-summary{
+background:linear-gradient(135deg,#fff,#e8f7ef);
+border-radius:18px;padding:23px 17px;margin:20px 0;
+text-align:center;box-shadow:0 4px 14px #00000009;
+border:1px solid #e2eee7
 }
-
-.favorite-btn.saved {
-    background: #ffe1e1;
-    border-color: #ffcaca;
+.rating-summary h3,.review-form h3{color:var(--navy);margin-top:0}
+.average-rating{font-size:43px;font-weight:bold;color:var(--green);margin:8px 0}
+.rating-stars{color:#f5a623;font-size:25px;letter-spacing:2px}
+.rating-count{color:#75827b;font-size:13px;margin-top:10px}
+.review-form{
+background:white;padding:20px;border-radius:17px;margin:17px 0;
+box-shadow:0 3px 12px #00000008;border:1px solid #e8eeeb
 }
-
-/* الكمية */
-
-.quantity-select {
-    display: block;
-    width: 100%;
-    padding: 13px;
-    margin: 12px 0;
-    border: 1px solid #dce6e1;
-    border-radius: 11px;
-    background: white;
-    font-size: 16px;
-    outline: none;
+.star-picker{
+display:flex;gap:9px;justify-content:center;
+direction:ltr;margin:17px 0
 }
-
-.quantity-select:focus {
-    border-color: var(--green);
+.star-picker button{
+background:none;border:none;font-size:37px;
+color:#d5d5d5;cursor:pointer;padding:2px
 }
-
-/* زر الإضافة للسلة */
-
-.add-button {
-    width: 100%;
-    background: linear-gradient(
-        110deg,
-        var(--green),
-        var(--green-dark)
-    );
-    color: white;
-    border: none;
-    padding: 15px;
-    border-radius: 12px;
-    cursor: pointer;
-    font-size: 16px;
-    font-weight: bold;
-    box-shadow: 0 4px 12px #087f5b25;
+.star-picker button.selected{color:#f5a623}
+.review-input{
+width:100%;padding:14px;border:1px solid #dce9e2;
+border-radius:12px;font-size:15px;font-family:Arial;
+margin:9px 0 13px;outline:none;resize:vertical
 }
-
-.add-button:active {
-    transform: scale(.98);
+.review-submit:disabled{opacity:.6;cursor:wait}
+.review-message{
+text-align:center;color:var(--green);
+line-height:1.9;font-size:14px;margin:12px 0
 }
-
-/* الحالة الفارغة */
-
-.empty-message {
-    background: white;
-    padding: 27px 20px;
-    border-radius: 16px;
-    text-align: center;
-    line-height: 2;
-    color: #777;
-    border: 1px solid #e8eeeb;
-    box-shadow: 0 3px 12px #00000007;
+.review-login{
+display:block;background:var(--green-light);color:var(--green);
+padding:13px 18px;border-radius:11px;text-decoration:none;
+font-weight:bold;margin-top:12px;text-align:center
 }
-
-/* العودة */
-
-.back-link {
-    display: block;
-    text-align: center;
-    margin: 25px 0;
-    color: var(--green);
-    text-decoration: none;
-    font-weight: bold;
-    padding: 13px;
-    background: var(--green-light);
-    border-radius: 12px;
+.review-item{
+background:white;padding:18px;border-radius:15px;
+margin:13px 0;box-shadow:0 3px 10px #00000008;
+border:1px solid #e8eeeb
 }
-
-/* قسم التقييمات */
-
-.rating-summary {
-    background: linear-gradient(
-        135deg,
-        #ffffff,
-        #e8f7ef
-    );
-    border-radius: 18px;
-    padding: 23px 17px;
-    margin: 20px 0;
-    text-align: center;
-    box-shadow: 0 4px 14px #00000009;
-    border: 1px solid #e2eee7;
+.review-item h4{margin:0 0 9px;color:var(--navy);font-size:15px}
+.review-item .rating-stars{font-size:19px}
+.review-comment{line-height:1.9;color:#59665f;overflow-wrap:anywhere;font-size:14px}
+.review-date{color:#999;font-size:12px;margin-top:10px}
+.pause-box{
+background:white;border:1px solid #f1d6a1;
+border-radius:20px;padding:30px 20px;text-align:center;
+margin:22px 0;box-shadow:0 5px 18px #00000009;
+line-height:2
 }
-
-.rating-summary h3 {
-    margin-top: 0;
-    color: var(--navy);
-    font-size: 18px;
+.pause-icon{font-size:55px}
+.pause-box h2{color:#9a6410;margin:10px 0}
+.pause-box p{color:#68736d;font-size:15px}
+.pause-reason{
+background:#fff8e8;color:#805b1b;
+padding:13px;border-radius:12px;margin:15px 0
 }
-
-.average-rating {
-    font-size: 43px;
-    font-weight: bold;
-    color: var(--green);
-    margin: 8px 0;
+@media(min-width:650px){
+#productsContainer{
+display:grid;grid-template-columns:1fr 1fr;
+gap:15px;align-items:start
 }
-
-.rating-stars {
-    color: #f5a623;
-    font-size: 25px;
-    letter-spacing: 2px;
-}
-
-.rating-count {
-    color: #75827b;
-    font-size: 13px;
-    margin-top: 10px;
-}
-
-/* نموذج التقييم */
-
-.review-form {
-    background: white;
-    padding: 20px;
-    border-radius: 17px;
-    margin: 17px 0;
-    box-shadow: 0 3px 12px #00000008;
-    border: 1px solid #e8eeeb;
-}
-
-.review-form h3 {
-    color: var(--navy);
-    margin-top: 0;
-    font-size: 18px;
-}
-
-.star-picker {
-    display: flex;
-    gap: 9px;
-    justify-content: center;
-    direction: ltr;
-    margin: 17px 0;
-}
-
-.star-picker button {
-    background: none;
-    border: none;
-    font-size: 37px;
-    color: #d5d5d5;
-    cursor: pointer;
-    padding: 2px;
-}
-
-.star-picker button.selected {
-    color: #f5a623;
-}
-
-.review-input {
-    width: 100%;
-    padding: 14px;
-    border: 1px solid #dce9e2;
-    border-radius: 12px;
-    font-size: 15px;
-    font-family: Arial, sans-serif;
-    margin: 9px 0 13px;
-    outline: none;
-    resize: vertical;
-}
-
-.review-input:focus {
-    border-color: var(--green);
-}
-
-.review-submit {
-    width: 100%;
-    background: linear-gradient(
-        110deg,
-        var(--green),
-        var(--green-dark)
-    );
-    color: white;
-    border: none;
-    padding: 15px;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.review-submit:disabled {
-    opacity: .6;
-    cursor: wait;
-}
-
-.review-message {
-    text-align: center;
-    color: var(--green);
-    line-height: 1.9;
-    font-size: 14px;
-    margin: 12px 0;
-}
-
-.review-login {
-    display: block;
-    background: var(--green-light);
-    color: var(--green);
-    padding: 13px 18px;
-    border-radius: 11px;
-    text-decoration: none;
-    font-weight: bold;
-    margin-top: 12px;
-    text-align: center;
-}
-
-/* قائمة التقييمات */
-
-.reviews-list {
-    margin-top: 17px;
-}
-
-.review-item {
-    background: white;
-    padding: 18px;
-    border-radius: 15px;
-    margin: 13px 0;
-    box-shadow: 0 3px 10px #00000008;
-    border: 1px solid #e8eeeb;
-}
-
-.review-item h4 {
-    margin: 0 0 9px;
-    color: var(--navy);
-    font-size: 15px;
-}
-
-.review-item .rating-stars {
-    font-size: 19px;
-}
-
-.review-comment {
-    line-height: 1.9;
-    color: #59665f;
-    overflow-wrap: anywhere;
-    font-size: 14px;
-}
-
-.review-date {
-    color: #999;
-    font-size: 12px;
-    margin-top: 10px;
-}
-
-/* التوافق مع الشاشات */
-
-@media (min-width: 650px) {
-    #productsContainer {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 15px;
-        align-items: start;
-    }
-
-    .store-card {
-        margin: 0;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation: none !important;
-        transition: none !important;
-    }
+.store-card{margin:0}
 }
 </style>
-
 </head>
 
 <body>
 
 <header class="header">
-
     <div class="logo">🛒 سِلّتي</div>
-
     <div class="cart">
         <a href="cart.html">🛍️ السلة</a>
     </div>
-
 </header>
-
 
 <section class="stores">
 
-    <!-- معلومات المتجر -->
-
-    <div class="store-info">
-
+    <div class="store-info" id="storeInfo">
         <h2 id="storeTitle">🏪 جاري تحميل المتجر...</h2>
-
         <p id="storeWelcome"></p>
-
         <p id="storeDetails"></p>
-
     </div>
 
+    <div id="storeContent">
 
-    <!-- تقييم المتجر -->
+        <h3 class="section-heading">⭐ تقييم المتجر</h3>
 
-    <h3 class="section-heading">⭐ تقييم المتجر</h3>
-
-    <section class="rating-summary">
-
-        <h3>تقييمات وآراء الزبائن</h3>
-
-        <div class="average-rating" id="averageRating">
-            --
-        </div>
-
-        <div class="rating-stars" id="averageStars">
-            ☆☆☆☆☆
-        </div>
-
-        <div class="rating-count" id="ratingCount">
-            جاري تحميل التقييمات...
-        </div>
-
-    </section>
-
-
-    <!-- نموذج إضافة التقييم -->
-
-    <section class="review-form">
-
-        <h3>✍️ شاركنا تجربتك مع المتجر</h3>
-
-        <div id="reviewAccess">
-
-            <p class="review-message">
-                يمكنك تسجيل الدخول لتقييم هذا المتجر.
-            </p>
-
-            <a href="login.html" class="review-login">
-                تسجيل الدخول
-            </a>
-
-        </div>
-
-
-        <form id="reviewForm" hidden>
-
-            <p style="text-align:center;color:#66736c">
-                اختر عدد النجوم:
-            </p>
-
-            <div class="star-picker" id="starPicker">
-
-                <button type="button" data-rating="1">★</button>
-                <button type="button" data-rating="2">★</button>
-                <button type="button" data-rating="3">★</button>
-                <button type="button" data-rating="4">★</button>
-                <button type="button" data-rating="5">★</button>
-
-            </div>
-
-            <textarea
-                id="reviewComment"
-                class="review-input"
-                rows="4"
-                maxlength="500"
-                placeholder="اكتب رأيك في المتجر..."
-            ></textarea>
-
-            <button
-                type="submit"
-                class="review-submit"
-                id="reviewSubmit"
-            >
-                إرسال التقييم ⭐
-            </button>
-
-        </form>
-
-        <div
-            id="reviewMessage"
-            class="review-message"
-        ></div>
-
-    </section>
-
-
-    <!-- قائمة التقييمات -->
-
-    <h3 class="section-heading">💬 آراء الزبائن</h3>
-
-    <section>
-
-        <div id="reviewsList" class="reviews-list">
-
-            <div class="empty-message">
+        <section class="rating-summary">
+            <h3>تقييمات وآراء الزبائن</h3>
+            <div class="average-rating" id="averageRating">--</div>
+            <div class="rating-stars" id="averageStars">☆☆☆☆☆</div>
+            <div class="rating-count" id="ratingCount">
                 جاري تحميل التقييمات...
             </div>
+        </section>
 
-        </div>
+        <section class="review-form">
+            <h3>✍️ شاركنا تجربتك مع المتجر</h3>
 
-    </section>
+            <div id="reviewAccess">
+                <p class="review-message">
+                    يمكنك تسجيل الدخول لتقييم هذا المتجر.
+                </p>
+                <a href="login.html" class="review-login">
+                    تسجيل الدخول
+                </a>
+            </div>
 
+            <form id="reviewForm" hidden>
+                <p style="text-align:center;color:#66736c">
+                    اختر عدد النجوم:
+                </p>
 
-    <!-- البحث عن المنتجات -->
+                <div class="star-picker" id="starPicker">
+                    <button type="button" data-rating="1">★</button>
+                    <button type="button" data-rating="2">★</button>
+                    <button type="button" data-rating="3">★</button>
+                    <button type="button" data-rating="4">★</button>
+                    <button type="button" data-rating="5">★</button>
+                </div>
 
-    <h3 class="section-heading">🔍 ابحث عن منتجك</h3>
+                <textarea
+                    id="reviewComment"
+                    class="review-input"
+                    rows="4"
+                    maxlength="500"
+                    placeholder="اكتب رأيك في المتجر..."
+                ></textarea>
 
-    <input
-        type="search"
-        id="productSearch"
-        class="search-box"
-        placeholder="اكتب اسم المنتج الذي تبحث عنه..."
-    >
+                <button type="submit" class="review-submit" id="reviewSubmit">
+                    إرسال التقييم ⭐
+                </button>
+            </form>
 
-    <h3 class="section-heading">📦 منتجات المتجر</h3>
+            <div id="reviewMessage" class="review-message"></div>
+        </section>
 
-    <div id="productsContainer">
+        <h3 class="section-heading">💬 آراء الزبائن</h3>
 
-        <div class="empty-message">
-            جارٍ تحميل المنتجات...
+        <section>
+            <div id="reviewsList" class="reviews-list">
+                <div class="empty-message">جاري تحميل التقييمات...</div>
+            </div>
+        </section>
+
+        <h3 class="section-heading">🔍 ابحث عن منتجك</h3>
+
+        <input
+            type="search"
+            id="productSearch"
+            class="search-box"
+            placeholder="اكتب اسم المنتج الذي تبحث عنه..."
+        >
+
+        <h3 class="section-heading">📦 منتجات المتجر</h3>
+
+        <div id="productsContainer">
+            <div class="empty-message">جارٍ تحميل المنتجات...</div>
         </div>
 
     </div>
-
 
     <a href="stores.html" class="back-link">
         ← العودة إلى جميع المتاجر
@@ -645,9 +283,7 @@ body {
 
 </section>
 
-
 <script src="app.js"></script>
-
 
 <script type="module">
 
@@ -676,6 +312,8 @@ import {
 const titleElement = document.getElementById("storeTitle");
 const welcomeElement = document.getElementById("storeWelcome");
 const detailsElement = document.getElementById("storeDetails");
+const storeInfo = document.getElementById("storeInfo");
+const storeContent = document.getElementById("storeContent");
 
 const container = document.getElementById("productsContainer");
 const searchInput = document.getElementById("productSearch");
@@ -683,7 +321,6 @@ const searchInput = document.getElementById("productSearch");
 const averageRatingElement = document.getElementById("averageRating");
 const averageStarsElement = document.getElementById("averageStars");
 const ratingCountElement = document.getElementById("ratingCount");
-
 const reviewsList = document.getElementById("reviewsList");
 
 const reviewForm = document.getElementById("reviewForm");
@@ -691,46 +328,240 @@ const reviewAccess = document.getElementById("reviewAccess");
 const reviewMessage = document.getElementById("reviewMessage");
 const reviewComment = document.getElementById("reviewComment");
 const reviewSubmit = document.getElementById("reviewSubmit");
-
 const starPicker = document.getElementById("starPicker");
 
 
 // ===================================
-// متغيرات التطبيق
+// متغيرات الصفحة
 // ===================================
 
 let currentStore = null;
 let currentProducts = [];
 let currentReviews = [];
-
 let currentUser = null;
 let currentRole = null;
-let currentUserReview = null;
-
 let selectedRating = 5;
+let storeBlocked = false;
+let loadingStore = false;
 
-const params = new URLSearchParams(window.location.search);
+const params = new URLSearchParams(location.search);
 
 const requestedStoreId =
-    params.get("id") ||
-    params.get("storeId");
+    params.get("storeId") || params.get("id");
 
 
 // ===================================
-// التخزين المحلي
+// فحص حالة المتجر
 // ===================================
 
-function readStorage(key, fallback) {
+function isStoreActive(store) {
+
+    // المتاجر القديمة التي لا تحتوي status تعتبر نشطة
+    return !store.status || store.status === "active";
+
+}
+
+
+// ===================================
+// إيقاف واجهة المتجر عند إيقافه
+// ===================================
+
+function blockStore(reason = "") {
+
+    storeBlocked = true;
+
+    currentProducts = [];
+    currentReviews = [];
+
+    storeContent.hidden = true;
+
+    titleElement.textContent = "⏸️ المتجر متوقف مؤقتاً";
+
+    welcomeElement.textContent =
+        "نعتذر لك، هذا المتجر غير متاح لاستقبال الطلبات حالياً.";
+
+    detailsElement.textContent = "";
+
+    let pauseBox = document.getElementById("storePauseMessage");
+
+    if (!pauseBox) {
+
+        pauseBox = document.createElement("div");
+
+        pauseBox.id = "storePauseMessage";
+        pauseBox.className = "pause-box";
+
+        storeInfo.after(pauseBox);
+
+    }
+
+    pauseBox.innerHTML = `
+        <div class="pause-icon">⏸️</div>
+        <h2>المتجر متوقف مؤقتاً</h2>
+        <p>
+            المتجر غير متاح حالياً، ولذلك لا يمكن عرض منتجاته
+            أو إضافة طلبات جديدة منه.
+        </p>
+        ${reason ? `
+            <div class="pause-reason">
+                <strong>سبب الإيقاف:</strong><br>
+                ${escapeHTML(reason)}
+            </div>
+        ` : ""}
+        <p>يمكنك العودة إلى قائمة المتاجر واختيار متجر آخر.</p>
+        <a href="stores.html" class="review-login">
+            العودة إلى المتاجر
+        </a>
+    `;
+
+}
+
+
+// حماية عرض سبب الإيقاف كنص آمن
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+
+}
+
+
+// ===================================
+// فحص حالة المتجر من Firebase مجدداً
+// ===================================
+
+async function verifyStoreIsActive() {
+
+    if (!currentStore || storeBlocked) {
+        return false;
+    }
+
+    const storeRef = doc(db, "stores", currentStore.id);
+
+    const snapshot = await getDoc(storeRef);
+
+    if (!snapshot.exists()) {
+
+        blockStore();
+
+        return false;
+
+    }
+
+    const freshStore = {
+        id: snapshot.id,
+        ...snapshot.data()
+    };
+
+    currentStore = freshStore;
+
+    if (!isStoreActive(freshStore)) {
+
+        blockStore(freshStore.pauseReason || "");
+
+        return false;
+
+    }
+
+    return true;
+
+}
+
+
+// ===================================
+// تحميل المتجر
+// ===================================
+
+async function loadStore() {
+
+    if (loadingStore) return;
+
+    loadingStore = true;
+
+    if (!requestedStoreId) {
+
+        showError(
+            "لم يتم تحديد المتجر",
+            "ارجع إلى قائمة المتاجر واختر المتجر الذي تريد تصفحه."
+        );
+
+        loadingStore = false;
+
+        return;
+
+    }
 
     try {
 
-        const value = JSON.parse(localStorage.getItem(key));
+        const storeRef = doc(
+            db,
+            "stores",
+            String(requestedStoreId)
+        );
 
-        return value === null ? fallback : value;
+        const snapshot = await getDoc(storeRef);
+
+        if (!snapshot.exists()) {
+
+            showError(
+                "المتجر غير موجود",
+                "لم نتمكن من العثور على بيانات هذا المتجر."
+            );
+
+            return;
+
+        }
+
+        currentStore = {
+            id: snapshot.id,
+            ...snapshot.data()
+        };
+
+        // فحص حالة المتجر قبل تحميل المنتجات والتقييمات
+        if (!isStoreActive(currentStore)) {
+
+            blockStore(currentStore.pauseReason || "");
+
+            return;
+
+        }
+
+        titleElement.textContent =
+            "🏪 " + (currentStore.name || "متجر سِلّتي");
+
+        welcomeElement.textContent =
+            "مرحباً بك في " + (currentStore.name || "متجرنا") + " 💚";
+
+        detailsElement.textContent =
+            (currentStore.type || "متجر عام") +
+            (currentStore.region
+                ? " | 📍 " + currentStore.region
+                : "");
+
+        await Promise.all([
+            loadProducts(),
+            loadReviews()
+        ]);
+
+        await updateReviewForm();
 
     } catch (error) {
 
-        return fallback;
+        console.error("خطأ تحميل المتجر:", error);
+
+        showError(
+            "تعذر تحميل المتجر",
+            "حدث خطأ أثناء الاتصال بقاعدة البيانات."
+        );
+
+    } finally {
+
+        loadingStore = false;
 
     }
 
@@ -738,31 +569,86 @@ function readStorage(key, fallback) {
 
 
 // ===================================
-// عداد السلة
+// تحميل المنتجات
 // ===================================
 
-function updateCartBadge() {
+async function loadProducts() {
 
-    const cart = readStorage("silatiCart", []);
+    if (storeBlocked) return;
 
-    const count = Array.isArray(cart)
-        ? cart.reduce((sum, item) =>
-            sum + Math.max(0, Number(item.quantity) || 0), 0)
-        : 0;
+    container.textContent = "جاري تحميل المنتجات...";
 
-    const badge = document.getElementById("cartBadge");
+    try {
 
-    if (!badge) return;
+        const productsQuery = query(
+            collection(db, "products"),
+            where("storeId", "==", String(currentStore.id))
+        );
 
-    badge.textContent = count > 99 ? "99+" : count;
+        const snapshot = await getDocs(productsQuery);
 
-    badge.classList.toggle("show", count > 0);
+        // إعادة فحص الحالة بعد تحميل البيانات
+        if (!await verifyStoreIsActive()) return;
+
+        currentProducts = snapshot.docs.map(item => ({
+            id: item.id,
+            ...item.data()
+        }));
+
+        displayProducts(currentProducts);
+
+    } catch (error) {
+
+        console.error("خطأ تحميل المنتجات:", error);
+
+        container.textContent =
+            "تعذر تحميل المنتجات من قاعدة البيانات.";
+
+    }
 
 }
 
-updateCartBadge();
 
-window.addEventListener("storage", updateCartBadge);
+// ===================================
+// عرض المنتجات
+// ===================================
+
+function displayProducts(products) {
+
+    if (storeBlocked) return;
+
+    container.innerHTML = "";
+
+    const search = searchInput.value.trim().toLowerCase();
+
+    const filtered = products.filter(product => {
+
+        const valid =
+            product.name &&
+            Number.isFinite(Number(product.price)) &&
+            Number(product.price) > 0;
+
+        return valid &&
+            String(product.name).toLowerCase().includes(search);
+
+    });
+
+    if (filtered.length === 0) {
+
+        const message = document.createElement("div");
+
+        message.className = "empty-message";
+        message.textContent = "لا توجد منتجات تطابق بحثك حالياً.";
+
+        container.appendChild(message);
+
+        return;
+
+    }
+
+    filtered.forEach(createProductCard);
+
+}
 
 
 // ===================================
@@ -771,9 +657,19 @@ window.addEventListener("storage", updateCartBadge);
 
 function getFavorites() {
 
-    const list = readStorage("silatiFavorites", []);
+    try {
 
-    return Array.isArray(list) ? list : [];
+        const data = JSON.parse(
+            localStorage.getItem("silatiFavorites") || "[]"
+        );
+
+        return Array.isArray(data) ? data : [];
+
+    } catch {
+
+        return [];
+
+    }
 
 }
 
@@ -788,6 +684,8 @@ function isFavorite(id) {
 
 
 function toggleFavorite(id) {
+
+    if (storeBlocked) return;
 
     let favorites = getFavorites();
 
@@ -819,181 +717,12 @@ function toggleFavorite(id) {
 
 
 // ===================================
-// تحميل بيانات المتجر
-// ===================================
-
-async function loadStore() {
-
-    if (!requestedStoreId) {
-
-        showError(
-            "لم يتم تحديد المتجر",
-            "ارجع إلى قائمة المتاجر واختر المتجر الذي تريد تصفحه."
-        );
-
-        return;
-
-    }
-
-    try {
-
-        const storeRef = doc(
-            db,
-            "stores",
-            String(requestedStoreId)
-        );
-
-        const storeSnapshot = await getDoc(storeRef);
-
-        if (!storeSnapshot.exists()) {
-
-            showError(
-                "المتجر غير موجود",
-                "لم نتمكن من العثور على بيانات هذا المتجر."
-            );
-
-            return;
-
-        }
-
-        currentStore = {
-            id: storeSnapshot.id,
-            ...storeSnapshot.data()
-        };
-
-        titleElement.textContent =
-            "🏪 " + currentStore.name;
-
-        welcomeElement.textContent =
-            "مرحباً بك في " + currentStore.name + " 💚";
-
-        detailsElement.textContent =
-            (currentStore.type || "متجر عام") +
-            (currentStore.region
-                ? " | 📍 " + currentStore.region
-                : "");
-
-        await Promise.all([
-            loadProducts(),
-            loadReviews()
-        ]);
-
-        await updateReviewForm();
-
-    } catch (error) {
-
-        console.error("خطأ تحميل المتجر:", error);
-
-        showError(
-            "تعذر تحميل المتجر",
-            "حدث خطأ أثناء الاتصال بقاعدة البيانات."
-        );
-
-    }
-
-}
-
-
-// ===================================
-// تحميل المنتجات
-// ===================================
-
-async function loadProducts() {
-
-    container.textContent = "جاري تحميل المنتجات...";
-
-    try {
-
-        const productsRef = collection(db, "products");
-
-        const productsQuery = query(
-            productsRef,
-            where("storeId", "==", String(currentStore.id))
-        );
-
-        const snapshot = await getDocs(productsQuery);
-
-        currentProducts = [];
-
-        snapshot.forEach(productDoc => {
-
-            const data = productDoc.data();
-
-            currentProducts.push({
-                id: productDoc.id,
-                ...data
-            });
-
-        });
-
-        displayProducts(currentProducts);
-
-    } catch (error) {
-
-        console.error("خطأ تحميل المنتجات:", error);
-
-        container.textContent =
-            "تعذر تحميل المنتجات من قاعدة البيانات.";
-
-    }
-
-}
-
-
-// ===================================
-// عرض المنتجات
-// ===================================
-
-function displayProducts(products) {
-
-    container.innerHTML = "";
-
-    const search = searchInput.value.trim().toLowerCase();
-
-    const filtered = products.filter(product => {
-
-        const valid =
-            product.name &&
-            Number.isFinite(Number(product.price)) &&
-            Number(product.price) > 0;
-
-        return valid &&
-            product.name.toLowerCase().includes(search);
-
-    });
-
-    if (filtered.length === 0) {
-
-        const message = document.createElement("div");
-
-        message.className = "empty-message";
-
-        message.textContent =
-            "لا توجد منتجات تطابق بحثك حالياً.";
-
-        container.appendChild(message);
-
-        return;
-
-    }
-
-    filtered.forEach(product => {
-
-        createProductCard(product);
-
-    });
-
-}
-
-
-// ===================================
 // بطاقة المنتج
 // ===================================
 
 function createProductCard(product) {
 
     const card = document.createElement("div");
-
     card.className = "store-card";
 
     const title = document.createElement("h3");
@@ -1028,9 +757,7 @@ function createProductCard(product) {
     updateFavoriteButton();
 
     favoriteButton.onclick = () => {
-
         toggleFavorite(product.id);
-
     };
 
     const quantityLabel = document.createElement("label");
@@ -1055,30 +782,70 @@ function createProductCard(product) {
     const button = document.createElement("button");
 
     button.className = "add-button";
-
     button.textContent = "أضف إلى السلة 🛒";
 
-    button.addEventListener("click", function() {
+    button.addEventListener("click", async function() {
 
-        const quantity = Number(quantitySelect.value);
+        if (storeBlocked) return;
 
-        if (typeof window.addToCart !== "function") {
+        button.disabled = true;
+        button.textContent = "جارٍ التحقق...";
 
-            alert("تعذر تشغيل السلة. تحقق من ملف app.js.");
+        try {
 
-            return;
+            // التحقق من حالة المتجر لحظة الإضافة
+            const active = await verifyStoreIsActive();
+
+            if (!active) return;
+
+            const quantity = Number(quantitySelect.value);
+
+            if (typeof window.addToCart !== "function") {
+
+                alert("تعذر تشغيل السلة. تحقق من ملف app.js.");
+
+                return;
+
+            }
+
+            // الحفاظ على طريقة الإضافة الموجودة في التطبيق
+            window.addToCart(
+                product.name,
+                Number(product.price),
+                quantity,
+                currentStore.id,
+                currentStore.name
+            );
+
+            updateCartBadge();
+
+            button.textContent = "تمت الإضافة ✓";
+
+            setTimeout(() => {
+
+                if (!storeBlocked) {
+                    button.textContent = "أضف إلى السلة 🛒";
+                }
+
+            }, 1300);
+
+        } catch (error) {
+
+            console.error("خطأ التحقق من حالة المتجر:", error);
+
+            alert("تعذر التحقق من حالة المتجر. حاول مرة أخرى.");
+
+        } finally {
+
+            if (!storeBlocked) {
+                button.disabled = false;
+
+                if (button.textContent === "جارٍ التحقق...") {
+                    button.textContent = "أضف إلى السلة 🛒";
+                }
+            }
 
         }
-
-        window.addToCart(
-            product.name,
-            Number(product.price),
-            quantity,
-            currentStore.id,
-            currentStore.name
-        );
-
-        updateCartBadge();
 
     });
 
@@ -1095,18 +862,57 @@ function createProductCard(product) {
 
 
 // ===================================
+// تحديث عداد السلة
+// ===================================
+
+function updateCartBadge() {
+
+    let cart = [];
+
+    try {
+
+        cart = JSON.parse(
+            localStorage.getItem("silatiCart") || "[]"
+        );
+
+    } catch {
+
+        cart = [];
+
+    }
+
+    if (!Array.isArray(cart)) cart = [];
+
+    const count = cart.reduce((sum, item) =>
+        sum + Math.max(0, Number(item.quantity) || 0), 0
+    );
+
+    const badge = document.getElementById("cartBadge");
+
+    if (badge) {
+        badge.textContent = count > 99 ? "99+" : count;
+    }
+
+}
+
+updateCartBadge();
+
+
+// ===================================
 // البحث
 // ===================================
 
-searchInput.addEventListener("input", function() {
+searchInput.addEventListener("input", () => {
 
-    displayProducts(currentProducts);
+    if (!storeBlocked) {
+        displayProducts(currentProducts);
+    }
 
 });
 
 
 // ===================================
-// نظام التقييمات
+// التقييمات
 // ===================================
 
 function starsText(rating) {
@@ -1123,34 +929,28 @@ function starsText(rating) {
 
 
 // ===================================
-// تحميل تقييمات المتجر
+// تحميل التقييمات
 // ===================================
 
 async function loadReviews() {
 
+    if (storeBlocked) return;
+
     try {
 
-        const reviewsRef = collection(db, "reviews");
-
         const reviewsQuery = query(
-            reviewsRef,
+            collection(db, "reviews"),
             where("storeId", "==", String(currentStore.id))
         );
 
         const snapshot = await getDocs(reviewsQuery);
 
-        currentReviews = [];
+        if (!await verifyStoreIsActive()) return;
 
-        snapshot.forEach(reviewDoc => {
-
-            currentReviews.push({
-                id: reviewDoc.id,
-                ...reviewDoc.data()
-            });
-
-        });
-
-        // ترتيب الأحدث أولاً
+        currentReviews = snapshot.docs.map(item => ({
+            id: item.id,
+            ...item.data()
+        }));
 
         currentReviews.sort((a, b) => {
 
@@ -1179,10 +979,12 @@ async function loadReviews() {
 
 
 // ===================================
-// حساب المتوسط وعرض التقييمات
+// عرض التقييمات
 // ===================================
 
 function displayReviews() {
+
+    if (storeBlocked) return;
 
     const count = currentReviews.length;
 
@@ -1202,18 +1004,16 @@ function displayReviews() {
     ratingCountElement.textContent =
         count
             ? "بناءً على " + count + " تقييم من الزبائن"
-            : "لم يحصل المتجر على تقييمات بعد. كن أول من يقيّمه!";
+            : "لم يحصل المتجر على تقييمات بعد.";
 
     reviewsList.innerHTML = "";
 
-    if (count === 0) {
+    if (!count) {
 
         const empty = document.createElement("div");
 
         empty.className = "empty-message";
-
-        empty.textContent =
-            "لا توجد آراء حتى الآن. يسعدنا أن تكون أول من يشارك تجربته 💚";
+        empty.textContent = "لا توجد آراء حتى الآن. كن أول من يشارك تجربته 💚";
 
         reviewsList.appendChild(empty);
 
@@ -1224,7 +1024,6 @@ function displayReviews() {
     currentReviews.forEach(review => {
 
         const item = document.createElement("div");
-
         item.className = "review-item";
 
         const name = document.createElement("h4");
@@ -1235,14 +1034,11 @@ function displayReviews() {
         const stars = document.createElement("div");
 
         stars.className = "rating-stars";
-
-        stars.textContent =
-            starsText(review.rating);
+        stars.textContent = starsText(review.rating);
 
         const comment = document.createElement("p");
 
         comment.className = "review-comment";
-
         comment.textContent =
             review.comment || "لم يكتب تعليقاً.";
 
@@ -1250,20 +1046,12 @@ function displayReviews() {
 
         date.className = "review-date";
 
-        let dateText = "";
-
         if (review.createdAt?.toDate) {
-
-            dateText = review.createdAt.toDate().toLocaleDateString("ar");
-
+            date.textContent =
+                review.createdAt.toDate().toLocaleDateString("ar");
         }
 
-        date.textContent = dateText;
-
-        item.appendChild(name);
-        item.appendChild(stars);
-        item.appendChild(comment);
-        item.appendChild(date);
+        item.append(name, stars, comment, date);
 
         reviewsList.appendChild(item);
 
@@ -1273,16 +1061,17 @@ function displayReviews() {
 
 
 // ===================================
-// التحقق من الحساب وصلاحيات التقييم
+// التحقق من المستخدم
 // ===================================
 
 onAuthStateChanged(auth, async user => {
 
     currentUser = user;
     currentRole = null;
-    currentUserReview = null;
 
-    await updateReviewForm();
+    if (currentStore && !storeBlocked) {
+        await updateReviewForm();
+    }
 
 });
 
@@ -1292,6 +1081,8 @@ onAuthStateChanged(auth, async user => {
 // ===================================
 
 async function updateReviewForm() {
+
+    if (storeBlocked || !currentStore) return;
 
     reviewForm.hidden = true;
     reviewAccess.hidden = false;
@@ -1311,17 +1102,9 @@ async function updateReviewForm() {
 
     }
 
-    if (!currentStore) {
-        return;
-    }
-
     try {
 
-        const userRef = doc(
-            db,
-            "users",
-            currentUser.uid
-        );
+        const userRef = doc(db, "users", currentUser.uid);
 
         const userSnapshot = await getDoc(userRef);
 
@@ -1334,16 +1117,12 @@ async function updateReviewForm() {
 
         }
 
-        const userData = userSnapshot.data();
-
-        currentRole = userData.role;
+        currentRole = userSnapshot.data().role;
 
         if (currentRole !== "customer") {
 
             reviewAccess.textContent =
-                currentRole === "merchant"
-                    ? "حساب التاجر لا يستطيع تقييم المتاجر."
-                    : "هذه الميزة متاحة لحسابات الزبائن فقط.";
+                "هذه الميزة متاحة لحسابات الزبائن فقط.";
 
             return;
 
@@ -1352,40 +1131,32 @@ async function updateReviewForm() {
         const reviewId =
             currentStore.id + "_" + currentUser.uid;
 
-        const reviewRef = doc(
-            db,
-            "reviews",
-            reviewId
-        );
+        const reviewRef = doc(db, "reviews", reviewId);
 
         const reviewSnapshot = await getDoc(reviewRef);
 
+        if (storeBlocked) return;
+
         if (reviewSnapshot.exists()) {
 
-            currentUserReview = reviewSnapshot.data();
+            const oldReview = reviewSnapshot.data();
 
-            selectedRating =
-                Number(currentUserReview.rating) || 5;
+            selectedRating = Number(oldReview.rating) || 5;
 
-            reviewComment.value =
-                currentUserReview.comment || "";
+            reviewComment.value = oldReview.comment || "";
 
-            reviewSubmit.textContent =
-                "تحديث تقييمي ⭐";
+            reviewSubmit.textContent = "تحديث تقييمي ⭐";
 
             reviewMessage.textContent =
-                "لديك تقييم سابق. يمكنك تعديله في أي وقت.";
+                "لديك تقييم سابق. يمكنك تعديله.";
 
         } else {
-
-            currentUserReview = null;
 
             selectedRating = 5;
 
             reviewComment.value = "";
 
-            reviewSubmit.textContent =
-                "إرسال التقييم ⭐";
+            reviewSubmit.textContent = "إرسال التقييم ⭐";
 
             reviewMessage.textContent =
                 "يسعدنا معرفة رأيك في هذا المتجر.";
@@ -1395,7 +1166,6 @@ async function updateReviewForm() {
         updateStarPicker();
 
         reviewAccess.hidden = true;
-
         reviewForm.hidden = false;
 
     } catch (error) {
@@ -1403,7 +1173,7 @@ async function updateReviewForm() {
         console.error("خطأ التحقق من حساب الزبون:", error);
 
         reviewAccess.textContent =
-            "تعذر التحقق من صلاحية التقييم. حاول مرة أخرى.";
+            "تعذر التحقق من صلاحية التقييم.";
 
     }
 
@@ -1416,9 +1186,7 @@ async function updateReviewForm() {
 
 function updateStarPicker() {
 
-    const buttons = starPicker.querySelectorAll("button");
-
-    buttons.forEach(button => {
+    starPicker.querySelectorAll("button").forEach(button => {
 
         const rating = Number(button.dataset.rating);
 
@@ -1449,11 +1217,13 @@ starPicker.querySelectorAll("button").forEach(button => {
 // إرسال أو تحديث التقييم
 // ===================================
 
-reviewForm.addEventListener("submit", async function(event) {
+reviewForm.addEventListener("submit", async event => {
 
     event.preventDefault();
 
-    if (!currentUser || currentRole !== "customer" || !currentStore) {
+    if (storeBlocked || !currentStore) return;
+
+    if (!currentUser || currentRole !== "customer") {
 
         reviewMessage.textContent =
             "يجب تسجيل الدخول بحساب زبون أولاً.";
@@ -1476,7 +1246,7 @@ reviewForm.addEventListener("submit", async function(event) {
     if (comment.length > 500) {
 
         reviewMessage.textContent =
-            "التعليق طويل جداً. الحد الأقصى 500 حرف.";
+            "الحد الأقصى للتعليق 500 حرف.";
 
         return;
 
@@ -1484,35 +1254,27 @@ reviewForm.addEventListener("submit", async function(event) {
 
     reviewSubmit.disabled = true;
 
-    reviewMessage.textContent =
-        "جارٍ حفظ تقييمك...";
+    reviewMessage.textContent = "جارٍ حفظ تقييمك...";
 
     try {
+
+        // إعادة التحقق من حالة المتجر قبل حفظ التقييم
+        if (!await verifyStoreIsActive()) return;
 
         const reviewId =
             currentStore.id + "_" + currentUser.uid;
 
-        const reviewRef = doc(
-            db,
-            "reviews",
-            reviewId
-        );
+        const reviewRef = doc(db, "reviews", reviewId);
 
         const existingSnapshot = await getDoc(reviewRef);
 
-        const userRef = doc(
-            db,
-            "users",
-            currentUser.uid
-        );
+        const userRef = doc(db, "users", currentUser.uid);
 
         const userSnapshot = await getDoc(userRef);
 
         const userData = userSnapshot.exists()
             ? userSnapshot.data()
             : {};
-
-        // لا نعرض البريد الإلكتروني للزبائن
 
         const userName =
             currentUser.displayName ||
@@ -1539,8 +1301,6 @@ reviewForm.addEventListener("submit", async function(event) {
 
         if (existingSnapshot.exists()) {
 
-            // تعديل التقييم السابق
-
             await setDoc(
                 reviewRef,
                 reviewData,
@@ -1551,8 +1311,6 @@ reviewForm.addEventListener("submit", async function(event) {
                 "تم تحديث تقييمك بنجاح 💚";
 
         } else {
-
-            // إنشاء تقييم جديد
 
             await setDoc(reviewRef, {
 
@@ -1569,14 +1327,16 @@ reviewForm.addEventListener("submit", async function(event) {
 
         await loadReviews();
 
-        await updateReviewForm();
+        if (!storeBlocked) {
+            await updateReviewForm();
+        }
 
     } catch (error) {
 
         console.error("خطأ حفظ التقييم:", error);
 
         reviewMessage.textContent =
-            "تعذر حفظ التقييم. تحقق من اتصالك بالإنترنت وحاول مجدداً.";
+            "تعذر حفظ التقييم. حاول مجدداً.";
 
     } finally {
 
@@ -1594,10 +1354,10 @@ reviewForm.addEventListener("submit", async function(event) {
 function showError(title, message) {
 
     titleElement.textContent = title;
-
     welcomeElement.textContent = message;
-
     detailsElement.textContent = "";
+
+    storeContent.hidden = true;
 
     container.textContent = message;
 
@@ -1612,8 +1372,7 @@ loadStore();
 
 </script>
 
-
 <script src="bottom-nav.js" defer></script>
 
 </body>
-</html>
+    </html> 
