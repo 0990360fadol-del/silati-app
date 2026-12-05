@@ -1,11 +1,9 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<!DOCTYPE html><html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة التاجر | سِلّتي</title>
-
-<style>
+<meta name="theme-color" content="#075b43">
+<title>لوحة التاجر | سِلّتي</title><style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f3;color:#26332e}
 header{background:#087f5b;color:white;padding:20px;text-align:center}
@@ -15,6 +13,7 @@ header h2{margin:5px}
 h3{color:#087f5b;margin-top:0}
 input,select{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ddd;border-radius:8px;font-size:16px;background:white}
 button{border:none;padding:12px 18px;border-radius:8px;cursor:pointer;font-size:15px;margin:4px 0}
+button:disabled{opacity:.6;cursor:not-allowed}
 .save{background:#087f5b;color:white;width:100%}
 .new-store{background:#1976d2;color:white;width:100%;margin-top:8px}
 .edit{background:#1976d2;color:white;margin:4px}
@@ -34,23 +33,37 @@ button{border:none;padding:12px 18px;border-radius:8px;cursor:pointer;font-size:
 #connectionStatus{padding:12px;margin:15px 0;border-radius:8px;background:#fff3cd;color:#795900;line-height:1.8;white-space:pre-line}
 .cloud-label{display:inline-block;background:#e8f5e9;color:#087f5b;padding:5px 9px;border-radius:6px;font-size:12px;margin:5px 0}
 .local-label{display:inline-block;background:#fff3cd;color:#795900;padding:5px 9px;border-radius:6px;font-size:12px;margin:5px 0}
-</style>
-</head>
 
-<body>
-
-<header>
+#accessGate{
+position:fixed;inset:0;z-index:100000;background:#f1f5f3;
+display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.gate-card{max-width:430px;width:100%;background:#fff;padding:28px;border-radius:18px;text-align:center;box-shadow:0 8px 35px #0001}
+.gate-icon{font-size:42px;margin-bottom:12px}
+.gate-message{line-height:1.9;color:#56645b}
+.gate-link{display:inline-block;margin-top:15px;background:#087f5b;color:white;text-decoration:none;padding:12px 20px;border-radius:9px}
+#accountBadge{display:none;margin:15px auto 0;max-width:500px;background:#ffffff20;border:1px solid #ffffff40;padding:10px 14px;border-radius:12px;line-height:1.8}
+body:not(.merchant-authorized)>*:not(#accessGate){display:none!important}
+body.merchant-authorized #accessGate{display:none}
+body.merchant-authorized #accountBadge{display:block}
+@media(max-width:600px){.container{padding:10px}.box{padding:15px}}
+</style></head><body><div id="accessGate">
+    <div class="gate-card">
+        <div class="gate-icon">🔐</div>
+        <h2 id="gateTitle">التحقق من صلاحية الدخول</h2>
+        <p class="gate-message" id="gateMessage">جارٍ التحقق من حسابك لدى Firebase...</p>
+        <a class="gate-link" id="gateLink" href="./index.html" style="display:none">العودة إلى الصفحة الرئيسية</a>
+    </div>
+</div><header>
     <h2>🏪 سِلّتي</h2>
     <p>لوحة إدارة التاجر</p>
-</header>
-
-<div class="container">
-
-<div id="connectionStatus">
+    <div id="accountBadge">
+        <strong id="accountName"></strong><br>
+        <span>🏪 حساب التاجر المصرّح له</span>
+    </div>
+</header><div class="container"><div id="connectionStatus">
     جارٍ التحقق من حساب التاجر والاتصال بقاعدة البيانات...
-</div>
-
-<div class="box">
+</div><div class="box">
     <h3>🏪 اختيار المتجر</h3>
     <label>اختر المتجر الذي تريد إدارته</label>
     <select id="storeSelect">
@@ -60,82 +73,68 @@ button{border:none;padding:12px 18px;border-radius:8px;cursor:pointer;font-size:
         يمكنك إدارة عدة متاجر من هذه الصفحة،
         ولكل متجر منتجاته وطلباته الخاصة.
     </p>
-</div>
+</div><div class="box">
+    <h3>🏪 بيانات المتجر</h3><label>اسم المتجر</label>
+<input id="storeName" placeholder="مثلاً: بقالة البركة">
 
-<div class="box">
-    <h3>🏪 بيانات المتجر</h3>
+<label>نوع النشاط</label>
+<select id="storeType">
+    <option value="">اختر نوع المتجر</option>
+    <option>بقالة</option>
+    <option>خضروات وفواكه</option>
+    <option>مخبوزات</option>
+    <option>حلويات</option>
+    <option>مطاعم</option>
+    <option>عصائر ومشروبات</option>
+    <option>أخرى</option>
+</select>
 
-    <label>اسم المتجر</label>
-    <input id="storeName" placeholder="مثلاً: بقالة البركة">
+<label>المنطقة</label>
+<select id="storeRegion">
+    <option value="">اختر منطقتك</option>
+    <option>الحاج يوسف</option>
+    <option>الوحدة</option>
+    <option>دار السلام</option>
+    <option>الفيحاء</option>
+    <option>المايقوما</option>
+    <option>حي النصر</option>
+    <option>سوبا</option>
+    <option>عد بابكر</option>
+    <option>الشقلة</option>
+    <option>أم ضوابان</option>
+    <option>منطقة أخرى بشرق النيل</option>
+</select>
 
-    <label>نوع النشاط</label>
-    <select id="storeType">
-        <option value="">اختر نوع المتجر</option>
-        <option>بقالة</option>
-        <option>خضروات وفواكه</option>
-        <option>مخبوزات</option>
-        <option>حلويات</option>
-        <option>مطاعم</option>
-        <option>عصائر ومشروبات</option>
-        <option>أخرى</option>
-    </select>
+<button class="save" onclick="saveStore()">حفظ تعديلات المتجر</button>
+<button class="new-store" onclick="createStore()">➕ تسجيل متجر جديد</button>
 
-    <label>المنطقة</label>
-    <select id="storeRegion">
-        <option value="">اختر منطقتك</option>
-        <option>الحاج يوسف</option>
-        <option>الوحدة</option>
-        <option>دار السلام</option>
-        <option>الفيحاء</option>
-        <option>المايقوما</option>
-        <option>حي النصر</option>
-        <option>سوبا</option>
-        <option>عد بابكر</option>
-        <option>الشقلة</option>
-        <option>أم ضوابان</option>
-        <option>منطقة أخرى بشرق النيل</option>
-    </select>
+</div><div class="box">
+    <h3>➕ إضافة منتج جديد</h3><label>اسم المنتج</label>
+<input id="productName" placeholder="مثلاً: أرز">
 
-    <button class="save" onclick="saveStore()">حفظ تعديلات المتجر</button>
-    <button class="new-store" onclick="createStore()">➕ تسجيل متجر جديد</button>
-</div>
+<label>سعر المنتج بالجنيه</label>
+<input id="productPrice" type="number" min="1" placeholder="مثلاً: 5000">
 
-<div class="box">
-    <h3>➕ إضافة منتج جديد</h3>
+<button class="save" onclick="saveProduct()">حفظ المنتج</button>
 
-    <label>اسم المنتج</label>
-    <input id="productName" placeholder="مثلاً: أرز">
+<input type="hidden" id="editId">
 
-    <label>سعر المنتج بالجنيه</label>
-    <input id="productPrice" type="number" min="1" placeholder="مثلاً: 5000">
+<button class="delete" onclick="cancelEdit()" id="cancelEdit" style="display:none">
+    إلغاء التعديل
+</button>
 
-    <button class="save" onclick="saveProduct()">حفظ المنتج</button>
-
-    <input type="hidden" id="editId">
-
-    <button class="delete" onclick="cancelEdit()" id="cancelEdit" style="display:none">
-        إلغاء التعديل
-    </button>
-</div>
-
-<div class="box">
+</div><div class="box">
     <h3>📦 منتجات المتجر المحدد</h3>
     <div id="productsList">اختر متجراً لعرض منتجاته.</div>
-</div>
-
-<div class="box">
+</div><div class="box">
     <h3>🛎️ طلبات الزبائن</h3>
     <p class="note">
         الطلبات السحابية تظهر هنا عند وصولها من الزبائن.
         يمكنك تحديث حالة الطلب، وسيتم حفظ التحديث في Firebase.
     </p>
     <div id="ordersList">اختر متجراً لعرض طلباته.</div>
-</div>
-
-</div>
-
-<a href="stores.html" class="back">عرض جميع المتاجر</a>
-<a href="index.html" class="back">العودة إلى الصفحة الرئيسية</a>
+</div></div><a href="./stores.html" class="back">عرض جميع المتاجر</a>
+<a href="./index.html" class="back">العودة إلى الصفحة الرئيسية</a>
 
 <script type="module">
 
@@ -160,53 +159,115 @@ import {
 
 
 /* =================================
+   حالة الجلسة والصلاحيات
+================================= */
+
+let currentUser = null;
+let currentUserUid = null;
+let accountReady = false;
+let verificationVersion = 0;
+
+function setGate(title,message,showLink=false){
+    document.getElementById("gateTitle").textContent=title;
+    document.getElementById("gateMessage").textContent=message;
+    document.getElementById("gateLink").style.display=showLink?"inline-block":"none";
+}
+
+function showMessage(message,success=false){
+    const box=document.getElementById("connectionStatus");
+    box.textContent=message;
+    box.style.background=success?"#e8f5e9":"#fff3cd";
+    box.style.color=success?"#087f5b":"#795900";
+}
+
+function clearDashboard(){
+    accountReady=false;
+    currentUser=null;
+    currentUserUid=null;
+    activeStoreId="";
+    stores=[];
+    products=[];
+    orders=[];
+    cloudOrders=[];
+
+    document.getElementById("accountName").textContent="";
+    document.getElementById("storeSelect").innerHTML='<option value="">اختر متجراً</option>';
+    document.getElementById("productsList").textContent="اختر متجراً لعرض منتجاته.";
+    document.getElementById("ordersList").textContent="اختر متجراً لعرض طلباته.";
+    clearStoreForm();
+    cancelEdit();
+}
+
+async function verifyMerchantSession(expectedUid=currentUserUid){
+    try{
+        if(!expectedUid || !accountReady ||
+           !currentUser || currentUser.uid!==expectedUid ||
+           auth.currentUser?.uid!==expectedUid ||
+           currentUserUid!==expectedUid){
+            return false;
+        }
+
+        const snapshot=await getDoc(doc(db,"users",expectedUid));
+
+        return snapshot.exists() &&
+            snapshot.data().role==="merchant" &&
+            auth.currentUser?.uid===expectedUid &&
+            currentUserUid===expectedUid &&
+            currentUser?.uid===expectedUid &&
+            accountReady;
+    }catch(error){
+        console.error("تعذر التحقق من صلاحية التاجر:",error);
+        return false;
+    }
+}
+
+function ensureMerchant(){
+    if(!accountReady || !currentUser ||
+       auth.currentUser?.uid!==currentUserUid){
+        alert("انتهت صلاحية الجلسة. يرجى تسجيل الدخول مجدداً.");
+        return false;
+    }
+    return true;
+}
+
+
+/* =================================
    البيانات الأساسية
 ================================= */
 
-function readData(key) {
-    try {
-        const data = JSON.parse(localStorage.getItem(key) || "[]");
-        return Array.isArray(data) ? data : [];
-    } catch {
+function readData(key){
+    try{
+        const data=JSON.parse(localStorage.getItem(key)||"[]");
+        return Array.isArray(data)?data:[];
+    }catch{
         return [];
     }
 }
 
-let stores = readData("silatiStores");
-let products = readData("silatiProducts");
-let orders = readData("silatiOrders");
+let stores=[];
+let products=[];
+let orders=[];
+let cloudOrders=[];
+let activeStoreId="";
 
-let cloudOrders = [];
-let activeStoreId = "";
-let currentUser = null;
-let accountReady = false;
-
-function showMessage(message, success = false) {
-    const box = document.getElementById("connectionStatus");
-    box.textContent = message;
-    box.style.background = success ? "#e8f5e9" : "#fff3cd";
-    box.style.color = success ? "#087f5b" : "#795900";
+function saveStoresData(){
+    localStorage.setItem("silatiStores",JSON.stringify(stores));
 }
 
-function saveStoresData() {
-    localStorage.setItem("silatiStores", JSON.stringify(stores));
+function saveProductsData(){
+    localStorage.setItem("silatiProducts",JSON.stringify(products));
 }
 
-function saveProductsData() {
-    localStorage.setItem("silatiProducts", JSON.stringify(products));
+function saveOrdersData(){
+    localStorage.setItem("silatiOrders",JSON.stringify(orders));
 }
 
-function saveOrdersData() {
-    localStorage.setItem("silatiOrders", JSON.stringify(orders));
+function createId(){
+    return Date.now().toString()+Math.random().toString(36).substring(2,8);
 }
 
-function createId() {
-    return Date.now().toString() +
-        Math.random().toString(36).substring(2, 8);
-}
-
-function refreshOrders() {
-    orders = readData("silatiOrders");
+function refreshOrders(){
+    orders=readData("silatiOrders");
 }
 
 
@@ -214,14 +275,17 @@ function refreshOrders() {
    التحقق من ملكية المتجر
 ================================= */
 
-async function verifyOwnedStore(storeId) {
-    if (!currentUser || !storeId) return false;
+async function verifyOwnedStore(storeId,expectedUid=currentUserUid){
+    if(!(await verifyMerchantSession(expectedUid)) || !storeId){
+        return false;
+    }
 
-    const storeRef = doc(db, "stores", String(storeId));
-    const snapshot = await getDoc(storeRef);
+    const snapshot=await getDoc(doc(db,"stores",String(storeId)));
 
     return snapshot.exists() &&
-        snapshot.data().ownerUid === currentUser.uid;
+        snapshot.data().ownerUid===expectedUid &&
+        auth.currentUser?.uid===expectedUid &&
+        currentUserUid===expectedUid;
 }
 
 
@@ -229,52 +293,60 @@ async function verifyOwnedStore(storeId) {
    نقل المتاجر القديمة
 ================================= */
 
-async function migrateStores() {
-    let moved = 0;
-    let skipped = 0;
-    let failed = 0;
+async function migrateStores(){
+    let moved=0,skipped=0,failed=0;
+    const uid=currentUserUid;
 
-    for (const store of stores) {
-        try {
-            if (!store.id || !store.name) {
+    for(const store of stores){
+        if(!(await verifyMerchantSession(uid))) {
+            throw new Error("تغيرت جلسة الحساب أثناء نقل المتاجر.");
+        }
+
+        try{
+            if(!store.id || !store.name){
                 skipped++;
                 continue;
             }
 
-            const storeId = String(store.id);
-            const storeRef = doc(db, "stores", storeId);
-            const snapshot = await getDoc(storeRef);
+            const storeId=String(store.id);
+            const storeRef=doc(db,"stores",storeId);
+            const snapshot=await getDoc(storeRef);
 
-            if (snapshot.exists()) {
-                if (snapshot.data().ownerUid === currentUser.uid) {
-                    await updateDoc(storeRef, {
-                        name: store.name,
-                        type: store.type || "",
-                        region: store.region || "",
-                        updatedAt: serverTimestamp()
+            if(!(await verifyMerchantSession(uid))){
+                throw new Error("انتهت صلاحية الجلسة.");
+            }
+
+            if(snapshot.exists()){
+                if(snapshot.data().ownerUid===uid){
+                    await updateDoc(storeRef,{
+                        name:store.name,
+                        type:store.type||"",
+                        region:store.region||"",
+                        updatedAt:serverTimestamp()
                     });
                     moved++;
-                } else {
+                }else{
                     skipped++;
                 }
-            } else {
-                await setDoc(storeRef, {
-                    id: storeId,
-                    name: store.name,
-                    type: store.type || "",
-                    region: store.region || "",
-                    ownerUid: currentUser.uid,
-                    createdAt: serverTimestamp()
+            }else{
+                await setDoc(storeRef,{
+                    id:storeId,
+                    name:store.name,
+                    type:store.type||"",
+                    region:store.region||"",
+                    ownerUid:uid,
+                    createdAt:serverTimestamp()
                 });
                 moved++;
             }
-        } catch (error) {
-            console.error("خطأ نقل متجر:", error);
+        }catch(error){
+            if(error.message==="انتهت صلاحية الجلسة.") throw error;
+            console.error("خطأ نقل متجر:",error);
             failed++;
         }
     }
 
-    return { moved, skipped, failed };
+    return {moved,skipped,failed};
 }
 
 
@@ -282,71 +354,69 @@ async function migrateStores() {
    نقل المنتجات القديمة بأمان
 ================================= */
 
-async function migrateProducts() {
-    let moved = 0;
-    let skipped = 0;
-    let failed = 0;
+async function migrateProducts(){
+    let moved=0,skipped=0,failed=0;
+    const uid=currentUserUid;
 
-    for (const product of products) {
-        try {
-            const storeId = String(product.storeId || "");
-            const productId = String(product.id || "");
+    for(const product of products){
+        if(!(await verifyMerchantSession(uid))){
+            throw new Error("تغيرت جلسة الحساب أثناء نقل المنتجات.");
+        }
 
-            if (!storeId || !productId || productId === "undefined") {
+        try{
+            const storeId=String(product.storeId||"");
+            const productId=String(product.id||"");
+
+            if(!storeId || !productId || productId==="undefined"){
                 skipped++;
                 continue;
             }
 
-            const store = stores.find(
-                s => String(s.id) === storeId
-            );
+            const isOwner=await verifyOwnedStore(storeId,uid);
 
-            if (!store) {
+            if(!isOwner){
                 skipped++;
                 continue;
             }
 
-            const isOwner = await verifyOwnedStore(storeId);
+            const price=Number(product.price);
 
-            if (!isOwner) {
+            if(!product.name || !Number.isFinite(price) || price<=0){
                 skipped++;
                 continue;
             }
 
-            const price = Number(product.price);
+            const productRef=doc(db,"products",productId);
+            const snapshot=await getDoc(productRef);
 
-            if (!product.name || !Number.isFinite(price) || price <= 0) {
+            if(!(await verifyMerchantSession(uid))){
+                throw new Error("انتهت صلاحية الجلسة.");
+            }
+
+            if(snapshot.exists()){
                 skipped++;
                 continue;
             }
 
-            const productRef = doc(db, "products", productId);
-            const snapshot = await getDoc(productRef);
-
-            if (snapshot.exists()) {
-                skipped++;
-                continue;
-            }
-
-            await setDoc(productRef, {
-                id: productId,
+            await setDoc(productRef,{
+                id:productId,
                 storeId,
-                name: product.name,
+                name:product.name,
                 price,
-                icon: product.icon || "📦",
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp()
+                icon:product.icon||"📦",
+                createdAt:serverTimestamp(),
+                updatedAt:serverTimestamp()
             });
 
             moved++;
-
-        } catch (error) {
-            console.error("خطأ نقل منتج:", error);
+        }catch(error){
+            if(error.message==="انتهت صلاحية الجلسة.") throw error;
+            console.error("خطأ نقل منتج:",error);
             failed++;
         }
     }
 
-    return { moved, skipped, failed };
+    return {moved,skipped,failed};
 }
 
 
@@ -354,71 +424,78 @@ async function migrateProducts() {
    تحميل منتجات السحابة
 ================================= */
 
-async function loadCloudProducts() {
-    const result = [];
+async function loadCloudProducts(){
+    const result=[];
+    const uid=currentUserUid;
 
-    for (const store of stores) {
-        const storeId = String(store.id);
-
-        if (!(await verifyOwnedStore(storeId))) {
-            continue;
+    for(const store of stores){
+        if(!(await verifyMerchantSession(uid))){
+            throw new Error("انتهت صلاحية الجلسة.");
         }
 
-        const q = query(
-            collection(db, "products"),
-            where("storeId", "==", storeId)
+        const storeId=String(store.id);
+
+        if(!(await verifyOwnedStore(storeId,uid))) continue;
+
+        const q=query(
+            collection(db,"products"),
+            where("storeId","==",storeId)
         );
 
-        const snapshot = await getDocs(q);
+        const snapshot=await getDocs(q);
 
-        snapshot.forEach(item => {
-            const data = item.data();
+        if(!(await verifyMerchantSession(uid))){
+            throw new Error("انتهت صلاحية الجلسة.");
+        }
 
+        snapshot.forEach(item=>{
+            const data=item.data();
             result.push({
-                id: data.id || item.id,
-                storeId: String(data.storeId),
-                name: data.name || "",
-                price: Number(data.price || 0),
-                icon: data.icon || "📦"
+                id:data.id||item.id,
+                storeId:String(data.storeId),
+                name:data.name||"",
+                price:Number(data.price||0),
+                icon:data.icon||"📦"
             });
         });
     }
 
-    products = result;
+    products=result;
     saveProductsData();
 }
 
 
 /* =================================
    تحميل طلبات السحابة
-   تم إصلاح الاستعلام بإضافة ownerUid
 ================================= */
 
-async function loadCloudOrders(storeId) {
-    cloudOrders = [];
+async function loadCloudOrders(storeId){
+    cloudOrders=[];
+    const uid=currentUserUid;
 
-    const isOwner = await verifyOwnedStore(storeId);
-
-    if (!isOwner) {
+    if(!(await verifyOwnedStore(storeId,uid))){
         throw new Error("هذا المتجر غير تابع لحسابك.");
     }
 
-    const q = query(
-        collection(db, "orders"),
-        where("storeId", "==", String(storeId)),
-        where("ownerUid", "==", currentUser.uid)
+    const q=query(
+        collection(db,"orders"),
+        where("storeId","==",String(storeId)),
+        where("ownerUid","==",uid)
     );
 
-    const snapshot = await getDocs(q);
+    const snapshot=await getDocs(q);
 
-    snapshot.forEach(item => {
-        const data = item.data();
+    if(!(await verifyMerchantSession(uid))){
+        throw new Error("انتهت صلاحية الجلسة.");
+    }
 
+    snapshot.forEach(item=>{
+        const data=item.data();
         cloudOrders.push({
             ...data,
-            id: item.id,
-            storeId: String(data.storeId),
-            _cloud: true
+            id:item.id,
+            storeId:String(data.storeId),
+            _cloud:true
         });
     });
 
@@ -430,76 +507,125 @@ async function loadCloudOrders(storeId) {
    التحقق من حساب التاجر
 ================================= */
 
-onAuthStateChanged(auth, async function(user) {
+onAuthStateChanged(auth,async function(user){
+    const version=++verificationVersion;
 
-    if (!user) {
-        showMessage("يجب تسجيل الدخول أولاً.");
-        window.location.href = "login.html";
+    clearDashboard();
+    document.body.classList.remove("merchant-authorized");
+
+    if(!user){
+        setGate("تسجيل الدخول مطلوب","يجب تسجيل الدخول للوصول إلى لوحة التاجر.");
+        window.location.href="./login.html";
         return;
     }
 
-    try {
-        currentUser = user;
+    setGate("التحقق من صلاحية الدخول","جارٍ التحقق من حسابك لدى Firebase...");
 
-        const userRef = doc(db, "users", user.uid);
-        const userSnapshot = await getDoc(userRef);
+    try{
+        const userSnapshot=await getDoc(doc(db,"users",user.uid));
 
-        if (!userSnapshot.exists()) {
+        if(version!==verificationVersion || auth.currentUser?.uid!==user.uid){
+            return;
+        }
+
+        if(!userSnapshot.exists()){
+            setGate("الحساب غير مكتمل","لم يتم العثور على بيانات حسابك في قاعدة البيانات.",true);
             showMessage("لم يتم العثور على بيانات حسابك.");
             return;
         }
 
-        if (userSnapshot.data().role !== "merchant") {
-            showMessage("هذا الحساب ليس حساب تاجر.");
+        if(userSnapshot.data().role!=="merchant"){
+            setGate("غير مسموح بالدخول","هذه الصفحة مخصصة للتجار فقط. نوع حسابك لا يملك صلاحية الوصول إلى لوحة التاجر.",true);
+            showMessage("تم رفض الدخول: هذا الحساب ليس حساب تاجر.");
             return;
         }
 
-        showMessage("تم التحقق من حساب التاجر. جارٍ تجهيز البيانات...", true);
+        currentUser=user;
+        currentUserUid=user.uid;
+        accountReady=true;
 
-        const storeResult = await migrateStores();
-        const productResult = await migrateProducts();
+        document.getElementById("accountName").textContent=
+            user.displayName||user.email||"التاجر";
+
+        document.body.classList.add("merchant-authorized");
+
+        stores=readData("silatiStores");
+        products=readData("silatiProducts");
+        orders=readData("silatiOrders");
+
+        showMessage("تم التحقق من حساب التاجر. جارٍ تجهيز البيانات...",true);
+
+        const storeResult=await migrateStores();
+
+        if(version!==verificationVersion || !(await verifyMerchantSession(user.uid))) return;
+
+        const productResult=await migrateProducts();
+
+        if(version!==verificationVersion || !(await verifyMerchantSession(user.uid))) return;
 
         await loadCloudProducts();
 
-        accountReady = true;
+        if(version!==verificationVersion || !(await verifyMerchantSession(user.uid))) return;
+
         initialize();
+        loadMerchantBottomNav();
 
         showMessage(
-            "تم الاتصال بقاعدة البيانات بنجاح 💚\n" +
-            "المتاجر المحدّثة: " + storeResult.moved + "\n" +
-            "المنتجات المنقولة حديثاً: " + productResult.moved + "\n" +
-            "المنتجات الموجودة مسبقاً: " + productResult.skipped + "\n" +
-            "العمليات المتعثرة: " +
-            (storeResult.failed + productResult.failed),
-            storeResult.failed === 0 && productResult.failed === 0
+            "تم الاتصال بقاعدة البيانات بنجاح 💚\n"+
+            "المتاجر المحدّثة: "+storeResult.moved+"\n"+
+            "المتاجر التي تم تجاوزها: "+storeResult.skipped+"\n"+
+            "المنتجات المنقولة حديثاً: "+productResult.moved+"\n"+
+            "المنتجات الموجودة مسبقاً أو المتجاوزة: "+productResult.skipped+"\n"+
+            "العمليات المتعثرة: "+
+            (storeResult.failed+productResult.failed),
+            storeResult.failed===0 && productResult.failed===0
         );
 
-    } catch (error) {
+    }catch(error){
         console.error(error);
-        showMessage(
-            "تعذر الاتصال بقاعدة البيانات: " +
-            (error.code || error.message)
-        );
+
+        if(version!==verificationVersion) return;
+
+        accountReady=false;
+        document.body.classList.remove("merchant-authorized");
+
+        setGate("تعذر تجهيز لوحة التاجر","حدث خطأ أثناء التحقق أو تحميل البيانات: "+(error.code||error.message),true);
+        showMessage("تعذر الاتصال بقاعدة البيانات: "+(error.code||error.message));
     }
 });
+
+
+/* =================================
+   تحميل شريط التنقل بعد التحقق
+================================= */
+
+function loadMerchantBottomNav(){
+    if(document.querySelector('script[data-merchant-bottom-nav]')) return;
+
+    const script=document.createElement("script");
+    script.src="./bottom-nav.js";
+    script.defer=true;
+    script.dataset.merchantBottomNav="1";
+    document.body.appendChild(script);
+}
 
 
 /* =================================
    قائمة المتاجر
 ================================= */
 
-function renderStoreSelect() {
-    const select = document.getElementById("storeSelect");
-    select.innerHTML = '<option value="">اختر متجراً</option>';
+function renderStoreSelect(){
+    const select=document.getElementById("storeSelect");
+    select.innerHTML='<option value="">اختر متجراً</option>';
 
-    stores.forEach(store => {
-        const option = document.createElement("option");
-        option.value = store.id;
-        option.textContent = store.name + " - " + (store.region || "");
+    stores.forEach(store=>{
+        const option=document.createElement("option");
+        option.value=store.id;
+        option.textContent=store.name+" - "+(store.region||"");
         select.appendChild(option);
     });
 
-    select.value = activeStoreId;
+    select.value=activeStoreId;
 }
 
 
@@ -507,18 +633,18 @@ function renderStoreSelect() {
    اختيار متجر
 ================================= */
 
-async function selectStore() {
-    activeStoreId = document.getElementById("storeSelect").value;
+async function selectStore(){
+    if(!ensureMerchant()) return;
 
-    const store = stores.find(
-        s => String(s.id) === String(activeStoreId)
-    );
+    activeStoreId=document.getElementById("storeSelect").value;
 
-    if (store) {
-        document.getElementById("storeName").value = store.name;
-        document.getElementById("storeType").value = store.type || "";
-        document.getElementById("storeRegion").value = store.region || "";
-    } else {
+    const store=stores.find(s=>String(s.id)===String(activeStoreId));
+
+    if(store){
+        document.getElementById("storeName").value=store.name;
+        document.getElementById("storeType").value=store.type||"";
+        document.getElementById("storeRegion").value=store.region||"";
+    }else{
         clearStoreForm();
     }
 
@@ -527,10 +653,10 @@ async function selectStore() {
     await renderOrders();
 }
 
-function clearStoreForm() {
-    document.getElementById("storeName").value = "";
-    document.getElementById("storeType").value = "";
-    document.getElementById("storeRegion").value = "";
+function clearStoreForm(){
+    document.getElementById("storeName").value="";
+    document.getElementById("storeType").value="";
+    document.getElementById("storeRegion").value="";
 }
 
 
@@ -538,47 +664,44 @@ function clearStoreForm() {
    حفظ بيانات المتجر
 ================================= */
 
-async function saveStore() {
-    if (!accountReady) return alert("انتظر حتى يتم التحقق من حسابك.");
-    if (!activeStoreId) return alert("اختر متجراً أولاً.");
+async function saveStore(){
+    if(!ensureMerchant()) return;
+    if(!activeStoreId) return alert("اختر متجراً أولاً.");
 
-    const name = document.getElementById("storeName").value.trim();
-    const type = document.getElementById("storeType").value;
-    const region = document.getElementById("storeRegion").value;
+    const uid=currentUserUid;
+    const storeId=activeStoreId;
+    const name=document.getElementById("storeName").value.trim();
+    const type=document.getElementById("storeType").value;
+    const region=document.getElementById("storeRegion").value;
 
-    if (!name || !type || !region) {
-        return alert("يرجى إكمال بيانات المتجر.");
-    }
+    if(!name||!type||!region) return alert("يرجى إكمال بيانات المتجر.");
 
-    const store = stores.find(
-        s => String(s.id) === String(activeStoreId)
-    );
+    const store=stores.find(s=>String(s.id)===String(storeId));
+    if(!store) return;
 
-    if (!store) return;
-
-    try {
-        if (!(await verifyOwnedStore(store.id))) {
+    try{
+        if(!(await verifyOwnedStore(storeId,uid))){
             return alert("لا يمكن تعديل هذا المتجر.");
         }
 
-        await updateDoc(doc(db, "stores", String(store.id)), {
-            name,
-            type,
-            region,
-            updatedAt: serverTimestamp()
+        if(!(await verifyMerchantSession(uid))) return;
+
+        await updateDoc(doc(db,"stores",String(storeId)),{
+            name,type,region,updatedAt:serverTimestamp()
         });
 
-        store.name = name;
-        store.type = type;
-        store.region = region;
+        if(!(await verifyMerchantSession(uid))) return;
+
+        store.name=name;
+        store.type=type;
+        store.region=region;
 
         saveStoresData();
         renderStoreSelect();
 
         alert("تم تحديث بيانات المتجر بنجاح 💚");
-
-    } catch (error) {
-        alert("تعذر تحديث المتجر: " + (error.code || error.message));
+    }catch(error){
+        alert("تعذر تحديث المتجر: "+(error.code||error.message));
     }
 }
 
@@ -587,45 +710,44 @@ async function saveStore() {
    إنشاء متجر جديد
 ================================= */
 
-async function createStore() {
-    if (!accountReady) return alert("انتظر حتى يتم التحقق من حسابك.");
+async function createStore(){
+    if(!ensureMerchant()) return;
 
-    const name = document.getElementById("storeName").value.trim();
-    const type = document.getElementById("storeType").value;
-    const region = document.getElementById("storeRegion").value;
+    const uid=currentUserUid;
+    const name=document.getElementById("storeName").value.trim();
+    const type=document.getElementById("storeType").value;
+    const region=document.getElementById("storeRegion").value;
 
-    if (!name || !type || !region) {
-        return alert("أكمل بيانات المتجر أولاً.");
-    }
+    if(!name||!type||!region) return alert("أكمل بيانات المتجر أولاً.");
 
-    const store = {
-        id: createId(),
-        name,
-        type,
-        region
+    const store={
+        id:createId(),
+        name,type,region
     };
 
-    try {
-        await setDoc(doc(db, "stores", String(store.id)), {
+    try{
+        if(!(await verifyMerchantSession(uid))) return;
+
+        await setDoc(doc(db,"stores",String(store.id)),{
             ...store,
-            ownerUid: currentUser.uid,
-            createdAt: serverTimestamp()
+            ownerUid:uid,
+            createdAt:serverTimestamp()
         });
+
+        if(!(await verifyMerchantSession(uid))) return;
 
         stores.push(store);
         saveStoresData();
 
-        activeStoreId = store.id;
+        activeStoreId=store.id;
         renderStoreSelect();
 
-        document.getElementById("storeSelect").value = activeStoreId;
-
+        document.getElementById("storeSelect").value=activeStoreId;
         await selectStore();
 
         alert("تم تسجيل المتجر في السحابة بنجاح 💚");
-
-    } catch (error) {
-        alert("تعذر تسجيل المتجر: " + (error.code || error.message));
+    }catch(error){
+        alert("تعذر تسجيل المتجر: "+(error.code||error.message));
     }
 }
 
@@ -634,52 +756,55 @@ async function createStore() {
    حفظ منتج جديد أو تعديل منتج
 ================================= */
 
-async function saveProduct() {
-    if (!accountReady) return alert("انتظر حتى يتم التحقق من حسابك.");
-    if (!activeStoreId) return alert("اختر متجراً أولاً.");
+async function saveProduct(){
+    if(!ensureMerchant()) return;
+    if(!activeStoreId) return alert("اختر متجراً أولاً.");
 
-    const name = document.getElementById("productName").value.trim();
-    const price = Number(document.getElementById("productPrice").value);
-    const editId = document.getElementById("editId").value;
+    const uid=currentUserUid;
+    const storeId=activeStoreId;
+    const name=document.getElementById("productName").value.trim();
+    const price=Number(document.getElementById("productPrice").value);
+    const editId=document.getElementById("editId").value;
 
-    if (!name || !Number.isFinite(price) || price <= 0) {
+    if(!name||!Number.isFinite(price)||price<=0){
         return alert("أدخل اسم المنتج وسعراً صحيحاً.");
     }
 
-    try {
-        if (!(await verifyOwnedStore(activeStoreId))) {
+    try{
+        if(!(await verifyOwnedStore(storeId,uid))){
             return alert("لا تملك صلاحية إدارة منتجات هذا المتجر.");
         }
 
-        const productId = editId || createId();
-        const productRef = doc(db, "products", String(productId));
+        const productId=editId||createId();
+        const productRef=doc(db,"products",String(productId));
 
-        const productData = {
-            id: String(productId),
-            storeId: String(activeStoreId),
+        const productData={
+            id:String(productId),
+            storeId:String(storeId),
             name,
             price,
-            icon: "📦",
-            updatedAt: serverTimestamp()
+            icon:"📦",
+            updatedAt:serverTimestamp()
         };
 
-        if (editId) {
-            const snapshot = await getDoc(productRef);
+        if(editId){
+            const snapshot=await getDoc(productRef);
 
-            if (!snapshot.exists()) {
-                return alert("المنتج غير موجود في قاعدة البيانات.");
-            }
+            if(!(await verifyMerchantSession(uid))) return;
 
-            if (String(snapshot.data().storeId) !== String(activeStoreId)) {
+            if(!snapshot.exists()) return alert("المنتج غير موجود في قاعدة البيانات.");
+
+            if(String(snapshot.data().storeId)!==String(storeId)){
                 return alert("هذا المنتج لا يتبع المتجر المحدد.");
             }
 
-            await updateDoc(productRef, productData);
-
-        } else {
-            productData.createdAt = serverTimestamp();
-            await setDoc(productRef, productData);
+            await updateDoc(productRef,productData);
+        }else{
+            productData.createdAt=serverTimestamp();
+            await setDoc(productRef,productData);
         }
+
+        if(!(await verifyMerchantSession(uid))) return;
 
         await loadCloudProducts();
 
@@ -687,13 +812,12 @@ async function saveProduct() {
         renderProducts();
 
         alert(editId
-            ? "تم تعديل المنتج في السحابة بنجاح 💚"
-            : "تمت إضافة المنتج إلى السحابة بنجاح 💚"
+            ?"تم تعديل المنتج في السحابة بنجاح 💚"
+            :"تمت إضافة المنتج إلى السحابة بنجاح 💚"
         );
-
-    } catch (error) {
+    }catch(error){
         console.error(error);
-        alert("تعذر حفظ المنتج: " + (error.code || error.message));
+        alert("تعذر حفظ المنتج: "+(error.code||error.message));
     }
 }
 
@@ -702,46 +826,44 @@ async function saveProduct() {
    عرض المنتجات
 ================================= */
 
-function renderProducts() {
-    const container = document.getElementById("productsList");
-    container.innerHTML = "";
+function renderProducts(){
+    const container=document.getElementById("productsList");
+    container.innerHTML="";
 
-    if (!activeStoreId) {
-        container.textContent = "اختر متجراً لعرض منتجاته.";
+    if(!activeStoreId){
+        container.textContent="اختر متجراً لعرض منتجاته.";
         return;
     }
 
-    const list = products.filter(
-        p => String(p.storeId) === String(activeStoreId)
-    );
+    const list=products.filter(p=>String(p.storeId)===String(activeStoreId));
 
-    if (list.length === 0) {
-        container.textContent = "لا توجد منتجات حالياً.";
+    if(list.length===0){
+        container.textContent="لا توجد منتجات حالياً.";
         return;
     }
 
-    list.forEach(product => {
-        const card = document.createElement("div");
-        card.className = "product";
+    list.forEach(product=>{
+        const card=document.createElement("div");
+        card.className="product";
 
-        const title = document.createElement("h4");
-        title.textContent = (product.icon || "📦") + " " + product.name;
+        const title=document.createElement("h4");
+        title.textContent=(product.icon||"📦")+" "+product.name;
 
-        const price = document.createElement("p");
-        price.className = "price";
-        price.textContent = Number(product.price).toLocaleString() + " جنيه";
+        const price=document.createElement("p");
+        price.className="price";
+        price.textContent=Number(product.price).toLocaleString()+" جنيه";
 
-        const editButton = document.createElement("button");
-        editButton.className = "edit";
-        editButton.textContent = "تعديل";
-        editButton.onclick = () => editProduct(product.id);
+        const editButton=document.createElement("button");
+        editButton.className="edit";
+        editButton.textContent="تعديل";
+        editButton.onclick=()=>editProduct(product.id);
 
-        const deleteButton = document.createElement("button");
-        deleteButton.className = "delete";
-        deleteButton.textContent = "حذف";
-        deleteButton.onclick = () => deleteProduct(product.id);
+        const deleteButton=document.createElement("button");
+        deleteButton.className="delete";
+        deleteButton.textContent="حذف";
+        deleteButton.onclick=()=>deleteProduct(product.id);
 
-        card.append(title, price, editButton, deleteButton);
+        card.append(title,price,editButton,deleteButton);
         container.appendChild(card);
     });
 }
@@ -751,20 +873,22 @@ function renderProducts() {
    تعديل منتج
 ================================= */
 
-function editProduct(id) {
-    const product = products.find(
-        p => String(p.id) === String(id) &&
-             String(p.storeId) === String(activeStoreId)
+function editProduct(id){
+    if(!ensureMerchant()) return;
+
+    const product=products.find(p=>
+        String(p.id)===String(id)&&
+        String(p.storeId)===String(activeStoreId)
     );
 
-    if (!product) return;
+    if(!product) return;
 
-    document.getElementById("productName").value = product.name;
-    document.getElementById("productPrice").value = product.price;
-    document.getElementById("editId").value = product.id;
-    document.getElementById("cancelEdit").style.display = "inline-block";
+    document.getElementById("productName").value=product.name;
+    document.getElementById("productPrice").value=product.price;
+    document.getElementById("editId").value=product.id;
+    document.getElementById("cancelEdit").style.display="inline-block";
 
-    window.scrollTo({ top: 300, behavior: "smooth" });
+    window.scrollTo({top:300,behavior:"smooth"});
 }
 
 
@@ -772,11 +896,11 @@ function editProduct(id) {
    إلغاء التعديل
 ================================= */
 
-function cancelEdit() {
-    document.getElementById("productName").value = "";
-    document.getElementById("productPrice").value = "";
-    document.getElementById("editId").value = "";
-    document.getElementById("cancelEdit").style.display = "none";
+function cancelEdit(){
+    document.getElementById("productName").value="";
+    document.getElementById("productPrice").value="";
+    document.getElementById("editId").value="";
+    document.getElementById("cancelEdit").style.display="none";
 }
 
 
@@ -784,48 +908,51 @@ function cancelEdit() {
    حذف منتج من السحابة
 ================================= */
 
-async function deleteProduct(id) {
-    if (!confirm("هل تريد حذف هذا المنتج؟")) return;
-    if (!accountReady) return alert("انتظر حتى يتم التحقق من حسابك.");
+async function deleteProduct(id){
+    if(!ensureMerchant()) return;
+    if(!confirm("هل تريد حذف هذا المنتج؟")) return;
 
-    try {
-        if (!(await verifyOwnedStore(activeStoreId))) {
+    const uid=currentUserUid;
+    const storeId=activeStoreId;
+
+    try{
+        if(!(await verifyOwnedStore(storeId,uid))){
             return alert("لا تملك صلاحية حذف منتجات هذا المتجر.");
         }
 
-        const product = products.find(
-            p => String(p.id) === String(id) &&
-                 String(p.storeId) === String(activeStoreId)
+        const product=products.find(p=>
+            String(p.id)===String(id)&&
+            String(p.storeId)===String(storeId)
         );
 
-        if (!product) return alert("المنتج غير موجود.");
+        if(!product) return alert("المنتج غير موجود.");
 
-        const productRef = doc(db, "products", String(id));
-        const snapshot = await getDoc(productRef);
+        const productRef=doc(db,"products",String(id));
+        const snapshot=await getDoc(productRef);
 
-        if (!snapshot.exists()) {
-            return alert("المنتج غير موجود في قاعدة البيانات.");
-        }
+        if(!(await verifyMerchantSession(uid))) return;
 
-        if (String(snapshot.data().storeId) !== String(activeStoreId)) {
+        if(!snapshot.exists()) return alert("المنتج غير موجود في قاعدة البيانات.");
+
+        if(String(snapshot.data().storeId)!==String(storeId)){
             return alert("هذا المنتج لا يتبع المتجر المحدد.");
         }
 
         await deleteDoc(productRef);
 
-        products = products.filter(
-            p => !(String(p.id) === String(id) &&
-                   String(p.storeId) === String(activeStoreId))
+        if(!(await verifyMerchantSession(uid))) return;
+
+        products=products.filter(p=>
+            !(String(p.id)===String(id)&&String(p.storeId)===String(storeId))
         );
 
         saveProductsData();
         renderProducts();
 
         alert("تم حذف المنتج من السحابة بنجاح.");
-
-    } catch (error) {
+    }catch(error){
         console.error(error);
-        alert("تعذر حذف المنتج: " + (error.code || error.message));
+        alert("تعذر حذف المنتج: "+(error.code||error.message));
     }
 }
 
@@ -834,45 +961,45 @@ async function deleteProduct(id) {
    بيانات الزبون
 ================================= */
 
-function renderCustomerInfo(customer) {
-    const box = document.createElement("div");
-    box.className = "customer-info";
+function renderCustomerInfo(customer){
+    const box=document.createElement("div");
+    box.className="customer-info";
 
-    const heading = document.createElement("h4");
-    heading.textContent = "👤 بيانات الزبون والتوصيل";
+    const heading=document.createElement("h4");
+    heading.textContent="👤 بيانات الزبون والتوصيل";
     box.appendChild(heading);
 
-    if (!customer) {
-        const line = document.createElement("p");
-        line.textContent = "لا توجد بيانات زبون مسجلة لهذا الطلب.";
+    if(!customer){
+        const line=document.createElement("p");
+        line.textContent="لا توجد بيانات زبون مسجلة لهذا الطلب.";
         box.appendChild(line);
         return box;
     }
 
-    const fields = [
-        ["الاسم", customer.name],
-        ["الهاتف", customer.phone],
-        ["المنطقة", customer.region],
-        ["العنوان", customer.address],
-        ["ملاحظة", customer.note]
+    const fields=[
+        ["الاسم",customer.name],
+        ["الهاتف",customer.phone],
+        ["المنطقة",customer.region],
+        ["العنوان",customer.address],
+        ["ملاحظة",customer.note]
     ];
 
-    fields.forEach(([label, value]) => {
-        if (!value && label === "ملاحظة") return;
+    fields.forEach(([label,value])=>{
+        if(!value&&label==="ملاحظة") return;
 
-        const line = document.createElement("p");
+        const line=document.createElement("p");
 
-        if (label === "الهاتف" && value) {
+        if(label==="الهاتف"&&value){
             line.append("الهاتف: ");
 
-            const link = document.createElement("a");
-            link.className = "phone-link";
-            link.href = "tel:" + String(value).replace(/[^\d+]/g, "");
-            link.textContent = value;
+            const link=document.createElement("a");
+            link.className="phone-link";
+            link.href="tel:"+String(value).replace(/[^\d+]/g,"");
+            link.textContent=value;
 
             line.appendChild(link);
-        } else {
-            line.textContent = label + ": " + (value || "غير متوفر");
+        }else{
+            line.textContent=label+": "+(value||"غير متوفر");
         }
 
         box.appendChild(line);
@@ -886,16 +1013,16 @@ function renderCustomerInfo(customer) {
    تاريخ الطلب
 ================================= */
 
-function formatOrderDate(order) {
-    if (order.date) return order.date;
+function formatOrderDate(order){
+    if(order.date) return order.date;
 
-    const value = order.createdAt;
+    const value=order.createdAt;
 
-    if (value && typeof value.toDate === "function") {
+    if(value&&typeof value.toDate==="function"){
         return value.toDate().toLocaleString("ar");
     }
 
-    if (value instanceof Date) {
+    if(value instanceof Date){
         return value.toLocaleString("ar");
     }
 
@@ -907,25 +1034,19 @@ function formatOrderDate(order) {
    دمج الطلبات المحلية والسحابية
 ================================= */
 
-function getCombinedOrders() {
+function getCombinedOrders(){
     refreshOrders();
 
-    const map = new Map();
+    const map=new Map();
 
     orders
-        .filter(o => String(o.storeId) === String(activeStoreId))
-        .forEach(order => {
-            map.set(String(order.id), {
-                ...order,
-                _cloud: false
-            });
+        .filter(o=>String(o.storeId)===String(activeStoreId))
+        .forEach(order=>{
+            map.set(String(order.id),{...order,_cloud:false});
         });
 
-    cloudOrders.forEach(order => {
-        map.set(String(order.id), {
-            ...order,
-            _cloud: true
-        });
+    cloudOrders.forEach(order=>{
+        map.set(String(order.id),{...order,_cloud:true});
     });
 
     return Array.from(map.values()).reverse();
@@ -936,148 +1057,138 @@ function getCombinedOrders() {
    عرض الطلبات
 ================================= */
 
-async function renderOrders() {
-    const container = document.getElementById("ordersList");
-    container.innerHTML = "";
+async function renderOrders(){
+    const container=document.getElementById("ordersList");
+    container.innerHTML="";
 
-    if (!activeStoreId) {
-        container.textContent = "اختر متجراً لعرض طلباته.";
+    if(!activeStoreId){
+        container.textContent="اختر متجراً لعرض طلباته.";
         return;
     }
 
-    container.textContent = "جارٍ تحميل الطلبات من السحابة...";
+    const requestedStoreId=activeStoreId;
+    const requestedUid=currentUserUid;
 
-    let cloudError = null;
+    container.textContent="جارٍ تحميل الطلبات من السحابة...";
 
-    try {
-        await loadCloudOrders(activeStoreId);
-    } catch (error) {
-        console.error("خطأ تحميل الطلبات:", error);
-        cloudOrders = [];
-        cloudError = error;
+    let cloudError=null;
+
+    try{
+        await loadCloudOrders(requestedStoreId);
+
+        if(!(await verifyMerchantSession(requestedUid))) return;
+        if(activeStoreId!==requestedStoreId) return;
+    }catch(error){
+        console.error("خطأ تحميل الطلبات:",error);
+        cloudOrders=[];
+        cloudError=error;
     }
 
-    const list = getCombinedOrders();
-    container.innerHTML = "";
+    if(!(await verifyMerchantSession(requestedUid))) return;
+    if(activeStoreId!==requestedStoreId) return;
 
-    if (cloudError) {
-        const warning = document.createElement("p");
-        warning.className = "empty";
-        warning.textContent =
-            "تعذر تحميل الطلبات السحابية: " +
-            (cloudError.code || cloudError.message);
+    const list=getCombinedOrders();
+    container.innerHTML="";
+
+    if(cloudError){
+        const warning=document.createElement("p");
+        warning.className="empty";
+        warning.textContent="تعذر تحميل الطلبات السحابية: "+(cloudError.code||cloudError.message);
         container.appendChild(warning);
     }
 
-    if (list.length === 0) {
-        const empty = document.createElement("p");
-        empty.className = "empty";
-        empty.textContent = cloudError
-            ? "لا توجد طلبات محلية لعرضها."
-            : "لا توجد طلبات لهذا المتجر حتى الآن.";
+    if(list.length===0){
+        const empty=document.createElement("p");
+        empty.className="empty";
+        empty.textContent=cloudError
+            ?"لا توجد طلبات محلية لعرضها."
+            :"لا توجد طلبات لهذا المتجر حتى الآن.";
 
         container.appendChild(empty);
         return;
     }
 
-    list.forEach(order => {
-        const card = document.createElement("div");
-        card.className = "order";
+    list.forEach(order=>{
+        const card=document.createElement("div");
+        card.className="order";
 
-        const title = document.createElement("h4");
-        title.textContent = "🧾 طلب رقم: " + order.id;
+        const title=document.createElement("h4");
+        title.textContent="🧾 طلب رقم: "+order.id;
 
-        const label = document.createElement("span");
-        label.className = order._cloud ? "cloud-label" : "local-label";
-        label.textContent = order._cloud
-            ? "☁️ طلب سحابي"
-            : "طلب محلي قديم";
+        const label=document.createElement("span");
+        label.className=order._cloud?"cloud-label":"local-label";
+        label.textContent=order._cloud?"☁️ طلب سحابي":"طلب محلي قديم";
 
-        const date = document.createElement("p");
-        date.textContent = "التاريخ: " + formatOrderDate(order);
+        const date=document.createElement("p");
+        date.textContent="التاريخ: "+formatOrderDate(order);
 
-        const status = document.createElement("p");
-        status.className = "order-status";
-        status.textContent = "الحالة: " + (order.status || "جديد");
+        const status=document.createElement("p");
+        status.className="order-status";
+        status.textContent="الحالة: "+(order.status||"جديد");
 
-        const customerBox = renderCustomerInfo(order.customer);
+        const customerBox=renderCustomerInfo(order.customer);
 
-        const itemsBox = document.createElement("div");
-        itemsBox.className = "order-items";
+        const itemsBox=document.createElement("div");
+        itemsBox.className="order-items";
 
-        const itemsTitle = document.createElement("strong");
-        itemsTitle.textContent = "📦 المنتجات المطلوبة:";
+        const itemsTitle=document.createElement("strong");
+        itemsTitle.textContent="📦 المنتجات المطلوبة:";
         itemsBox.appendChild(itemsTitle);
 
-        (order.items || []).forEach(item => {
-            const line = document.createElement("p");
-            const quantity = Number(item.quantity || 0);
-            const price = Number(item.price || 0);
+        (order.items||[]).forEach(item=>{
+            const line=document.createElement("p");
+            const quantity=Number(item.quantity||0);
+            const price=Number(item.price||0);
 
-            line.textContent =
-                (item.name || "منتج") +
-                " × " + quantity +
-                " = " + (price * quantity).toLocaleString() +
+            line.textContent=
+                (item.name||"منتج")+
+                " × "+quantity+
+                " = "+(price*quantity).toLocaleString()+
                 " جنيه";
 
             itemsBox.appendChild(line);
         });
 
-        const total = document.createElement("p");
-        total.className = "price";
-        total.textContent =
-            "💰 إجمالي الطلب: " +
-            Number(order.total || 0).toLocaleString() +
-            " جنيه";
+        const total=document.createElement("p");
+        total.className="price";
+        total.textContent="💰 إجمالي الطلب: "+Number(order.total||0).toLocaleString()+" جنيه";
 
-        const select = document.createElement("select");
+        const select=document.createElement("select");
 
-        [
-            "جديد",
-            "قيد التجهيز",
-            "جاهز للتسليم",
-            "تم التسليم",
-            "ملغي"
-        ].forEach(value => {
-            const option = document.createElement("option");
-            option.value = value;
-            option.textContent = value;
+        ["جديد","قيد التجهيز","جاهز للتسليم","تم التسليم","ملغي"].forEach(value=>{
+            const option=document.createElement("option");
+            option.value=value;
+            option.textContent=value;
             select.appendChild(option);
         });
 
-        const currentStatus = order.status || "جديد";
+        const currentStatus=order.status||"جديد";
 
-        if (!Array.from(select.options).some(o => o.value === currentStatus)) {
-            const option = document.createElement("option");
-            option.value = currentStatus;
-            option.textContent = currentStatus;
+        if(!Array.from(select.options).some(o=>o.value===currentStatus)){
+            const option=document.createElement("option");
+            option.value=currentStatus;
+            option.textContent=currentStatus;
             select.appendChild(option);
         }
 
-        select.value = currentStatus;
+        select.value=currentStatus;
 
-        const updateButton = document.createElement("button");
-        updateButton.className = "save";
-        updateButton.textContent = "تحديث حالة الطلب";
+        const updateButton=document.createElement("button");
+        updateButton.className="save";
+        updateButton.textContent="تحديث حالة الطلب";
 
-        updateButton.onclick = async function() {
-            await updateOrderStatus(
-                order.id,
-                select.value,
-                order._cloud
-            );
+        updateButton.onclick=async function(){
+            updateButton.disabled=true;
+            try{
+                await updateOrderStatus(order.id,select.value,order._cloud);
+            }finally{
+                updateButton.disabled=false;
+            }
         };
 
         card.append(
-            title,
-            label,
-            date,
-            status,
-            customerBox,
-            itemsBox,
-            total,
-            select,
-            updateButton
+            title,label,date,status,customerBox,
+            itemsBox,total,select,updateButton
         );
 
         container.appendChild(card);
@@ -1089,78 +1200,79 @@ async function renderOrders() {
    تحديث حالة الطلب
 ================================= */
 
-async function updateOrderStatus(orderId, newStatus, isCloud) {
-    if (!accountReady) {
-        alert("انتظر حتى يتم التحقق من حسابك.");
+async function updateOrderStatus(orderId,newStatus,isCloud){
+    if(!ensureMerchant()){
+        alert("انتهت صلاحية الجلسة.");
         return;
     }
 
-    const allowed = [
-        "جديد",
-        "قيد التجهيز",
-        "جاهز للتسليم",
-        "تم التسليم",
-        "ملغي"
-    ];
+    const uid=currentUserUid;
+    const storeId=activeStoreId;
 
-    if (!allowed.includes(newStatus)) {
+    const allowed=["جديد","قيد التجهيز","جاهز للتسليم","تم التسليم","ملغي"];
+
+    if(!allowed.includes(newStatus)){
         alert("حالة الطلب غير صحيحة.");
         return;
     }
 
-    try {
-        if (isCloud) {
-            const orderRef = doc(db, "orders", String(orderId));
+    try{
+        if(!(await verifyOwnedStore(storeId,uid))){
+            return alert("لا تملك صلاحية إدارة طلبات هذا المتجر.");
+        }
 
-            await updateDoc(orderRef, {
-                status: newStatus
-            });
+        if(isCloud){
+            const orderRef=doc(db,"orders",String(orderId));
+            const orderSnapshot=await getDoc(orderRef);
 
-            const cloudOrder = cloudOrders.find(
-                o => String(o.id) === String(orderId)
-            );
+            if(!(await verifyMerchantSession(uid))) return;
 
-            if (cloudOrder) cloudOrder.status = newStatus;
+            if(!orderSnapshot.exists()){
+                return alert("الطلب غير موجود في قاعدة البيانات.");
+            }
 
-            const localOrder = orders.find(
-                o => String(o.id) === String(orderId)
-            );
+            const orderData=orderSnapshot.data();
 
-            if (localOrder) {
-                localOrder.status = newStatus;
+            if(String(orderData.storeId)!==String(storeId) ||
+               orderData.ownerUid!==uid){
+                return alert("لا تملك صلاحية تعديل هذا الطلب.");
+            }
+
+            await updateDoc(orderRef,{status:newStatus});
+
+            if(!(await verifyMerchantSession(uid))) return;
+
+            const cloudOrder=cloudOrders.find(o=>String(o.id)===String(orderId));
+            if(cloudOrder) cloudOrder.status=newStatus;
+
+            const localOrder=orders.find(o=>String(o.id)===String(orderId));
+            if(localOrder){
+                localOrder.status=newStatus;
                 saveOrdersData();
             }
 
             alert("تم تحديث حالة الطلب في السحابة بنجاح 💚");
-
-        } else {
-            const localOrder = orders.find(
-                o => String(o.id) === String(orderId)
+        }else{
+            const localOrder=orders.find(o=>
+                String(o.id)===String(orderId)&&
+                String(o.storeId)===String(storeId)
             );
 
-            if (!localOrder) {
+            if(!localOrder){
                 alert("لم يتم العثور على الطلب المحلي.");
                 return;
             }
 
-            localOrder.status = newStatus;
+            localOrder.status=newStatus;
             saveOrdersData();
 
-            alert(
-                "تم تحديث الطلب المحلي فقط.\n" +
-                "هذا الطلب غير موجود في السحابة."
-            );
+            alert("تم تحديث الطلب المحلي فقط.\nهذا الطلب غير موجود في السحابة.");
         }
 
         await renderOrders();
-
-    } catch (error) {
+    }catch(error){
         console.error(error);
-
-        alert(
-            "تعذر تحديث حالة الطلب.\n" +
-            (error.code || error.message)
-        );
+        alert("تعذر تحديث حالة الطلب.\n"+(error.code||error.message));
     }
 }
 
@@ -1169,17 +1281,19 @@ async function updateOrderStatus(orderId, newStatus, isCloud) {
    تشغيل الصفحة
 ================================= */
 
-function initialize() {
-    if (stores.length > 0) {
-        activeStoreId = String(stores[0].id);
+function initialize(){
+    if(!accountReady) return;
+
+    if(stores.length>0){
+        activeStoreId=String(stores[0].id);
     }
 
     renderStoreSelect();
 
-    if (activeStoreId) {
-        document.getElementById("storeSelect").value = activeStoreId;
+    if(activeStoreId){
+        document.getElementById("storeSelect").value=activeStoreId;
         selectStore();
-    } else {
+    }else{
         renderProducts();
         renderOrders();
     }
@@ -1190,22 +1304,15 @@ function initialize() {
    ربط الأزرار
 ================================= */
 
-window.selectStore = selectStore;
-window.saveStore = saveStore;
-window.createStore = createStore;
-window.saveProduct = saveProduct;
-window.cancelEdit = cancelEdit;
-window.editProduct = editProduct;
-window.deleteProduct = deleteProduct;
+window.selectStore=selectStore;
+window.saveStore=saveStore;
+window.createStore=createStore;
+window.saveProduct=saveProduct;
+window.cancelEdit=cancelEdit;
+window.editProduct=editProduct;
+window.deleteProduct=deleteProduct;
 
-document.getElementById("storeSelect").addEventListener(
-    "change",
-    selectStore
-);
+document.getElementById("storeSelect").addEventListener("change",selectStore);
 
-</script>
-
-<script src="bottom-nav.js" defer></script>
-
-</body>
+</script></body>
     </html> 
