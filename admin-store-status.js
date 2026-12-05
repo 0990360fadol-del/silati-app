@@ -7,353 +7,401 @@ import {
 import {
   collection,
   doc,
+  getDoc,
   getDocs,
+  updateDoc,
   writeBatch,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 
+/* =========================================
+   إعدادات النظام
+========================================= */
+
+const STATUS_ACTIVE = "active";
+const STATUS_PAUSED = "paused";
+
 let currentAdmin = null;
-let storesData = [];
-let usersMap = new Map();
+let storesCache = [];
+let statusModalCreated = false;
 
-const style = document.createElement("style");
 
-style.textContent = `
-#storeStatusButton {
-  position:fixed;
-  right:15px;
-  bottom:105px;
-  z-index:99990;
-  border:0;
-  border-radius:30px;
-  padding:13px 18px;
-  background:linear-gradient(120deg,#101b3d,#087f5b);
-  color:#fff;
-  font-weight:bold;
-  font-size:14px;
-  box-shadow:0 5px 18px #0003;
-  cursor:pointer;
-  font-family:Arial,sans-serif;
+/* =========================================
+   أدوات مساعدة
+========================================= */
+
+function storeStatus(store) {
+  return store.status === STATUS_PAUSED
+    ? STATUS_PAUSED
+    : STATUS_ACTIVE;
 }
-#storeStatusPanel {
-  position:fixed;
-  inset:0;
-  z-index:99999;
-  background:#f2f5f4;
-  overflow:auto;
-  padding:15px;
-  font-family:Arial,sans-serif;
-  direction:rtl;
-  color:#26332e;
+
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
 }
-#storeStatusPanel[hidden] {
-  display:none !important;
-}
-.store-status-head {
-  max-width:850px;
-  margin:0 auto 15px;
-  background:linear-gradient(120deg,#101b3d,#087f5b);
-  color:white;
-  padding:19px;
-  border-radius:17px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-}
-.store-status-head h2 {
-  margin:0;
-  font-size:19px;
-}
-.store-status-close {
-  background:#ffffff22;
-  border:1px solid #ffffff55;
-  color:white;
-  border-radius:10px;
-  padding:10px 13px;
-  cursor:pointer;
-}
-.store-status-content {
-  max-width:850px;
-  margin:auto;
-}
-.store-status-search {
-  width:100%;
-  padding:14px;
-  border:1px solid #dce6e1;
-  border-radius:12px;
-  font-size:15px;
-  margin:5px 0 15px;
-  box-sizing:border-box;
-}
-.store-status-summary {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:9px;
-  margin-bottom:15px;
-}
-.store-status-stat {
-  background:white;
-  border:1px solid #e5ece8;
-  border-radius:13px;
-  padding:13px 7px;
-  text-align:center;
-}
-.store-status-stat strong {
-  display:block;
-  color:#087f5b;
-  font-size:22px;
-  margin-bottom:5px;
-}
-.store-status-stat span {
-  font-size:12px;
-  color:#718078;
-}
-.store-status-card {
-  background:white;
-  border:1px solid #e5ece8;
-  border-radius:15px;
-  padding:16px;
-  margin-bottom:12px;
-  box-shadow:0 3px 10px #00000008;
-}
-.store-status-card h3 {
-  margin:0 0 8px;
-  color:#101b3d;
-  font-size:18px;
-}
-.store-status-meta {
-  color:#68766e;
-  font-size:13px;
-  line-height:1.9;
-}
-.store-status-badge {
-  display:inline-block;
-  border-radius:20px;
-  padding:6px 11px;
-  font-size:12px;
-  font-weight:bold;
-  margin:8px 0;
-}
-.store-status-active {
-  color:#087f5b;
-  background:#e5f5ed;
-}
-.store-status-paused {
-  color:#a33b32;
-  background:#ffeded;
-}
-.store-status-reason {
-  background:#fff8e7;
-  border:1px solid #f3e2b7;
-  color:#765c20;
-  border-radius:10px;
-  padding:10px;
-  margin:9px 0;
-  font-size:13px;
-  line-height:1.8;
-}
-.store-status-actions {
-  display:flex;
-  gap:9px;
-  margin-top:12px;
-}
-.store-status-actions button {
-  flex:1;
-  border:0;
-  border-radius:10px;
-  padding:12px 8px;
-  color:white;
-  font-weight:bold;
-  cursor:pointer;
-}
-.store-pause-button {
-  background:#b83c35;
-}
-.store-activate-button {
-  background:#087f5b;
-}
-.store-status-actions button:disabled {
-  opacity:.55;
-  cursor:wait;
-}
-.store-status-empty {
-  background:white;
-  border-radius:14px;
-  padding:25px;
-  text-align:center;
-  line-height:2;
-}
-@media(max-width:480px) {
-  .store-status-summary {
-    grid-template-columns:1fr 1fr;
-  }
-  .store-status-actions {
-    flex-direction:column;
+
+function notify(message) {
+  if (typeof window.showToast === "function") {
+    window.showToast(message);
+  } else {
+    alert(message);
   }
 }
-`;
-
-document.head.appendChild(style);
 
 
-const button = document.createElement("button");
-button.id = "storeStatusButton";
-button.textContent = "⏸️ حالة المتاجر";
-button.hidden = true;
-document.body.appendChild(button);
+/* =========================================
+   إنشاء الواجهة
+========================================= */
 
+function createInterface() {
+  if (document.getElementById("silatiStoreStatusButton")) return;
 
-const panel = document.createElement("section");
-panel.id = "storeStatusPanel";
-panel.hidden = true;
+  const style = document.createElement("style");
 
-panel.innerHTML = `
-  <header class="store-status-head">
-    <h2>🏪 إدارة حالة المتاجر</h2>
-    <button class="store-status-close" id="closeStoreStatus">
-      إغلاق ✕
-    </button>
-  </header>
+  style.textContent = `
+    #silatiStoreStatusButton {
+      position:fixed;
+      left:18px;
+      bottom:85px;
+      z-index:9998;
+      border:0;
+      border-radius:30px;
+      padding:13px 19px;
+      background:#075b43;
+      color:#fff;
+      font-weight:bold;
+      font-size:14px;
+      box-shadow:0 5px 20px #0003;
+      cursor:pointer;
+    }
 
-  <main class="store-status-content">
-    <div class="store-status-summary">
-      <div class="store-status-stat">
-        <strong id="statusTotal">0</strong>
-        <span>إجمالي المتاجر</span>
+    #silatiStoreStatusOverlay {
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:99999;
+      background:#0009;
+      padding:15px;
+      overflow-y:auto;
+      align-items:center;
+      justify-content:center;
+    }
+
+    #silatiStoreStatusPanel {
+      background:#f5f8f6;
+      width:100%;
+      max-width:650px;
+      max-height:90vh;
+      overflow-y:auto;
+      border-radius:20px;
+      padding:18px;
+      direction:rtl;
+      font-family:inherit;
+      color:#183b30;
+    }
+
+    .silati-status-head {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:15px;
+    }
+
+    .silati-status-head h2 {
+      margin:0;
+      font-size:19px;
+    }
+
+    .silati-status-close {
+      border:0;
+      background:#e5ece8;
+      width:38px;
+      height:38px;
+      border-radius:50%;
+      font-size:20px;
+      cursor:pointer;
+    }
+
+    .silati-status-summary {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-bottom:15px;
+    }
+
+    .silati-status-stat {
+      background:#fff;
+      border-radius:13px;
+      padding:13px;
+      text-align:center;
+      box-shadow:0 2px 8px #0000000a;
+    }
+
+    .silati-status-stat strong {
+      display:block;
+      font-size:24px;
+      margin-bottom:4px;
+    }
+
+    .silati-status-search {
+      width:100%;
+      padding:13px;
+      border:1px solid #dce7e1;
+      border-radius:12px;
+      outline:none;
+      margin-bottom:13px;
+      font-size:14px;
+      box-sizing:border-box;
+    }
+
+    .silati-status-card {
+      background:#fff;
+      border:1px solid #e5ece8;
+      border-radius:15px;
+      padding:14px;
+      margin-bottom:11px;
+    }
+
+    .silati-status-card h3 {
+      margin:0 0 7px;
+      font-size:16px;
+    }
+
+    .silati-status-info {
+      color:#66766e;
+      font-size:13px;
+      line-height:1.8;
+    }
+
+    .silati-status-badge {
+      display:inline-block;
+      padding:5px 10px;
+      border-radius:20px;
+      font-size:12px;
+      font-weight:bold;
+      margin:5px 0 9px;
+    }
+
+    .silati-active {
+      background:#e1f5e9;
+      color:#087f45;
+    }
+
+    .silati-paused {
+      background:#ffebeb;
+      color:#c62828;
+    }
+
+    .silati-status-actions {
+      display:flex;
+      gap:8px;
+      margin-top:10px;
+    }
+
+    .silati-status-actions button {
+      flex:1;
+      border:0;
+      border-radius:10px;
+      padding:11px 8px;
+      font-weight:bold;
+      cursor:pointer;
+      font-size:13px;
+    }
+
+    .silati-pause-btn {
+      background:#ffeded;
+      color:#bd2525;
+    }
+
+    .silati-activate-btn {
+      background:#e1f5e9;
+      color:#087f45;
+    }
+
+    .silati-status-empty {
+      text-align:center;
+      padding:30px 10px;
+      color:#718078;
+    }
+
+    .silati-status-loading {
+      text-align:center;
+      padding:25px;
+      color:#64756b;
+    }
+
+    .silati-status-reason {
+      background:#fff8e8;
+      color:#80621d;
+      padding:9px;
+      border-radius:9px;
+      font-size:12px;
+      margin-top:8px;
+    }
+
+    @media(max-width:450px) {
+      #silatiStoreStatusPanel {
+        padding:13px;
+      }
+
+      #silatiStoreStatusButton {
+        left:10px;
+        bottom:75px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const button = document.createElement("button");
+
+  button.id = "silatiStoreStatusButton";
+  button.textContent = "⏸️ حالة المتاجر";
+
+  button.addEventListener("click", openStatusPanel);
+
+  document.body.appendChild(button);
+
+  const overlay = document.createElement("div");
+
+  overlay.id = "silatiStoreStatusOverlay";
+
+  overlay.innerHTML = `
+    <div id="silatiStoreStatusPanel">
+
+      <div class="silati-status-head">
+        <h2>🏪 إدارة حالة المتاجر</h2>
+        <button class="silati-status-close" id="silatiStatusClose">×</button>
       </div>
-      <div class="store-status-stat">
-        <strong id="statusActive">0</strong>
-        <span>متاجر نشطة</span>
+
+      <div class="silati-status-summary">
+        <div class="silati-status-stat">
+          <strong id="silatiActiveCount">0</strong>
+          <span>متاجر نشطة</span>
+        </div>
+
+        <div class="silati-status-stat">
+          <strong id="silatiPausedCount">0</strong>
+          <span>متاجر موقوفة</span>
+        </div>
       </div>
-      <div class="store-status-stat">
-        <strong id="statusPaused">0</strong>
-        <span>متاجر موقوفة</span>
+
+      <input
+        id="silatiStatusSearch"
+        class="silati-status-search"
+        placeholder="ابحث باسم المتجر أو المنطقة..."
+      >
+
+      <div id="silatiStatusList">
+        <div class="silati-status-loading">جاري تحميل المتاجر...</div>
       </div>
+
     </div>
+  `;
 
-    <input
-      id="storeStatusSearch"
-      class="store-status-search"
-      type="search"
-      placeholder="ابحث باسم المتجر أو التاجر أو المنطقة..."
-    >
+  document.body.appendChild(overlay);
 
-    <div id="storeStatusList">
-      <div class="store-status-empty">جاري تحميل المتاجر...</div>
-    </div>
-  </main>
-`;
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) closeStatusPanel();
+  });
 
-document.body.appendChild(panel);
+  document.getElementById("silatiStatusClose")
+    .addEventListener("click", closeStatusPanel);
 
-
-const $ = id => document.getElementById(id);
+  document.getElementById("silatiStatusSearch")
+    .addEventListener("input", renderStores);
+}
 
 
-$("closeStoreStatus").addEventListener("click", () => {
-  panel.hidden = true;
-});
+/* =========================================
+   فتح وإغلاق اللوحة
+========================================= */
 
+async function openStatusPanel() {
+  const overlay = document.getElementById("silatiStoreStatusOverlay");
 
-button.addEventListener("click", async () => {
-  panel.hidden = false;
+  overlay.style.display = "flex";
+
   await loadStores();
-});
+}
 
-
-$("storeStatusSearch").addEventListener("input", renderStores);
-
-
-function getStatus(store) {
-  return store.status === "paused" ? "paused" : "active";
+function closeStatusPanel() {
+  document.getElementById("silatiStoreStatusOverlay")
+    .style.display = "none";
 }
 
 
-function getOwnerName(store) {
-  const owner = usersMap.get(store.ownerUid);
-
-  if (!owner) {
-    return "مالك غير مرتبط";
-  }
-
-  return owner.name
-    || owner.fullName
-    || owner.displayName
-    || owner.email
-    || "تاجر سِلّتي";
-}
-
-
-function updateStatistics() {
-  const active = storesData.filter(
-    store => getStatus(store) === "active"
-  ).length;
-
-  const paused = storesData.length - active;
-
-  $("statusTotal").textContent = storesData.length;
-  $("statusActive").textContent = active;
-  $("statusPaused").textContent = paused;
-}
-
+/* =========================================
+   تحميل المتاجر
+========================================= */
 
 async function loadStores() {
-  $("storeStatusList").innerHTML =
-    `<div class="store-status-empty">⏳ جاري تحميل البيانات...</div>`;
+  const list = document.getElementById("silatiStatusList");
+
+  list.innerHTML = `
+    <div class="silati-status-loading">
+      جاري تحميل بيانات المتاجر...
+    </div>
+  `;
 
   try {
-    const [storesSnapshot, usersSnapshot] = await Promise.all([
-      getDocs(collection(db, "stores")),
-      getDocs(collection(db, "users"))
-    ]);
+    const snapshot = await getDocs(collection(db, "stores"));
 
-    storesData = storesSnapshot.docs.map(item => ({
-      ...item.data(),
-      id: item.id
+    storesCache = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
     }));
 
-    usersMap.clear();
-
-    usersSnapshot.forEach(item => {
-      usersMap.set(item.id, item.data());
-    });
-
-    updateStatistics();
     renderStores();
 
   } catch (error) {
     console.error("Store status loading error:", error);
 
-    $("storeStatusList").innerHTML = `
-      <div class="store-status-empty">
-        ⚠️ تعذر تحميل المتاجر.
-        <br>
-        تحقق من اتصال الإنترنت وصلاحيات المدير.
+    list.innerHTML = `
+      <div class="silati-status-empty">
+        تعذر تحميل المتاجر.<br>
+        تحقق من اتصال الإنترنت وصلاحيات Firestore.
       </div>
     `;
   }
 }
 
 
+/* =========================================
+   عرض المتاجر
+========================================= */
+
 function renderStores() {
-  const list = $("storeStatusList");
+  const list = document.getElementById("silatiStatusList");
 
-  const search = $("storeStatusSearch")
-    .value.trim().toLowerCase();
+  if (!list) return;
 
-  list.innerHTML = "";
+  const search = (
+    document.getElementById("silatiStatusSearch")?.value || ""
+  ).trim().toLowerCase();
 
-  const filtered = storesData.filter(store => {
-    const owner = getOwnerName(store);
+  const activeCount = storesCache.filter(
+    store => storeStatus(store) === STATUS_ACTIVE
+  ).length;
 
+  const pausedCount = storesCache.length - activeCount;
+
+  document.getElementById("silatiActiveCount").textContent = activeCount;
+  document.getElementById("silatiPausedCount").textContent = pausedCount;
+
+  const filtered = storesCache.filter(store => {
     const text = [
-      store.name || "",
-      store.type || "",
-      store.region || "",
-      store.ownerUid || "",
-      owner
+      store.name,
+      store.region,
+      store.type
     ].join(" ").toLowerCase();
 
     return text.includes(search);
@@ -361,146 +409,163 @@ function renderStores() {
 
   if (!filtered.length) {
     list.innerHTML = `
-      <div class="store-status-empty">
+      <div class="silati-status-empty">
         لا توجد متاجر مطابقة للبحث.
       </div>
     `;
     return;
   }
 
-  filtered.forEach(store => {
-    const status = getStatus(store);
-    const owner = getOwnerName(store);
+  list.innerHTML = filtered.map(store => {
+    const active = storeStatus(store) === STATUS_ACTIVE;
 
-    const card = document.createElement("article");
-    card.className = "store-status-card";
+    const badge = active
+      ? `<span class="silati-status-badge silati-active">● نشط</span>`
+      : `<span class="silati-status-badge silati-paused">● موقوف مؤقتاً</span>`;
 
-    const title = document.createElement("h3");
-    title.textContent = "🏪 " + (store.name || "متجر بدون اسم");
+    const reason = !active && store.pauseReason
+      ? `<div class="silati-status-reason">
+           سبب الإيقاف: ${escapeHTML(store.pauseReason)}
+         </div>`
+      : "";
 
-    const meta = document.createElement("div");
-    meta.className = "store-status-meta";
-    meta.textContent =
-      "النشاط: " + (store.type || "غير محدد")
-      + " | المنطقة: " + (store.region || "غير محددة")
-      + " | التاجر: " + owner;
+    const action = active
+      ? `
+        <button
+          class="silati-pause-btn"
+          data-action="pause"
+          data-id="${escapeHTML(store.id)}">
+          ⏸️ إيقاف المتجر
+        </button>
+      `
+      : `
+        <button
+          class="silati-activate-btn"
+          data-action="activate"
+          data-id="${escapeHTML(store.id)}">
+          ✅ إعادة التفعيل
+        </button>
+      `;
 
-    const badge = document.createElement("span");
-    badge.className =
-      "store-status-badge "
-      + (status === "active"
-        ? "store-status-active"
-        : "store-status-paused");
+    return `
+      <div class="silati-status-card">
 
-    badge.textContent =
-      status === "active"
-        ? "● المتجر نشط"
-        : "⏸ المتجر موقوف مؤقتاً";
+        <h3>🏪 ${escapeHTML(store.name || "متجر بلا اسم")}</h3>
 
-    card.appendChild(title);
-    card.appendChild(meta);
-    card.appendChild(badge);
+        <div class="silati-status-info">
+          النوع: ${escapeHTML(store.type || "غير محدد")}<br>
+          المنطقة: ${escapeHTML(store.region || "غير محددة")}
+        </div>
 
-    if (status === "paused" && store.pauseReason) {
-      const reason = document.createElement("div");
-      reason.className = "store-status-reason";
-      reason.textContent = "سبب الإيقاف: " + store.pauseReason;
-      card.appendChild(reason);
-    }
+        ${badge}
+        ${reason}
 
-    if (store.statusUpdatedAt) {
-      const updated = document.createElement("div");
-      updated.className = "store-status-meta";
+        <div class="silati-status-actions">
+          ${action}
+        </div>
 
-      const date = store.statusUpdatedAt.toDate
-        ? store.statusUpdatedAt.toDate().toLocaleString("ar")
-        : "وقت التحديث غير متاح";
+      </div>
+    `;
+  }).join("");
 
-      updated.textContent = "آخر تغيير للحالة: " + date;
-      card.appendChild(updated);
-    }
+  list.querySelectorAll("button[data-action]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const storeId = button.dataset.id;
+      const action = button.dataset.action;
 
-    const actions = document.createElement("div");
-    actions.className = "store-status-actions";
-
-    const actionButton = document.createElement("button");
-
-    actionButton.className =
-      status === "active"
-        ? "store-pause-button"
-        : "store-activate-button";
-
-    actionButton.textContent =
-      status === "active"
-        ? "⏸ إيقاف المتجر"
-        : "✓ إعادة تفعيل المتجر";
-
-    actionButton.addEventListener("click", () => {
-      changeStoreStatus(store, actionButton);
+      if (action === "pause") {
+        await pauseStore(storeId);
+      } else {
+        await activateStore(storeId);
+      }
     });
-
-    actions.appendChild(actionButton);
-    card.appendChild(actions);
-    list.appendChild(card);
   });
 }
 
 
-async function changeStoreStatus(store, actionButton) {
-  const oldStatus = getStatus(store);
+/* =========================================
+   إيقاف متجر
+========================================= */
 
-  const newStatus =
-    oldStatus === "active" ? "paused" : "active";
+async function pauseStore(storeId) {
+  const store = storesCache.find(item => item.id === storeId);
 
-  let reason = "";
+  if (!store) return;
 
-  if (newStatus === "paused") {
-    reason = prompt(
-      "اكتب سبب إيقاف المتجر. هذا السبب سيظهر في سجل الإدارة:"
-    );
+  const reason = prompt(
+    `اكتب سبب إيقاف متجر "${store.name || ""}":`
+  );
 
-    if (reason === null) return;
+  if (reason === null) return;
 
-    reason = reason.trim();
-
-    if (!reason) {
-      alert("يجب كتابة سبب الإيقاف.");
-      return;
-    }
-
-    if (reason.length > 500) {
-      alert("سبب الإيقاف يجب ألا يتجاوز 500 حرف.");
-      return;
-    }
-
-  } else {
-    const confirmed = confirm(
-      "هل تريد إعادة تفعيل متجر " + (store.name || "") + "؟"
-    );
-
-    if (!confirmed) return;
-  }
-
-  if (!currentAdmin) {
-    alert("انتهت جلسة المدير. سجل الدخول مرة أخرى.");
+  if (!reason.trim()) {
+    alert("يجب كتابة سبب الإيقاف.");
     return;
   }
 
-  actionButton.disabled = true;
-  actionButton.textContent = "جارٍ الحفظ...";
+  const confirmed = confirm(
+    `هل تريد إيقاف متجر "${store.name || ""}" مؤقتاً؟`
+  );
+
+  if (!confirmed) return;
+
+  await changeStoreStatus(
+    store,
+    STATUS_PAUSED,
+    reason.trim()
+  );
+}
+
+
+/* =========================================
+   إعادة تفعيل متجر
+========================================= */
+
+async function activateStore(storeId) {
+  const store = storesCache.find(item => item.id === storeId);
+
+  if (!store) return;
+
+  const confirmed = confirm(
+    `هل تريد إعادة تفعيل متجر "${store.name || ""}"؟`
+  );
+
+  if (!confirmed) return;
+
+  await changeStoreStatus(
+    store,
+    STATUS_ACTIVE,
+    ""
+  );
+}
+
+
+/* =========================================
+   تنفيذ تغيير الحالة وتسجيل الحدث
+========================================= */
+
+async function changeStoreStatus(store, newStatus, reason) {
+  if (!currentAdmin) {
+    notify("تعذر التحقق من حساب المدير.");
+    return;
+  }
+
+  const oldStatus = storeStatus(store);
+
+  if (oldStatus === newStatus) {
+    notify("المتجر يحمل هذه الحالة بالفعل.");
+    return;
+  }
 
   try {
-    const storeRef = doc(db, "stores", store.id);
-
-    const eventRef = doc(collection(db, "securityEvents"));
-
     const batch = writeBatch(db);
 
-    const pauseReason = newStatus === "paused" ? reason : "";
+    const storeRef = doc(db, "stores", store.id);
+    const eventRef = doc(collection(db, "securityEvents"));
 
     batch.update(storeRef, {
       status: newStatus,
-      pauseReason: pauseReason,
+      pauseReason: reason,
       statusUpdatedAt: serverTimestamp(),
       statusUpdatedBy: currentAdmin.uid,
       lastSecurityEventId: eventRef.id
@@ -509,10 +574,10 @@ async function changeStoreStatus(store, actionButton) {
     batch.set(eventRef, {
       eventType: "store_status_changed",
       storeId: store.id,
-      storeName: store.name || "متجر سِلّتي",
-      oldStatus: oldStatus,
-      newStatus: newStatus,
-      reason: pauseReason,
+      storeName: store.name || "",
+      oldStatus,
+      newStatus,
+      reason,
       actorUid: currentAdmin.uid,
       actorEmail: currentAdmin.email || "",
       createdAt: serverTimestamp()
@@ -520,57 +585,47 @@ async function changeStoreStatus(store, actionButton) {
 
     await batch.commit();
 
-    alert(
-      newStatus === "paused"
-        ? "تم إيقاف المتجر وتسجيل العملية أمنياً."
+    store.status = newStatus;
+    store.pauseReason = reason;
+
+    renderStores();
+
+    notify(
+      newStatus === STATUS_PAUSED
+        ? "تم إيقاف المتجر بنجاح."
         : "تمت إعادة تفعيل المتجر بنجاح."
     );
-
-    await loadStores();
 
   } catch (error) {
     console.error("Store status update error:", error);
 
-    alert(
-      "تعذر تغيير حالة المتجر.\n"
-      + "تحقق من نشر قواعد Firestore الجديدة.\n"
-      + (error.code || error.message || "")
-    );
-
-    actionButton.disabled = false;
-    actionButton.textContent =
-      oldStatus === "active"
-        ? "⏸ إيقاف المتجر"
-        : "✓ إعادة تفعيل المتجر";
+    if (error.code === "permission-denied") {
+      notify("رفضت قواعد Firestore العملية. لم يتم تغيير حالة المتجر.");
+    } else {
+      notify("تعذر تغيير حالة المتجر. حاول مرة أخرى.");
+    }
   }
 }
 
 
-// =====================================
-// التحقق من المدير
-// =====================================
+/* =========================================
+   التحقق من صلاحية المدير
+========================================= */
 
 onAuthStateChanged(auth, async user => {
-  currentAdmin = null;
-  button.hidden = true;
-
   if (!user) return;
 
   try {
-    const { getDoc } = await import(
-      "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js"
-    );
-
-    const userSnapshot = await getDoc(
-      doc(db, "users", user.uid)
-    );
+    const userRef = doc(db, "users", user.uid);
+    const userSnapshot = await getDoc(userRef);
 
     if (!userSnapshot.exists()) return;
 
     if (userSnapshot.data().role !== "admin") return;
 
     currentAdmin = user;
-    button.hidden = false;
+
+    createInterface();
 
   } catch (error) {
     console.error("Admin verification error:", error);
