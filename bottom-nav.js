@@ -1,622 +1,648 @@
 /* =========================================
-   سِلّتي | نظام الحسابات والتنقل الموحد
-   ========================================= */
+سِلّتي | نظام الحسابات والتنقل الموحد
+إصدار سوق الحلة
+========================================= */
 
 (function () {
-    "use strict";
+"use strict";
 
-    if (window.SilatiNavigationLoaded) return;
-    window.SilatiNavigationLoaded = true;
+if (window.SilatiNavigationLoaded) return;
+window.SilatiNavigationLoaded = true;
 
-    const ROLE_INFO = {
-        admin: {
-            name: "المدير",
-            icon: "👑",
-            color: "#e5b84b"
-        },
-        customer: {
-            name: "الزبون",
-            icon: "🛍️",
-            color: "#087f5b"
-        },
-        merchant: {
-            name: "التاجر",
-            icon: "🏪",
-            color: "#087f5b"
-        },
-        courier: {
-            name: "المندوب",
-            icon: "🛵",
-            color: "#087f5b"
-        }
-    };
+const ROLE_INFO = {
+    admin: {
+        name: "المدير",
+        icon: "👑",
+        color: "#e5b84b"
+    },
+    customer: {
+        name: "الزبون",
+        icon: "🛍️",
+        color: "#087f5b"
+    },
+    merchant: {
+        name: "التاجر",
+        icon: "🏪",
+        color: "#087f5b"
+    },
+    courier: {
+        name: "المندوب",
+        icon: "🛵",
+        color: "#087f5b"
+    },
+    supplier: {
+        name: "المورد",
+        icon: "📦",
+        color: "#e5b84b"
+    }
+};
 
-    let currentRole = null;
-    let currentUser = null;
-    let cartTimer = null;
+let currentRole = null;
+let currentUser = null;
+let cartTimer = null;
+let authListenerVersion = 0;
 
-    const PAGE = location.pathname.split("/").pop() || "index.html";
+const PAGE = location.pathname.split("/").pop() || "index.html";
 
-    /* =====================================
-       التنسيقات
-       ===================================== */
+/* =====================================
+   التنسيقات
+   ===================================== */
 
-    function addStyles() {
+function addStyles() {
 
-        if (document.getElementById("silati-navigation-style")) return;
+    if (document.getElementById("silati-navigation-style")) return;
 
-        const style = document.createElement("style");
+    const style = document.createElement("style");
 
-        style.id = "silati-navigation-style";
+    style.id = "silati-navigation-style";
 
-        style.textContent = `
-        .silati-account-badge {
-            direction:rtl;
-            display:flex;
-            align-items:center;
-            gap:11px;
-            margin:10px 12px;
-            padding:12px 15px;
-            border-radius:15px;
-            background:linear-gradient(120deg,#101b3d,#075b43);
-            color:white;
-            box-shadow:0 4px 13px rgba(0,0,0,.10);
-            font-family:Arial,sans-serif;
-            position:relative;
-            z-index:10;
-        }
+    style.textContent = `
+    .silati-account-badge {
+        direction:rtl;
+        display:flex;
+        align-items:center;
+        gap:11px;
+        margin:10px 12px;
+        padding:12px 15px;
+        border-radius:15px;
+        background:linear-gradient(120deg,#101b3d,#075b43);
+        color:white;
+        box-shadow:0 4px 13px rgba(0,0,0,.10);
+        font-family:Arial,sans-serif;
+        position:relative;
+        z-index:10;
+    }
 
-        .silati-account-icon {
-            width:39px;
-            height:39px;
-            border-radius:12px;
-            background:#ffffff20;
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            font-size:21px;
-            flex-shrink:0;
-        }
+    .silati-account-icon {
+        width:39px;
+        height:39px;
+        border-radius:12px;
+        background:#ffffff20;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:21px;
+        flex-shrink:0;
+    }
 
-        .silati-account-info {
-            flex:1;
-            min-width:0;
-        }
+    .silati-account-info {
+        flex:1;
+        min-width:0;
+    }
 
-        .silati-account-name {
-            font-size:14px;
-            font-weight:bold;
-            display:block;
-            overflow:hidden;
-            text-overflow:ellipsis;
-            white-space:nowrap;
-        }
+    .silati-account-name {
+        font-size:14px;
+        font-weight:bold;
+        display:block;
+        overflow:hidden;
+        text-overflow:ellipsis;
+        white-space:nowrap;
+    }
 
-        .silati-account-role {
-            font-size:11px;
-            opacity:.85;
-            display:block;
-            margin-top:4px;
-        }
+    .silati-account-role {
+        font-size:11px;
+        opacity:.85;
+        display:block;
+        margin-top:4px;
+    }
 
-        .silati-account-status {
-            font-size:10px;
-            background:#ffffff20;
-            padding:6px 9px;
-            border-radius:20px;
-            white-space:nowrap;
-        }
+    .silati-account-status {
+        font-size:10px;
+        background:#ffffff20;
+        padding:6px 9px;
+        border-radius:20px;
+        white-space:nowrap;
+    }
 
-        .silati-bottom-nav {
-            position:fixed;
-            bottom:0;
-            left:0;
-            right:0;
-            z-index:9998;
-            display:flex;
-            justify-content:space-around;
-            align-items:center;
-            background:#fff;
-            border-top:1px solid #e5ece8;
-            box-shadow:0 -4px 18px rgba(0,0,0,.08);
-            padding:9px 4px calc(9px + env(safe-area-inset-bottom));
-            font-family:Arial,sans-serif;
-            direction:rtl;
-        }
+    .silati-bottom-nav {
+        position:fixed;
+        bottom:0;
+        left:0;
+        right:0;
+        z-index:9998;
+        display:flex;
+        justify-content:space-around;
+        align-items:center;
+        background:#fff;
+        border-top:1px solid #e5ece8;
+        box-shadow:0 -4px 18px rgba(0,0,0,.08);
+        padding:9px 2px calc(9px + env(safe-area-inset-bottom));
+        font-family:Arial,sans-serif;
+        direction:rtl;
+    }
 
+    .silati-nav-item {
+        flex:1;
+        min-width:0;
+        text-decoration:none;
+        color:#7b8981;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        gap:4px;
+        font-size:10px;
+        position:relative;
+        padding:5px 1px;
+        transition:.2s;
+        white-space:nowrap;
+    }
+
+    .silati-nav-item .nav-icon {
+        font-size:21px;
+        line-height:1.2;
+    }
+
+    .silati-nav-item.active {
+        color:#087f5b;
+        font-weight:bold;
+    }
+
+    .silati-nav-item.active:before {
+        content:"";
+        position:absolute;
+        top:-9px;
+        width:25px;
+        height:3px;
+        border-radius:5px;
+        background:#e5b84b;
+    }
+
+    .silati-cart-badge {
+        position:absolute;
+        top:-2px;
+        right:calc(50% - 21px);
+        min-width:17px;
+        height:17px;
+        padding:0 4px;
+        border-radius:20px;
+        background:#e53935;
+        color:white;
+        font-size:10px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-weight:bold;
+    }
+
+    body {
+        padding-bottom:calc(85px + env(safe-area-inset-bottom)) !important;
+    }
+
+    @media(max-width:360px) {
         .silati-nav-item {
-            flex:1;
-            min-width:0;
-            text-decoration:none;
-            color:#7b8981;
-            display:flex;
-            flex-direction:column;
-            align-items:center;
-            justify-content:center;
-            gap:4px;
-            font-size:10px;
-            position:relative;
-            padding:5px 2px;
-            transition:.2s;
+            font-size:9px;
         }
 
         .silati-nav-item .nav-icon {
-            font-size:21px;
-            line-height:1.2;
+            font-size:18px;
         }
-
-        .silati-nav-item.active {
-            color:#087f5b;
-            font-weight:bold;
-        }
-
-        .silati-nav-item.active:before {
-            content:"";
-            position:absolute;
-            top:-9px;
-            width:25px;
-            height:3px;
-            border-radius:5px;
-            background:#e5b84b;
-        }
-
-        .silati-cart-badge {
-            position:absolute;
-            top:-2px;
-            right:calc(50% - 21px);
-            min-width:17px;
-            height:17px;
-            padding:0 4px;
-            border-radius:20px;
-            background:#e53935;
-            color:white;
-            font-size:10px;
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            font-weight:bold;
-        }
-
-        body {
-            padding-bottom:calc(85px + env(safe-area-inset-bottom)) !important;
-        }
-
-        @media(max-width:360px) {
-            .silati-nav-item {
-                font-size:9px;
-            }
-
-            .silati-nav-item .nav-icon {
-                font-size:19px;
-            }
-        }
-        `;
-
-        document.head.appendChild(style);
     }
+    `;
 
+    document.head.appendChild(style);
+}
 
-    /* =====================================
-       إنشاء شارة الحساب
-       ===================================== */
+/* =====================================
+   إنشاء شارة الحساب
+   ===================================== */
 
-    function createAccountBadge() {
+function createAccountBadge() {
 
-        if (document.getElementById("silatiAccountBadge")) return;
+    if (document.getElementById("silatiAccountBadge")) return;
 
-        const badge = document.createElement("div");
+    const badge = document.createElement("div");
 
-        badge.id = "silatiAccountBadge";
-        badge.className = "silati-account-badge";
+    badge.id = "silatiAccountBadge";
+    badge.className = "silati-account-badge";
 
-        badge.innerHTML = `
-            <div class="silati-account-icon">🔐</div>
+    badge.innerHTML = `
+        <div class="silati-account-icon">🔐</div>
 
-            <div class="silati-account-info">
-                <span class="silati-account-name">
-                    جارٍ التحقق من الحساب...
-                </span>
-
-                <span class="silati-account-role">
-                    نظام حسابات سِلّتي
-                </span>
-            </div>
-
-            <span class="silati-account-status">
-                تحقق
+        <div class="silati-account-info">
+            <span class="silati-account-name">
+                جارٍ التحقق من الحساب...
             </span>
-        `;
 
-        const header = document.querySelector("header");
+            <span class="silati-account-role">
+                نظام حسابات سِلّتي
+            </span>
+        </div>
 
-        if (header) {
-            header.insertAdjacentElement("afterend", badge);
-        } else {
-            document.body.insertBefore(badge, document.body.firstChild);
-        }
+        <span class="silati-account-status">
+            تحقق
+        </span>
+    `;
+
+    const header = document.querySelector("header");
+
+    if (header) {
+        header.insertAdjacentElement("afterend", badge);
+    } else {
+        document.body.insertBefore(badge, document.body.firstChild);
     }
+}
 
+/* =====================================
+   تحديث شارة الحساب
+   ===================================== */
 
-    /* =====================================
-       تحديث شارة الحساب
-       ===================================== */
+function updateAccountBadge(user, role, userData) {
 
-    function updateAccountBadge(user, role, userData) {
+    const badge = document.getElementById("silatiAccountBadge");
 
-        const badge = document.getElementById("silatiAccountBadge");
+    if (!badge) return;
 
-        if (!badge) return;
+    const name =
+        userData?.name ||
+        userData?.fullName ||
+        userData?.displayName ||
+        user?.displayName ||
+        (user?.email ? user.email.split("@")[0] : "مستخدم");
 
-        const name =
-            userData?.name ||
-            userData?.fullName ||
-            userData?.displayName ||
-            user?.displayName ||
-            (user?.email ? user.email.split("@")[0] : "مستخدم");
+    if (!user) {
 
-        if (!user) {
-
-            badge.querySelector(".silati-account-icon").textContent = "👤";
-
-            badge.querySelector(".silati-account-name").textContent =
-                "زائر";
-
-            badge.querySelector(".silati-account-role").textContent =
-                "لم يتم تسجيل الدخول";
-
-            badge.querySelector(".silati-account-status").textContent =
-                "زائر";
-
-            return;
-        }
-
-        const info = ROLE_INFO[role];
-
-        if (!info) {
-
-            badge.querySelector(".silati-account-icon").textContent = "⚠️";
-
-            badge.querySelector(".silati-account-name").textContent = name;
-
-            badge.querySelector(".silati-account-role").textContent =
-                "حساب غير معتمد";
-
-            badge.querySelector(".silati-account-status").textContent =
-                "غير معروف";
-
-            return;
-        }
-
-        badge.querySelector(".silati-account-icon").textContent =
-            info.icon;
+        badge.querySelector(".silati-account-icon").textContent = "👤";
 
         badge.querySelector(".silati-account-name").textContent =
-            name;
+            "زائر";
 
         badge.querySelector(".silati-account-role").textContent =
-            "نوع الحساب: " + info.name;
+            "لم يتم تسجيل الدخول";
 
         badge.querySelector(".silati-account-status").textContent =
-            "مسجل";
+            "زائر";
+
+        return;
     }
 
+    const info = ROLE_INFO[role];
 
-    /* =====================================
-       روابط التنقل حسب الدور
-       ===================================== */
+    if (!info) {
 
-    function getNavigationItems(role) {
+        badge.querySelector(".silati-account-icon").textContent = "⚠️";
 
-        if (role === "admin") {
-            return [
-                ["index.html", "🏠", "الرئيسية"],
-                ["admin.html", "👑", "الإدارة"],
-                ["my-orders.html", "📦", "الطلبات"],
-                ["login.html", "👤", "الحساب"]
-            ];
-        }
+        badge.querySelector(".silati-account-name").textContent = name;
 
-        if (role === "merchant") {
-            return [
-                ["index.html", "🏠", "الرئيسية"],
-                ["merchant.html", "🏪", "متجري"],
-                ["my-orders.html", "📦", "الطلبات"],
-                ["login.html", "👤", "الحساب"]
-            ];
-        }
+        badge.querySelector(".silati-account-role").textContent =
+            "حساب غير معتمد";
 
-        if (role === "courier") {
-            return [
-                ["index.html", "🏠", "الرئيسية"],
-                ["delivery.html", "🛵", "التوصيل"],
-                ["my-orders.html", "📦", "طلباتي"],
-                ["login.html", "👤", "الحساب"]
-            ];
-        }
+        badge.querySelector(".silati-account-status").textContent =
+            "غير معروف";
 
-        if (role === "customer") {
-            return [
-                ["index.html", "🏠", "الرئيسية"],
-                ["stores.html", "🏪", "المتاجر"],
-                ["cart.html", "🛒", "السلة"],
-                ["my-orders.html", "📦", "طلباتي"],
-                ["login.html", "👤", "حسابي"]
-            ];
-        }
+        return;
+    }
 
+    badge.querySelector(".silati-account-icon").textContent =
+        info.icon;
+
+    badge.querySelector(".silati-account-name").textContent =
+        name;
+
+    badge.querySelector(".silati-account-role").textContent =
+        "نوع الحساب: " + info.name;
+
+    badge.querySelector(".silati-account-status").textContent =
+        "مسجل";
+}
+
+/* =====================================
+   روابط التنقل حسب الدور
+   ===================================== */
+
+function getNavigationItems(role) {
+
+    // المدير
+    if (role === "admin") {
         return [
             ["index.html", "🏠", "الرئيسية"],
-            ["stores.html", "🏪", "المتاجر"],
-            ["cart.html", "🛒", "السلة"],
-            ["login.html", "👤", "تسجيل الدخول"]
+            ["admin.html", "👑", "الإدارة"],
+            ["admin-wholesale.html", "📦", "سوق الحلة"],
+            ["my-orders.html", "📋", "الطلبات"],
+            ["login.html", "👤", "الحساب"]
         ];
     }
 
+    // المورد
+    if (role === "supplier") {
+        return [
+            ["index.html", "🏠", "الرئيسية"],
+            ["supplier.html", "📦", "لوحة المورد"],
+            ["wholesale.html", "🛒", "سوق الحلة"],
+            ["my-orders.html", "📋", "طلباتي"],
+            ["login.html", "👤", "الحساب"]
+        ];
+    }
 
-    /* =====================================
-       عداد السلة
-       ===================================== */
+    // التاجر
+    if (role === "merchant") {
+        return [
+            ["index.html", "🏠", "الرئيسية"],
+            ["merchant.html", "🏪", "متجري"],
+            ["wholesale.html", "📦", "أموّن دكاني"],
+            ["my-orders.html", "📋", "الطلبات"],
+            ["login.html", "👤", "الحساب"]
+        ];
+    }
 
-    function getCartCount() {
+    // المندوب
+    if (role === "courier") {
+        return [
+            ["index.html", "🏠", "الرئيسية"],
+            ["delivery.html", "🛵", "التوصيل"],
+            ["my-orders.html", "📦", "طلباتي"],
+            ["login.html", "👤", "الحساب"]
+        ];
+    }
 
-        try {
+    // الزبون
+    if (role === "customer") {
+        return [
+            ["index.html", "🏠", "الرئيسية"],
+            ["stores.html", "🏪", "المتاجر"],
+            ["wholesale.html", "📦", "سوق الحلة"],
+            ["cart.html", "🛒", "السلة"],
+            ["my-orders.html", "📋", "طلباتي"],
+            ["login.html", "👤", "حسابي"]
+        ];
+    }
 
-            const cart = JSON.parse(
-                localStorage.getItem("silatiCart") || "[]"
-            );
+    // الزائر
+    return [
+        ["index.html", "🏠", "الرئيسية"],
+        ["stores.html", "🏪", "المتاجر"],
+        ["wholesale.html", "📦", "سوق الحلة"],
+        ["cart.html", "🛒", "السلة"],
+        ["login.html", "👤", "تسجيل الدخول"]
+    ];
+}
 
-            if (!Array.isArray(cart)) return 0;
+/* =====================================
+   عداد السلة
+   ===================================== */
 
-            return cart.reduce((sum, item) => {
+function getCartCount() {
 
-                const quantity = Number(item.quantity);
+    try {
 
-                return sum +
-                    (Number.isFinite(quantity) && quantity > 0
-                        ? quantity
-                        : 0);
+        const cart = JSON.parse(
+            localStorage.getItem("silatiCart") || "[]"
+        );
 
-            }, 0);
+        if (!Array.isArray(cart)) return 0;
 
-        } catch (error) {
+        return cart.reduce((sum, item) => {
 
-            return 0;
+            const quantity = Number(item.quantity);
+
+            return sum +
+                (Number.isFinite(quantity) && quantity > 0
+                    ? quantity
+                    : 0);
+
+        }, 0);
+
+    } catch (error) {
+
+        return 0;
+    }
+}
+
+function updateCartBadge() {
+
+    const badge = document.getElementById("silatiCartBadge");
+
+    if (!badge) return;
+
+    const count = getCartCount();
+
+    badge.textContent = count > 99 ? "99+" : count;
+
+    badge.style.display = count > 0 ? "flex" : "none";
+}
+
+window.updateSilatiCartBadge = updateCartBadge;
+
+/* =====================================
+   إنشاء شريط التنقل
+   ===================================== */
+
+function createNavigation(role) {
+
+    const oldNav = document.querySelector(".silati-bottom-nav");
+
+    if (oldNav) oldNav.remove();
+
+    const nav = document.createElement("nav");
+
+    nav.className = "silati-bottom-nav";
+
+    nav.setAttribute("aria-label", "التنقل الرئيسي");
+
+    const items = getNavigationItems(role);
+
+    items.forEach(item => {
+
+        const [url, icon, label] = item;
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.className = "silati-nav-item";
+
+        const currentPage = PAGE || "index.html";
+
+        if (currentPage === url) {
+            link.classList.add("active");
         }
-    }
 
+        const iconElement = document.createElement("span");
 
-    function updateCartBadge() {
+        iconElement.className = "nav-icon";
+        iconElement.textContent = icon;
 
-        const badge = document.getElementById("silatiCartBadge");
+        const textElement = document.createElement("span");
 
-        if (!badge) return;
+        textElement.textContent = label;
 
-        const count = getCartCount();
+        link.append(iconElement, textElement);
 
-        badge.textContent = count > 99 ? "99+" : count;
+        if (url === "cart.html") {
 
-        badge.style.display = count > 0 ? "flex" : "none";
-    }
+            const badge = document.createElement("span");
 
-    window.updateSilatiCartBadge = updateCartBadge;
+            badge.id = "silatiCartBadge";
+            badge.className = "silati-cart-badge";
 
+            link.appendChild(badge);
+        }
 
-    /* =====================================
-       إنشاء شريط التنقل
-       ===================================== */
+        nav.appendChild(link);
+    });
 
-    function createNavigation(role) {
+    document.body.appendChild(nav);
 
-        const oldNav = document.querySelector(".silati-bottom-nav");
+    updateCartBadge();
+}
 
-        if (oldNav) oldNav.remove();
+/* =====================================
+   تحميل هوية الحساب من Firebase
+   ===================================== */
 
-        const nav = document.createElement("nav");
+async function initializeAccountSystem() {
 
-        nav.className = "silati-bottom-nav";
+    addStyles();
 
-        nav.setAttribute("aria-label", "التنقل الرئيسي");
+    createAccountBadge();
 
-        const items = getNavigationItems(role);
+    try {
 
-        items.forEach(item => {
+        const firebase = await import("./firebase.js");
 
-            const [url, icon, label] = item;
+        const authModule = await import(
+            "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js"
+        );
 
-            const link = document.createElement("a");
+        const firestore = await import(
+            "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js"
+        );
 
-            link.href = url;
+        authModule.onAuthStateChanged(
+            firebase.auth,
+            async user => {
 
-            link.className = "silati-nav-item";
+                const thisVersion = ++authListenerVersion;
 
-            const currentPage = PAGE || "index.html";
+                currentUser = user;
+                currentRole = null;
 
-            if (
-                currentPage === url ||
-                (currentPage === "" && url === "index.html")
-            ) {
-                link.classList.add("active");
-            }
+                if (!user) {
 
-            const iconElement = document.createElement("span");
+                    updateAccountBadge(null, null, null);
 
-            iconElement.className = "nav-icon";
-            iconElement.textContent = icon;
+                    createNavigation(null);
 
-            const textElement = document.createElement("span");
+                    return;
+                }
 
-            textElement.textContent = label;
+                try {
 
-            link.append(iconElement, textElement);
+                    const userRef = firestore.doc(
+                        firebase.db,
+                        "users",
+                        user.uid
+                    );
 
-            if (url === "cart.html") {
+                    const userSnapshot = await firestore.getDoc(userRef);
 
-                const badge = document.createElement("span");
+                    if (
+                        thisVersion !== authListenerVersion ||
+                        authModule.getAuth().currentUser?.uid !== user.uid
+                    ) {
+                        return;
+                    }
 
-                badge.id = "silatiCartBadge";
-                badge.className = "silati-cart-badge";
+                    if (!userSnapshot.exists()) {
 
-                link.appendChild(badge);
-            }
-
-            nav.appendChild(link);
-        });
-
-        document.body.appendChild(nav);
-
-        updateCartBadge();
-    }
-
-
-    /* =====================================
-       تحميل هوية الحساب من Firebase
-       ===================================== */
-
-    async function initializeAccountSystem() {
-
-        addStyles();
-
-        createAccountBadge();
-
-        try {
-
-            const firebase = await import("./firebase.js");
-
-            const authModule = await import(
-                "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js"
-            );
-
-            const firestore = await import(
-                "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js"
-            );
-
-            authModule.onAuthStateChanged(
-                firebase.auth,
-                async user => {
-
-                    currentUser = user;
-                    currentRole = null;
-
-                    if (!user) {
-
-                        updateAccountBadge(null, null, null);
+                        updateAccountBadge(user, null, null);
 
                         createNavigation(null);
 
                         return;
                     }
 
-                    try {
+                    const userData = userSnapshot.data();
 
-                        const userRef = firestore.doc(
-                            firebase.db,
-                            "users",
-                            user.uid
-                        );
+                    const role = userData.role;
 
-                        const userSnapshot = await firestore.getDoc(userRef);
+                    if (!ROLE_INFO[role]) {
 
-                        if (!userSnapshot.exists()) {
-
-                            updateAccountBadge(user, null, null);
-
-                            createNavigation(null);
-
-                            return;
-                        }
-
-                        const userData = userSnapshot.data();
-
-                        const role = userData.role;
-
-                        if (!ROLE_INFO[role]) {
-
-                            updateAccountBadge(user, null, userData);
-
-                            createNavigation(null);
-
-                            return;
-                        }
-
-                        currentRole = role;
-
-                        updateAccountBadge(
-                            user,
-                            role,
-                            userData
-                        );
-
-                        createNavigation(role);
-
-                    } catch (error) {
-
-                        console.error(
-                            "خطأ تحميل بيانات الحساب:",
-                            error
-                        );
-
-                        updateAccountBadge(user, null, null);
+                        updateAccountBadge(user, null, userData);
 
                         createNavigation(null);
+
+                        return;
                     }
+
+                    currentRole = role;
+
+                    updateAccountBadge(
+                        user,
+                        role,
+                        userData
+                    );
+
+                    createNavigation(role);
+
+                } catch (error) {
+
+                    console.error(
+                        "خطأ تحميل بيانات الحساب:",
+                        error
+                    );
+
+                    if (thisVersion !== authListenerVersion) return;
+
+                    updateAccountBadge(user, null, null);
+
+                    createNavigation(null);
                 }
-            );
+            }
+        );
 
-        } catch (error) {
+    } catch (error) {
 
-            console.error(
-                "تعذر تشغيل نظام حسابات سِلّتي:",
-                error
-            );
+        console.error(
+            "تعذر تشغيل نظام حسابات سِلّتي:",
+            error
+        );
 
-            updateAccountBadge(null, null, null);
+        updateAccountBadge(null, null, null);
 
-            createNavigation(null);
-        }
+        createNavigation(null);
+    }
+}
+
+/* =====================================
+   مراقبة تغييرات السلة
+   ===================================== */
+
+function startCartMonitoring() {
+
+    window.addEventListener("storage", updateCartBadge);
+
+    window.addEventListener("pageshow", updateCartBadge);
+
+    window.addEventListener("focus", updateCartBadge);
+
+    if (cartTimer) {
+        clearInterval(cartTimer);
     }
 
+    cartTimer = setInterval(updateCartBadge, 1500);
+}
 
-    /* =====================================
-       مراقبة تغييرات السلة
-       ===================================== */
+/* =====================================
+   التشغيل
+   ===================================== */
 
-    function startCartMonitoring() {
+function start() {
 
-        window.addEventListener("storage", updateCartBadge);
+    if (!document.body) return;
 
-        window.addEventListener("pageshow", updateCartBadge);
+    initializeAccountSystem();
 
-        window.addEventListener("focus", updateCartBadge);
+    startCartMonitoring();
+}
 
-        if (cartTimer) {
-            clearInterval(cartTimer);
-        }
+if (document.readyState === "loading") {
 
-        cartTimer = setInterval(updateCartBadge, 1500);
-    }
+    document.addEventListener("DOMContentLoaded", start);
 
+} else {
 
-    /* =====================================
-       التشغيل
-       ===================================== */
-
-    function start() {
-
-        if (!document.body) return;
-
-        initializeAccountSystem();
-
-        startCartMonitoring();
-    }
-
-
-    if (document.readyState === "loading") {
-
-        document.addEventListener("DOMContentLoaded", start);
-
-    } else {
-
-        start();
-    }
+    start();
+}
 
 })(); 
