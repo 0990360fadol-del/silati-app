@@ -1,0 +1,878 @@
+<!DOCTYPE html><html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075b43">
+<title>لوحة المورد | سِلّتي</title><style>
+*{box-sizing:border-box}
+:root{
+ --green:#087f5b;
+ --dark:#075b43;
+ --light:#e8f5ee;
+ --bg:#f2f6f3;
+ --text:#26332e;
+ --muted:#7a8981;
+ --gold:#e5b84b;
+ --red:#c0392b;
+}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+}
+header{
+ background:linear-gradient(135deg,#06432f,#087f5b);
+ color:white;
+ padding:20px 16px 25px;
+ border-radius:0 0 24px 24px;
+}
+.top{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+.logo{font-size:21px;font-weight:bold}
+.back{
+ color:white;
+ text-decoration:none;
+ background:#ffffff20;
+ padding:9px 12px;
+ border-radius:11px;
+ font-size:12px;
+}
+.header-title{margin-top:22px}
+.header-title h1{font-size:23px;margin:0 0 8px}
+.header-title p{
+ color:#e1f2e8;
+ font-size:13px;
+ line-height:1.8;
+ margin:0;
+}
+.container{
+ max-width:850px;
+ margin:auto;
+ padding:16px;
+}
+.status-card{
+ background:white;
+ border-radius:16px;
+ padding:17px;
+ margin-top:16px;
+ box-shadow:0 3px 12px #00000008;
+}
+.status-row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+.status-label{font-size:13px;color:var(--muted)}
+.status-value{
+ padding:7px 12px;
+ border-radius:20px;
+ font-size:12px;
+ font-weight:bold;
+ background:#fff4d9;
+ color:#86620c;
+}
+.status-active{background:#e3f6e9;color:#087f42}
+.status-paused,.status-rejected{background:#fde9e7;color:#a52d24}
+.status-pending{background:#fff4d9;color:#86620c}
+.status-note{
+ font-size:12px;
+ line-height:1.8;
+ color:var(--muted);
+ margin:12px 0 0;
+}
+.section{
+ background:white;
+ border-radius:17px;
+ padding:17px;
+ margin-top:15px;
+ box-shadow:0 3px 12px #00000008;
+}
+.section h2{
+ font-size:17px;
+ margin:0 0 15px;
+}
+label{
+ display:block;
+ font-size:12px;
+ font-weight:bold;
+ margin:12px 0 7px;
+}
+input,select,textarea{
+ width:100%;
+ border:1px solid #dfe8e2;
+ background:#fbfdfb;
+ border-radius:11px;
+ padding:13px;
+ font-family:inherit;
+ font-size:14px;
+ outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--green)}
+textarea{min-height:75px;resize:vertical}
+button{
+ font-family:inherit;
+ cursor:pointer;
+}
+.primary{
+ width:100%;
+ border:0;
+ border-radius:11px;
+ padding:13px;
+ margin-top:15px;
+ color:white;
+ background:var(--green);
+ font-weight:bold;
+ font-size:14px;
+}
+.primary:disabled{opacity:.55;cursor:not-allowed}
+.secondary{
+ border:1px solid #dce8e0;
+ background:#f5f8f5;
+ color:var(--dark);
+ border-radius:10px;
+ padding:10px 13px;
+ font-size:12px;
+}
+.message{
+ display:none;
+ padding:12px;
+ border-radius:10px;
+ margin-top:12px;
+ font-size:12px;
+ line-height:1.8;
+}
+.message.show{display:block}
+.success{background:#e7f7ec;color:#176b37}
+.error{background:#fdebea;color:#a12b22}
+.warning{background:#fff5df;color:#80600c}
+.info{background:#eaf3ff;color:#24568b}
+.hidden{display:none!important}
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+.products-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+}
+.products-head h2{margin:0}
+.product-list{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+ margin-top:15px;
+}
+.product-card{
+ border:1px solid #edf1ee;
+ border-radius:14px;
+ overflow:hidden;
+ background:white;
+}
+.product-image{
+ height:115px;
+ background:#edf5f0;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:38px;
+ overflow:hidden;
+}
+.product-image img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+.product-info{padding:11px}
+.product-name{
+ font-weight:bold;
+ font-size:14px;
+ line-height:1.5;
+}
+.product-price{
+ color:var(--green);
+ font-weight:bold;
+ margin-top:7px;
+ font-size:14px;
+}
+.product-meta{
+ color:var(--muted);
+ font-size:11px;
+ line-height:1.8;
+ margin-top:6px;
+}
+.product-status{
+ display:inline-block;
+ margin-top:8px;
+ padding:5px 8px;
+ border-radius:15px;
+ font-size:10px;
+}
+.product-actions{
+ display:flex;
+ gap:6px;
+ margin-top:10px;
+}
+.product-actions button{
+ flex:1;
+ border:0;
+ border-radius:8px;
+ padding:9px 4px;
+ font-size:11px;
+}
+.edit-btn{background:#eaf3ff;color:#24568b}
+.delete-btn{background:#fdebea;color:#a12b22}
+.empty{
+ text-align:center;
+ padding:25px 12px;
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.9;
+ background:#f8faf8;
+ border-radius:12px;
+ margin-top:12px;
+}
+.note{
+ background:#fff7e4;
+ color:#785b14;
+ padding:12px;
+ border-radius:11px;
+ font-size:12px;
+ line-height:1.8;
+ margin-top:12px;
+}
+footer{
+ text-align:center;
+ color:var(--muted);
+ font-size:11px;
+ padding:25px 10px 90px;
+}
+@media(max-width:430px){
+ .grid{grid-template-columns:1fr}
+ .product-list{grid-template-columns:1fr 1fr}
+}
+@media(min-width:650px){
+ .product-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style></head><body><header>
+ <div class="top">
+  <div class="logo">🛒 سِلّتي</div>
+  <a href="index.html" class="back">الرئيسية ←</a>
+ </div>
+ <div class="header-title">
+  <h1>لوحة المورد 📦</h1>
+  <p>أدر منتجاتك وأسعارك، واعرض بضائعك لأصحاب الدكاكين في سوق الحلة.</p>
+ </div>
+</header><main class="container"> <div id="pageMessage" class="message show info">
+  ⏳ جارٍ التحقق من حسابك...
+ </div> <section id="supplierArea" class="hidden">  <div class="status-card">
+   <div class="status-row">
+    <span class="status-label">حالة حساب المورد</span>
+    <span id="supplierStatus" class="status-value">قيد المراجعة</span>
+   </div>
+   <p id="supplierStatusNote" class="status-note"></p>
+  </div>  <section id="profileSection" class="section hidden">
+   <h2>🏪 بيانات المورد</h2>   <form id="profileForm">
+    <label>اسم النشاط التجاري</label>
+    <input id="supplierName" type="text" maxlength="100"
+     placeholder="مثال: مؤسسة البركة للتجارة" required><label>رقم الهاتف</label>
+<input id="supplierPhone" type="tel" maxlength="25"
+ placeholder="رقم التواصل مع المورد" required>
+
+<label>المنطقة</label>
+<select id="supplierRegion" required>
+ <option value="">اختر المنطقة</option>
+ <option>الحاج يوسف</option>
+ <option>الوحدة</option>
+ <option>دار السلام</option>
+ <option>الفيحاء</option>
+ <option>المايقوما</option>
+ <option>حي النصر</option>
+ <option>سوبا</option>
+ <option>عد بابكر</option>
+ <option>الشقلة</option>
+ <option>أم ضوابان</option>
+ <option>منطقة أخرى بشرق النيل</option>
+</select>
+
+<button class="primary" id="profileSaveBtn" type="submit">
+ حفظ بيانات المورد
+</button>
+<div id="profileMessage" class="message"></div>
+
+   </form>
+  </section>  <section id="productSection" class="section hidden">
+   <h2 id="productFormTitle">➕ إضافة منتج جديد</h2>   <form id="productForm">
+    <label>اسم المنتج</label>
+    <input id="productName" type="text" maxlength="100"
+     placeholder="مثال: زيت طعام 5 لتر" required><div class="grid">
+ <div>
+  <label>سعر الجملة بالجنيه</label>
+  <input id="productPrice" type="number" min="1"
+   step="0.01" placeholder="السعر" required>
+ </div>
+ <div>
+  <label>وحدة البيع</label>
+  <select id="productUnit" required>
+   <option value="">اختر الوحدة</option>
+   <option>حبة</option>
+   <option>كرتونة</option>
+   <option>جوال</option>
+   <option>دستة</option>
+   <option>كيلو</option>
+   <option>نصف كيلو</option>
+   <option>لتر</option>
+   <option>جالون</option>
+   <option>ربطة</option>
+   <option>باكت</option>
+   <option>صندوق</option>
+  </select>
+ </div>
+</div>
+
+<div class="grid">
+ <div>
+  <label>التصنيف</label>
+  <select id="productCategory" required>
+   <option value="">اختر التصنيف</option>
+   <option>مواد غذائية</option>
+   <option>مشروبات</option>
+   <option>منظفات</option>
+   <option>زيوت وسكر</option>
+   <option>أخرى</option>
+  </select>
+ </div>
+ <div>
+  <label>أقل كمية للطلب</label>
+  <input id="productMinQty" type="number" min="1"
+   step="1" value="1" required>
+ </div>
+</div>
+
+<label>رابط صورة المنتج (اختياري)</label>
+<input id="productImage" type="url"
+ placeholder="https://example.com/image.jpg">
+
+<label>وصف المنتج (اختياري)</label>
+<textarea id="productDescription" maxlength="500"
+ placeholder="تفاصيل إضافية عن المنتج..."></textarea>
+
+<button class="primary" id="productSaveBtn" type="submit">
+ حفظ المنتج وإرساله للمراجعة
+</button>
+
+<button class="secondary hidden" id="cancelEditBtn"
+ type="button" style="width:100%;margin-top:8px">
+ إلغاء التعديل
+</button>
+
+<div id="productMessage" class="message"></div>
+
+   </form>   <div class="note">
+    منتجاتك الجديدة تظهر بحالة قيد المراجعة حتى يعتمدها المدير.
+    لن تظهر في سوق الحلة قبل اعتمادها.
+   </div>
+  </section>  <section id="productsSection" class="section hidden">
+   <div class="products-head">
+    <h2>📦 منتجاتي</h2>
+    <button class="secondary" id="refreshBtn" type="button">تحديث</button>
+   </div>   <div id="productsMessage" class="message"></div>
+   <div id="productList" class="product-list">
+    <div class="empty">جارٍ تحميل المنتجات...</div>
+   </div>
+  </section> </section>
+</main><footer>
+ سِلّتي | سوق الحلة<br>
+ منصة محلية تربط الموردين بأصحاب الدكاكين
+</footer><script type="module">
+import { auth, db } from "./firebase.js";
+
+import {
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+
+import {
+ doc,
+ getDoc,
+ setDoc,
+ collection,
+ addDoc,
+ getDocs,
+ query,
+ where,
+ updateDoc,
+ deleteDoc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let supplierData = null;
+let editingProductId = null;
+let pageReady = false;
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ }[char]));
+}
+
+function showMessage(id,text,type="info"){
+ const box = $(id);
+ box.textContent = text;
+ box.className = "message show " + type;
+}
+
+function hideMessage(id){
+ $(id).className = "message";
+}
+
+function setPageMessage(text,type="info"){
+ showMessage("pageMessage",text,type);
+}
+
+function money(value){
+ const n = Number(value);
+ return Number.isFinite(n)
+  ? n.toLocaleString("en-US") + " جنيه"
+  : "غير محدد";
+}
+
+function loadBottomNav(){
+ if(document.getElementById("silatiBottomNavScript")) return;
+
+ const script = document.createElement("script");
+ script.id = "silatiBottomNavScript";
+ script.src = "bottom-nav.js";
+ document.body.appendChild(script);
+}
+
+function statusText(status){
+ const labels = {
+  pending:"قيد المراجعة",
+  active:"نشط",
+  paused:"موقوف مؤقتاً",
+  rejected:"مرفوض"
+ };
+ return labels[status] || "غير محدد";
+}
+
+function setSupplierStatus(status){
+ const badge = $("supplierStatus");
+ badge.textContent = statusText(status);
+ badge.className = "status-value status-" + status;
+
+ const notes = {
+  pending:"بيانات حسابك وصلت، وهي بانتظار مراجعة واعتماد إدارة سِلّتي. يمكنك متابعة بياناتك، لكن إضافة المنتجات غير متاحة قبل التفعيل.",
+  active:"حسابك نشط. يمكنك الآن إضافة منتجات الجملة وتعديل منتجاتك ومتابعة اعتمادها.",
+  paused:"حساب المورد موقوف مؤقتاً. يرجى التواصل مع إدارة سِلّتي لمعرفة التفاصيل.",
+  rejected:"لم تتم الموافقة على حساب المورد. يرجى مراجعة إدارة سِلّتي."
+ };
+
+ $("supplierStatusNote").textContent =
+  notes[status] || "يرجى التواصل مع إدارة سِلّتي.";
+}
+
+function showSupplierArea(){
+ $("pageMessage").className = "message";
+ $("supplierArea").classList.remove("hidden");
+ loadBottomNav();
+}
+
+async function verifyAccount(user){
+ currentUser = user;
+
+ if(!user){
+  setPageMessage("يجب تسجيل الدخول أولاً. انتقل إلى صفحة تسجيل الدخول.","error");
+  setTimeout(()=>{
+   location.href = "login.html";
+  },1800);
+  return;
+ }
+
+ const userRef = doc(db,"users",user.uid);
+ const userSnap = await getDoc(userRef);
+
+ if(!userSnap.exists()){
+  setPageMessage("لم يتم العثور على سجل المستخدم في قاعدة البيانات.","error");
+  return;
+ }
+
+ const role = userSnap.data().role;
+
+ if(role !== "supplier"){
+  setPageMessage(
+   "هذه الصفحة مخصصة لحسابات الموردين فقط. الدور الحالي لا يملك صلاحية المورد.",
+   "error"
+  );
+  return;
+ }
+
+ showSupplierArea();
+
+ await loadSupplierProfile();
+}
+
+async function loadSupplierProfile(){
+ try{
+  const supplierRef = doc(db,"wholesaleSuppliers",currentUser.uid);
+  const supplierSnap = await getDoc(supplierRef);
+
+  $("profileSection").classList.remove("hidden");
+
+  if(!supplierSnap.exists()){
+   supplierData = null;
+   $("profileForm").reset();
+   $("profileSaveBtn").textContent = "حفظ بيانات المورد";
+   setSupplierStatus("pending");
+   showMessage(
+    "profileMessage",
+    "أكمل بيانات نشاطك التجاري لإرسالها إلى إدارة سِلّتي للمراجعة.",
+    "info"
+   );
+   $("productSection").classList.add("hidden");
+   $("productsSection").classList.add("hidden");
+   return;
+  }
+
+  supplierData = supplierSnap.data();
+
+  $("supplierName").value = supplierData.name || "";
+  $("supplierPhone").value = supplierData.phone || "";
+  $("supplierRegion").value = supplierData.region || "";
+
+  $("profileSaveBtn").textContent = "تحديث بيانات المورد";
+  hideMessage("profileMessage");
+
+  const status = supplierData.status || "pending";
+  setSupplierStatus(status);
+
+  if(status === "active"){
+   $("productSection").classList.remove("hidden");
+   $("productsSection").classList.remove("hidden");
+   await loadProducts();
+  }else{
+   $("productSection").classList.add("hidden");
+   $("productsSection").classList.add("hidden");
+  }
+
+ }catch(error){
+  console.error(error);
+  showMessage(
+   "profileMessage",
+   "تعذر تحميل بيانات المورد. تحقق من اتصال الإنترنت وصلاحيات Firestore.",
+   "error"
+  );
+ }
+}
+
+$("profileForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ if(!currentUser) return;
+
+ const name = $("supplierName").value.trim();
+ const phone = $("supplierPhone").value.trim();
+ const region = $("supplierRegion").value;
+
+ if(!name || !phone || !region){
+  showMessage("profileMessage","يرجى إكمال جميع البيانات.","error");
+  return;
+ }
+
+ const button = $("profileSaveBtn");
+ button.disabled = true;
+ button.textContent = "جارٍ الحفظ...";
+
+ try{
+  const supplierRef = doc(db,"wholesaleSuppliers",currentUser.uid);
+
+  if(supplierData){
+   await updateDoc(supplierRef,{
+    name,
+    phone,
+    region,
+    updatedAt:serverTimestamp()
+   });
+  }else{
+   await setDoc(supplierRef,{
+    supplierUid:currentUser.uid,
+    name,
+    phone,
+    region,
+    status:"pending",
+    createdAt:serverTimestamp(),
+    updatedAt:serverTimestamp()
+   });
+  }
+
+  showMessage(
+   "profileMessage",
+   "تم حفظ بيانات المورد بنجاح. ستراجعها إدارة سِلّتي.",
+   "success"
+  );
+
+  await loadSupplierProfile();
+
+ }catch(error){
+  console.error(error);
+  showMessage(
+   "profileMessage",
+   "تعذر حفظ البيانات. تأكد من أن دور حسابك supplier وأن قواعد Firestore منشورة.",
+   "error"
+  );
+ }finally{
+  button.disabled = false;
+  button.textContent = supplierData
+   ? "تحديث بيانات المورد"
+   : "حفظ بيانات المورد";
+ }
+});
+
+async function loadProducts(){
+ if(!currentUser || !supplierData || supplierData.status !== "active") return;
+
+ const area = $("productList");
+ area.innerHTML = `<div class="empty">⏳ جارٍ تحميل منتجاتك...</div>`;
+
+ try{
+  const productsQuery = query(
+   collection(db,"wholesaleProducts"),
+   where("supplierUid","==",currentUser.uid)
+  );
+
+  const snapshot = await getDocs(productsQuery);
+
+  if(snapshot.empty){
+   area.innerHTML = `
+    <div class="empty">
+     📦 لم تضف أي منتجات حتى الآن.<br>
+     ابدأ بإضافة أول منتج من النموذج أعلاه.
+    </div>`;
+   return;
+  }
+
+  const products = snapshot.docs.map(item=>({
+   id:item.id,
+   ...item.data()
+  }));
+
+  area.innerHTML = products.map(product=>{
+   const image = product.imageUrl
+    ? `<img src="${escapeHTML(product.imageUrl)}"
+        alt="${escapeHTML(product.name)}"
+        onerror="this.parentElement.textContent='📦'">`
+    : "📦";
+
+   return `
+    <article class="product-card">
+     <div class="product-image">${image}</div>
+     <div class="product-info">
+      <div class="product-name">${escapeHTML(product.name)}</div>
+      <div class="product-price">${money(product.price)}</div>
+      <div class="product-meta">
+       الوحدة: ${escapeHTML(product.unit || "غير محدد")}<br>
+       التصنيف: ${escapeHTML(product.category || "أخرى")}<br>
+       أقل كمية: ${escapeHTML(product.minQty || 1)}
+      </div>
+      <span class="product-status status-${escapeHTML(product.status || "pending")}">
+       ${escapeHTML(statusText(product.status || "pending"))}
+      </span>
+      <div class="product-actions">
+       <button class="edit-btn"
+        onclick="editProduct('${escapeHTML(product.id)}')">تعديل</button>
+       <button class="delete-btn"
+        onclick="removeProduct('${escapeHTML(product.id)}')">حذف</button>
+      </div>
+     </div>
+    </article>
+   `;
+  }).join("");
+
+  window.supplierProducts = products;
+
+ }catch(error){
+  console.error(error);
+  area.innerHTML = `
+   <div class="empty">
+    تعذر تحميل المنتجات.<br>
+    تحقق من صلاحيات القراءة في Firestore.
+   </div>`;
+ }
+}
+
+$("productForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ if(!currentUser || !supplierData || supplierData.status !== "active"){
+  showMessage("productMessage","حساب المورد غير نشط.","error");
+  return;
+ }
+
+ const name = $("productName").value.trim();
+ const price = Number($("productPrice").value);
+ const unit = $("productUnit").value;
+ const category = $("productCategory").value;
+ const minQty = Number($("productMinQty").value);
+ const imageUrl = $("productImage").value.trim();
+ const description = $("productDescription").value.trim();
+
+ if(!name || !unit || !category || !Number.isFinite(price) ||
+    price <= 0 || !Number.isInteger(minQty) || minQty < 1){
+  showMessage("productMessage","راجع بيانات المنتج والسعر والكمية.","error");
+  return;
+ }
+
+ if(imageUrl){
+  try{
+   const parsed = new URL(imageUrl);
+   if(!["http:","https:"].includes(parsed.protocol)) throw new Error();
+  }catch{
+   showMessage("productMessage","رابط الصورة غير صحيح.","error");
+   return;
+  }
+ }
+
+ const button = $("productSaveBtn");
+ button.disabled = true;
+ button.textContent = "جارٍ الحفظ...";
+
+ const productData = {
+  name,
+  price,
+  unit,
+  category,
+  minQty,
+  imageUrl,
+  description,
+  updatedAt:serverTimestamp()
+ };
+
+ try{
+  if(editingProductId){
+   const productRef = doc(db,"wholesaleProducts",editingProductId);
+   await updateDoc(productRef,productData);
+
+   showMessage(
+    "productMessage",
+    "تم تحديث المنتج. احتفظ بحالة الاعتماد الحالية.",
+    "success"
+   );
+  }else{
+   await addDoc(collection(db,"wholesaleProducts"),{
+    ...productData,
+    supplierId:currentUser.uid,
+    supplierUid:currentUser.uid,
+    status:"pending",
+    createdAt:serverTimestamp()
+   });
+
+   showMessage(
+    "productMessage",
+    "تمت إضافة المنتج وإرساله إلى الإدارة للمراجعة.",
+    "success"
+   );
+  }
+
+  resetProductForm();
+  await loadProducts();
+
+ }catch(error){
+  console.error(error);
+  showMessage(
+   "productMessage",
+   "تعذر حفظ المنتج. تأكد من أن حساب المورد نشط وأن قواعد Firestore منشورة.",
+   "error"
+  );
+ }finally{
+  button.disabled = false;
+  button.textContent = editingProductId
+   ? "حفظ التعديلات"
+   : "حفظ المنتج وإرساله للمراجعة";
+ }
+});
+
+window.editProduct = function(id){
+ const product = (window.supplierProducts || []).find(item=>item.id === id);
+ if(!product) return;
+
+ editingProductId = id;
+
+ $("productName").value = product.name || "";
+ $("productPrice").value = product.price || "";
+ $("productUnit").value = product.unit || "";
+ $("productCategory").value = product.category || "";
+ $("productMinQty").value = product.minQty || 1;
+ $("productImage").value = product.imageUrl || "";
+ $("productDescription").value = product.description || "";
+
+ $("productFormTitle").textContent = "✏️ تعديل المنتج";
+ $("productSaveBtn").textContent = "حفظ التعديلات";
+ $("cancelEditBtn").classList.remove("hidden");
+
+ $("productSection").scrollIntoView({behavior:"smooth"});
+ hideMessage("productMessage");
+};
+
+window.removeProduct = async function(id){
+ const product = (window.supplierProducts || []).find(item=>item.id === id);
+ if(!product) return;
+
+ if(!confirm(`هل تريد حذف المنتج: ${product.name}؟`)) return;
+
+ try{
+  await deleteDoc(doc(db,"wholesaleProducts",id));
+  showMessage("productsMessage","تم حذف المنتج.","success");
+  await loadProducts();
+ }catch(error){
+  console.error(error);
+  showMessage(
+   "productsMessage",
+   "تعذر حذف المنتج. تحقق من صلاحيات حسابك.",
+   "error"
+  );
+ }
+};
+
+function resetProductForm(){
+ editingProductId = null;
+ $("productForm").reset();
+ $("productMinQty").value = 1;
+ $("productFormTitle").textContent = "➕ إضافة منتج جديد";
+ $("productSaveBtn").textContent = "حفظ المنتج وإرساله للمراجعة";
+ $("cancelEditBtn").classList.add("hidden");
+}
+
+$("cancelEditBtn").addEventListener("click",resetProductForm);
+
+$("refreshBtn").addEventListener("click",loadProducts);
+
+onAuthStateChanged(auth,async user=>{
+ if(pageReady) return;
+ pageReady = true;
+
+ try{
+  await verifyAccount(user);
+ }catch(error){
+  console.error(error);
+  setPageMessage(
+   "حدث خطأ أثناء التحقق من الحساب. أعد تحميل الصفحة وحاول مرة أخرى.",
+   "error"
+  );
+ }
+});
+</script></body>
+                                                         </html>
