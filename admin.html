@@ -1311,14 +1311,21 @@ document.body.appendChild(script);
 });
 }
 
-let helperScriptsLoaded=false;
-async function loadAdminHelpers(){
-if(helperScriptsLoaded)return;
-await Promise.all([
-loadAdminScript("./success-effects.js"),
-loadAdminScript("./silati-dialogs.js")
-]);
-helperScriptsLoaded=true;
+let helperScriptsLoaded = false;
+
+async function loadAdminHelpers() {
+    if (helperScriptsLoaded) return;
+
+    await Promise.all([
+        loadAdminScript("./success-effects.js"),
+        loadAdminScript("./silati-dialogs.js")
+    ]);
+
+    await loadAdminScript("./admin-wholesale-panel.js");
+    await loadAdminScript("./bottom-nav.js");
+
+    helperScriptsLoaded = true;
+}
 
 /* شريط التنقل لا يُحمّل إلا بعد التحقق */
 await loadAdminScript("./bottom-nav.js");
