@@ -1,0 +1,581 @@
+<!DOCTYPE html><html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#075b43">
+<title>إدارة سوق الحلة | سِلّتي</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#087f5b;--dark:#075b43;--bg:#f1f5f3;--light:#e8f5ee;--gold:#e5b84b}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#26332d}
+header{background:linear-gradient(120deg,#06432f,#087f5b);color:white;padding:22px 16px;border-bottom:3px solid var(--gold)}
+header h1{margin:0 0 8px;font-size:23px}
+header p{margin:0;font-size:13px;line-height:1.8;color:#e5f4eb}
+.container{max-width:1050px;margin:auto;padding:15px}
+.panel{background:white;border-radius:15px;padding:17px;margin:15px 0;box-shadow:0 2px 10px #0000000a}
+h2{color:var(--green);font-size:18px;margin:0 0 14px}
+h3{font-size:15px;color:var(--dark)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#f5faf7;border:1px solid #e1eee6;border-radius:12px;padding:15px;text-align:center}
+.stat small{display:block;color:#68766e;margin-bottom:8px}
+.stat strong{font-size:23px;color:var(--green)}
+input,select{width:100%;padding:12px;border:1px solid #dce7e0;border-radius:10px;font:14px Arial;margin:7px 0;background:white}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:9px;padding:10px 13px;font-size:13px}
+.primary{background:var(--green);color:white}
+.secondary{background:#eaf2ed;color:var(--dark)}
+.danger{background:#fdebea;color:#a12b22}
+.warning{background:#fff4d8;color:#805e0b}
+button:disabled{opacity:.5;cursor:not-allowed}
+.search-row{display:grid;grid-template-columns:1fr 180px;gap:8px}
+.item{border:1px solid #e5ece7;border-radius:13px;padding:14px;margin-top:12px;background:#fff}
+.item h3{margin:0 0 10px;font-size:16px}
+.item p{font-size:13px;line-height:1.8;margin:6px 0;overflow-wrap:anywhere}
+.badge{display:inline-block;padding:6px 10px;border-radius:20px;font-size:11px;background:#fff4d8;color:#805e0b}
+.badge.active{background:#e2f5e8;color:#087f42}
+.badge.paused,.badge.rejected{background:#fdebea;color:#a12b22}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.actions button{flex:1;min-width:90px}
+.empty{text-align:center;color:#78847d;padding:22px;line-height:1.9;background:#f8faf8;border-radius:10px;margin-top:12px}
+.message{padding:12px;border-radius:10px;margin:10px 0;font-size:13px;line-height:1.8;display:none}
+.message.show{display:block}
+.error{background:#fdebea;color:#a12b22}
+.success{background:#e4f5e9;color:#176b37}
+.info{background:#eaf3ff;color:#24568b}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:14px}
+.tab{background:#eaf2ed;color:#315c48;white-space:nowrap}
+.tab.active{background:var(--green);color:white}
+.gate{position:fixed;inset:0;background:var(--bg);z-index:99;display:flex;align-items:center;justify-content:center;padding:20px}
+.gate-box{background:white;border-radius:16px;padding:25px;text-align:center;max-width:400px;width:100%;line-height:1.9}
+.hidden{display:none!important}
+footer{text-align:center;padding:25px;color:#7b877f;font-size:12px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:480px){.search-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body><div class="gate" id="gate">
+ <div class="gate-box">
+  <div style="font-size:42px">🔐</div>
+  <h2 id="gateTitle">التحقق من صلاحية المدير</h2>
+  <p id="gateText">يرجى الانتظار...</p>
+ </div>
+</div><header>
+ <h1>🛒 سِلّتي | إدارة سوق الحلة</h1>
+ <p>مركز اعتماد الموردين ومنتجات الجملة وإدارة حساباتهم.</p>
+</header><main class="container hidden" id="app"> <div class="panel">
+  <h2>📊 ملخص سوق الحلة</h2>
+  <div class="stats">
+   <div class="stat"><small>الموردون</small><strong id="suppliersCount">0</strong></div>
+   <div class="stat"><small>بانتظار اعتماد المورد</small><strong id="pendingSuppliers">0</strong></div>
+   <div class="stat"><small>المنتجات</small><strong id="productsCount">0</strong></div>
+   <div class="stat"><small>منتجات تنتظر الاعتماد</small><strong id="pendingProducts">0</strong></div>
+  </div>
+ </div> <div class="panel">
+  <h2>👤 ترقية حساب إلى مورد</h2>
+  <p style="font-size:13px;line-height:1.8;color:#68766e">
+   ابحث عن حساب مسجل في سِلّتي، ثم حوّل دوره إلى مورد. يجب أن يكون الحساب موجوداً مسبقاً في قاعدة بيانات المستخدمين.
+  </p>
+  <input id="userSearch" placeholder="ابحث بالبريد أو الاسم أو UID">
+  <div id="userResults"><div class="empty">اكتب للبحث عن حساب.</div></div>
+ </div> <div class="panel">
+  <h2>🏪 إدارة الموردين</h2>
+  <div class="tabs">
+   <button class="tab active" data-filter="all" data-target="suppliers">الكل</button>
+   <button class="tab" data-filter="pending" data-target="suppliers">بانتظار المراجعة</button>
+   <button class="tab" data-filter="active" data-target="suppliers">النشطون</button>
+   <button class="tab" data-filter="paused" data-target="suppliers">الموقوفون</button>
+   <button class="tab" data-filter="rejected" data-target="suppliers">المرفوضون</button>
+  </div>
+  <input id="supplierSearch" placeholder="ابحث باسم المورد أو الهاتف أو المنطقة">
+  <div id="suppliersList"><div class="empty">جارٍ تحميل الموردين...</div></div>
+ </div> <div class="panel">
+  <h2>📦 اعتماد منتجات الجملة</h2>
+  <div class="tabs">
+   <button class="tab active" data-filter="all" data-target="products">الكل</button>
+   <button class="tab" data-filter="pending" data-target="products">بانتظار الاعتماد</button>
+   <button class="tab" data-filter="active" data-target="products">المعتمدة</button>
+   <button class="tab" data-filter="paused" data-target="products">الموقوفة</button>
+   <button class="tab" data-filter="rejected" data-target="products">المرفوضة</button>
+  </div>
+  <input id="productSearch" placeholder="ابحث باسم المنتج أو التصنيف أو المورد">
+  <div id="wholesaleProductsList"><div class="empty">جارٍ تحميل المنتجات...</div></div>
+ </div> <div id="pageMessage" class="message"></div>
+ <button class="secondary" id="refreshButton" style="width:100%">🔄 تحديث البيانات</button>
+ <button class="danger" id="logoutButton" style="width:100%;margin-top:10px">تسجيل الخروج</button></main><footer>سِلّتي | سوق الحلة © 2026</footer><script type="module">
+import {auth,db} from "./firebase.js";
+
+import {
+ onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+
+import {
+ doc,getDoc,collection,getDocs,query,where,
+ updateDoc,writeBatch,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+const $=id=>document.getElementById(id);
+
+let adminUid=null;
+let authorized=false;
+let version=0;
+let suppliers=[];
+let products=[];
+let users=[];
+let supplierFilter="all";
+let productFilter="all";
+
+function gate(title,message){
+ $("gateTitle").textContent=title;
+ $("gateText").textContent=message;
+}
+
+function showMessage(text,type="info"){
+ const el=$("pageMessage");
+ el.textContent=text;
+ el.className="message show "+type;
+}
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[c]));
+}
+
+function money(value){
+ return Number(value||0).toLocaleString("en-US")+" جنيه";
+}
+
+function statusName(status){
+ return ({
+  pending:"قيد المراجعة",
+  active:"نشط",
+  paused:"موقوف",
+  rejected:"مرفوض"
+ })[status]||"غير محدد";
+}
+
+function isAdmin(){
+ return Boolean(authorized&&adminUid&&auth.currentUser&&auth.currentUser.uid===adminUid);
+}
+
+async function verifyAdmin(){
+ if(!auth.currentUser||auth.currentUser.uid!==adminUid)return false;
+ const checkVersion=version;
+ const snap=await getDoc(doc(db,"users",adminUid));
+ return checkVersion===version&&auth.currentUser?.uid===adminUid&&
+  snap.exists()&&snap.data().role==="admin"&&authorized;
+}
+
+function roleName(role){
+ return ({
+  customer:"زبون",
+  merchant:"تاجر",
+  courier:"مندوب",
+  admin:"مدير",
+  supplier:"مورد"
+ })[role]||"غير محدد";
+}
+
+async function loadAll(){
+ if(!isAdmin())return;
+
+ try{
+  const [s,p,u]=await Promise.all([
+   getDocs(collection(db,"wholesaleSuppliers")),
+   getDocs(collection(db,"wholesaleProducts")),
+   getDocs(collection(db,"users"))
+  ]);
+
+  if(!isAdmin())return;
+
+  suppliers=s.docs.map(d=>({id:d.id,...d.data()}));
+  products=p.docs.map(d=>({id:d.id,...d.data()}));
+  users=u.docs.map(d=>({uid:d.id,...d.data()}));
+
+  $("suppliersCount").textContent=suppliers.length;
+  $("pendingSuppliers").textContent=suppliers.filter(x=>x.status==="pending").length;
+  $("productsCount").textContent=products.length;
+  $("pendingProducts").textContent=products.filter(x=>x.status==="pending").length;
+
+  renderSuppliers();
+  renderProducts();
+
+ }catch(error){
+  console.error(error);
+  showMessage("تعذر تحميل البيانات. تحقق من صلاحيات قراءة مجموعات سوق الجملة: "+error.message,"error");
+ }
+}
+
+function renderSuppliers(){
+ if(!isAdmin())return;
+
+ const search=$("supplierSearch").value.trim().toLowerCase();
+ const list=suppliers.filter(s=>{
+  const text=[s.name,s.phone,s.region,s.supplierUid,s.id,s.status]
+   .map(x=>String(x||"").toLowerCase()).join(" ");
+  return text.includes(search)&&(supplierFilter==="all"||s.status===supplierFilter);
+ });
+
+ const box=$("suppliersList");
+ box.innerHTML="";
+
+ if(!list.length){
+  box.innerHTML='<div class="empty">لا توجد حسابات موردين مطابقة.</div>';
+  return;
+ }
+
+ list.forEach(s=>{
+  const card=document.createElement("article");
+  card.className="item";
+
+  const title=document.createElement("h3");
+  title.textContent="🏪 "+(s.name||"مورد بدون اسم");
+
+  const badge=document.createElement("span");
+  badge.className="badge "+(s.status||"pending");
+  badge.textContent=statusName(s.status);
+
+  const info=document.createElement("p");
+  info.textContent=
+   "الهاتف: "+(s.phone||"غير مسجل")+
+   "\nالمنطقة: "+(s.region||"غير محددة")+
+   "\nUID: "+s.id;
+
+  info.style.whiteSpace="pre-line";
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  [
+   ["active","اعتماد المورد","primary"],
+   ["paused","إيقاف مؤقت","warning"],
+   ["rejected","رفض المورد","danger"]
+  ].forEach(([status,label,cls])=>{
+   const button=document.createElement("button");
+   button.className=cls;
+   button.textContent=label;
+   button.disabled=s.status===status;
+   button.onclick=()=>changeSupplierStatus(s,status,button);
+   actions.appendChild(button);
+  });
+
+  card.append(title,badge,info,actions);
+  box.appendChild(card);
+ });
+}
+
+async function changeSupplierStatus(s,newStatus,button){
+ if(!isAdmin())return;
+
+ const labels={
+  active:"اعتماد المورد وتفعيل حسابه؟",
+  paused:"إيقاف هذا المورد مؤقتاً؟",
+  rejected:"رفض طلب تسجيل هذا المورد؟"
+ };
+
+ if(!confirm(labels[newStatus]+"\nاسم المورد: "+(s.name||s.id)))return;
+
+ button.disabled=true;
+
+ try{
+  if(!await verifyAdmin())throw new Error("تعذر تأكيد صلاحية المدير.");
+
+  await updateDoc(doc(db,"wholesaleSuppliers",s.id),{
+   status:newStatus,
+   updatedAt:serverTimestamp()
+  });
+
+  showMessage("تم تحديث حالة المورد: "+(s.name||s.id),"success");
+  await loadAll();
+
+ }catch(error){
+  console.error(error);
+  showMessage("تعذر تحديث المورد: "+error.message,"error");
+ }finally{
+  button.disabled=false;
+ }
+}
+
+function supplierName(uid){
+ const s=suppliers.find(x=>x.id===uid);
+ return s?.name||"مورد غير معروف";
+}
+
+function renderProducts(){
+ if(!isAdmin())return;
+
+ const search=$("productSearch").value.trim().toLowerCase();
+
+ const list=products.filter(p=>{
+  const text=[
+   p.name,p.category,p.unit,p.supplierUid,p.supplierId,
+   supplierName(p.supplierUid||p.supplierId),p.status
+  ].map(x=>String(x||"").toLowerCase()).join(" ");
+
+  return text.includes(search)&&(productFilter==="all"||p.status===productFilter);
+ });
+
+ const box=$("wholesaleProductsList");
+ box.innerHTML="";
+
+ if(!list.length){
+  box.innerHTML='<div class="empty">لا توجد منتجات مطابقة.</div>';
+  return;
+ }
+
+ list.forEach(p=>{
+  const card=document.createElement("article");
+  card.className="item";
+
+  const title=document.createElement("h3");
+  title.textContent="📦 "+(p.name||"منتج بدون اسم");
+
+  const badge=document.createElement("span");
+  badge.className="badge "+(p.status||"pending");
+  badge.textContent=statusName(p.status);
+
+  const info=document.createElement("p");
+  info.textContent=
+   "السعر: "+money(p.price)+
+   "\nالوحدة: "+(p.unit||"غير محددة")+
+   "\nالتصنيف: "+(p.category||"غير محدد")+
+   "\nأقل كمية: "+(p.minQty||p.minimumQuantity||1)+
+   "\nالمورد: "+supplierName(p.supplierUid||p.supplierId)+
+   "\nرقم المورد: "+(p.supplierUid||p.supplierId||"غير متوفر")+
+   "\nمعرّف المنتج: "+p.id;
+  info.style.whiteSpace="pre-line";
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  [
+   ["active","اعتماد المنتج","primary"],
+   ["paused","إيقاف المنتج","warning"],
+   ["rejected","رفض المنتج","danger"]
+  ].forEach(([status,label,cls])=>{
+   const button=document.createElement("button");
+   button.className=cls;
+   button.textContent=label;
+   button.disabled=p.status===status;
+   button.onclick=()=>changeProductStatus(p,status,button);
+   actions.appendChild(button);
+  });
+
+  card.append(title,badge,info,actions);
+  box.appendChild(card);
+ });
+}
+
+async function changeProductStatus(p,newStatus,button){
+ if(!isAdmin())return;
+
+ const labels={
+  active:"اعتماد هذا المنتج وإظهاره في سوق الحلة؟",
+  paused:"إيقاف عرض هذا المنتج؟",
+  rejected:"رفض هذا المنتج؟"
+ };
+
+ if(!confirm(labels[newStatus]+"\nالمنتج: "+(p.name||p.id)))return;
+
+ button.disabled=true;
+
+ try{
+  if(!await verifyAdmin())throw new Error("تعذر تأكيد صلاحية المدير.");
+
+  await updateDoc(doc(db,"wholesaleProducts",p.id),{
+   status:newStatus,
+   updatedAt:serverTimestamp()
+  });
+
+  showMessage("تم تحديث حالة المنتج: "+(p.name||p.id),"success");
+  await loadAll();
+
+ }catch(error){
+  console.error(error);
+  showMessage("تعذر تحديث المنتج: "+error.message,"error");
+ }finally{
+  button.disabled=false;
+ }
+}
+
+function renderUserResults(){
+ if(!isAdmin())return;
+
+ const search=$("userSearch").value.trim().toLowerCase();
+ const box=$("userResults");
+ box.innerHTML="";
+
+ if(search.length<3){
+  box.innerHTML='<div class="empty">اكتب ثلاثة أحرف على الأقل للبحث.</div>';
+  return;
+ }
+
+ const list=users.filter(u=>{
+  const text=[u.name,u.email,u.uid,u.role]
+   .map(x=>String(x||"").toLowerCase()).join(" ");
+  return text.includes(search);
+ }).slice(0,20);
+
+ if(!list.length){
+  box.innerHTML='<div class="empty">لم يتم العثور على حساب مطابق.</div>';
+  return;
+ }
+
+ list.forEach(u=>{
+  const card=document.createElement("div");
+  card.className="item";
+
+  const title=document.createElement("h3");
+  title.textContent=u.name||u.email||"مستخدم";
+
+  const info=document.createElement("p");
+  info.textContent="البريد: "+(u.email||"غير متوفر")+
+   "\nUID: "+u.uid+"\nالصلاحية الحالية: "+roleName(u.role);
+  info.style.whiteSpace="pre-line";
+
+  card.append(title,info);
+
+  if(u.role==="supplier"){
+   const badge=document.createElement("span");
+   badge.className="badge active";
+   badge.textContent="هذا الحساب مورد بالفعل";
+   card.appendChild(badge);
+  }else if(u.uid===adminUid){
+   const badge=document.createElement("span");
+   badge.className="badge rejected";
+   badge.textContent="لا يمكن تغيير حساب المدير الحالي";
+   card.appendChild(badge);
+  }else{
+   const button=document.createElement("button");
+   button.className="primary";
+   button.style.width="100%";
+   button.style.marginTop="10px";
+   button.textContent="ترقية الحساب إلى مورد";
+   button.onclick=()=>promoteToSupplier(u,button);
+   card.appendChild(button);
+  }
+
+  box.appendChild(card);
+ });
+}
+
+async function promoteToSupplier(user,button){
+ if(!isAdmin())return;
+ if(user.uid===adminUid)return;
+ if(user.role==="supplier")return;
+
+ if(!confirm(
+  "هل تريد تحويل هذا الحساب إلى مورد؟\n"+
+  "المستخدم: "+(user.email||user.uid)+
+  "\nالصلاحية الحالية: "+roleName(user.role)+
+  "\nالصلاحية الجديدة: مورد"
+ ))return;
+
+ button.disabled=true;
+ button.textContent="جارٍ تنفيذ العملية...";
+
+ try{
+  if(!await verifyAdmin())throw new Error("تعذر تأكيد صلاحية المدير.");
+
+  const eventRef=doc(collection(db,"securityEvents"));
+  const userRef=doc(db,"users",user.uid);
+  const batch=writeBatch(db);
+
+  batch.update(userRef,{
+   role:"supplier",
+   lastSecurityEventId:eventRef.id
+  });
+
+  batch.set(eventRef,{
+   eventType:"role_changed",
+   targetUid:user.uid,
+   targetEmail:user.email||"",
+   oldRole:user.role||"",
+   newRole:"supplier",
+   actorUid:adminUid,
+   actorEmail:auth.currentUser.email||"",
+   createdAt:serverTimestamp()
+  });
+
+  if(!await verifyAdmin())throw new Error("تعذر تأكيد صلاحية المدير قبل التنفيذ.");
+
+  await batch.commit();
+
+  showMessage("تم تحويل الحساب إلى مورد وتسجيل العملية في السجل الأمني. على المستخدم الآن فتح لوحة المورد وإكمال بياناته.","success");
+  await loadAll();
+  renderUserResults();
+
+ }catch(error){
+  console.error(error);
+  showMessage("تعذر ترقية الحساب: "+error.message,"error");
+ }finally{
+  button.disabled=false;
+  button.textContent="ترقية الحساب إلى مورد";
+ }
+}
+
+document.querySelectorAll(".tab").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const target=button.dataset.target;
+  document.querySelectorAll(`.tab[data-target="${target}"]`)
+   .forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+
+  if(target==="suppliers"){
+   supplierFilter=button.dataset.filter;
+   renderSuppliers();
+  }else{
+   productFilter=button.dataset.filter;
+   renderProducts();
+  }
+ });
+});
+
+$("supplierSearch").addEventListener("input",renderSuppliers);
+$("productSearch").addEventListener("input",renderProducts);
+$("userSearch").addEventListener("input",renderUserResults);
+$("refreshButton").addEventListener("click",loadAll);
+
+$("logoutButton").addEventListener("click",async()=>{
+ authorized=false;
+ try{await signOut(auth)}catch(e){console.error(e)}
+ location.href="./login.html";
+});
+
+onAuthStateChanged(auth,async user=>{
+ version++;
+ authorized=false;
+ adminUid=null;
+
+ if(!user){
+  gate("تسجيل الدخول مطلوب","سجل الدخول بحساب المدير أولاً.");
+  location.href="./login.html";
+  return;
+ }
+
+ gate("التحقق من المدير","جارٍ التحقق من صلاحية الحساب...");
+
+ try{
+  const myVersion=version;
+  const snap=await getDoc(doc(db,"users",user.uid));
+
+  if(myVersion!==version||auth.currentUser?.uid!==user.uid)return;
+
+  if(!snap.exists()||snap.data().role!=="admin"){
+   gate("دخول غير مصرح به","هذه الصفحة مخصصة لحساب المدير فقط.");
+   return;
+  }
+
+  adminUid=user.uid;
+  authorized=true;
+  $("gate").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  await loadAll();
+
+ }catch(error){
+  console.error(error);
+  gate("تعذر التحقق","تعذر الاتصال بقاعدة البيانات أو التحقق من صلاحية المدير.");
+ }
+});
+</script></body>
+  </html>
