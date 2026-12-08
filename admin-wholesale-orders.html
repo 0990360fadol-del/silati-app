@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#075b43">
+<title>طلبات سوق الحلة | إدارة سِلّتي</title>
+<style>
+*{box-sizing:border-box}
+:root{--g:#087f5b;--d:#075b43;--bg:#f1f5f3;--line:#e4ece7;--muted:#718078}
+body{margin:0;font-family:Tahoma,Arial;background:var(--bg);color:#26332e}
+header{background:linear-gradient(135deg,var(--d),var(--g));color:white;padding:20px 15px}
+.head,main{max-width:1100px;margin:auto}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:21px;font-weight:bold}
+.sub{font-size:12px;margin-top:6px;opacity:.85}
+main{padding:18px 13px}
+.card{background:white;border-radius:15px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #00000008}
+h2{font-size:19px;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:#f3f8f5;padding:13px;border-radius:11px}
+.stat strong{display:block;font-size:22px;color:var(--d)}
+.stat span{font-size:12px;color:var(--muted)}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+input,select{padding:12px;border:1px solid var(--line);border-radius:10px;background:white;min-width:0}
+.controls input{flex:1;min-width:180px}
+button{cursor:pointer;font:inherit}
+.btn{border:0;border-radius:9px;padding:11px 15px;background:var(--g);color:white;font-weight:bold}
+.btn.secondary{background:#e8f5ee;color:var(--d)}
+.list{display:grid;grid-template-columns:1fr;gap:12px}
+.order{border:1px solid var(--line);border-radius:13px;padding:14px}
+.order h3{margin:0 0 8px;font-size:16px}
+.order p{font-size:13px;line-height:1.8;margin:5px 0;color:#53645b}
+.badge{display:inline-block;background:#e8f5ee;color:var(--d);padding:6px 10px;border-radius:20px;font-size:12px;margin:5px 0}
+.items{background:#f7faf8;padding:10px;border-radius:9px;font-size:13px;line-height:2;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.row select{flex:1}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;line-height:1.8}
+.error,.success{padding:12px;border-radius:10px;margin:10px 0;font-size:13px;display:none}
+.error{background:#ffebee;color:#b71c1c}
+.success{background:#e8f5ee;color:var(--d)}
+.id{direction:ltr;overflow-wrap:anywhere}
+@media(min-width:700px){
+.stats{grid-template-columns:repeat(4,1fr)}
+.list{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="head">
+<div>
+<div class="logo">🛒 سِلّتي | إدارة سوق الحلة</div>
+<div class="sub">مركز متابعة طلبات الجملة</div>
+</div>
+<button class="btn secondary" id="backBtn">لوحة المدير</button>
+</div>
+</header>
+
+<main>
+
+<section class="card">
+<h2>📊 ملخص الطلبات</h2>
+<div class="stats">
+<div class="stat"><strong id="allCount">0</strong><span>كل الطلبات</span></div>
+<div class="stat"><strong id="newCount">0</strong><span>طلبات جديدة</span></div>
+<div class="stat"><strong id="processingCount">0</strong><span>قيد التجهيز</span></div>
+<div class="stat"><strong id="doneCount">0</strong><span>طلبات مكتملة</span></div>
+</div>
+</section>
+
+<section class="card">
+<h2>🔎 البحث والتصفية</h2>
+<div class="controls">
+<input id="search" placeholder="ابحث برقم الطلب أو اسم العميل أو المورد أو الهاتف">
+<select id="filter">
+<option value="">كل الحالات</option>
+<option>جديد</option>
+<option>مقبول</option>
+<option>قيد التجهيز</option>
+<option>جاهز للاستلام</option>
+<option>مكتمل</option>
+<option>ملغي</option>
+</select>
+<button class="btn" id="refresh">تحديث</button>
+</div>
+</section>
+
+<div id="error" class="error"></div>
+<div id="success" class="success"></div>
+
+<section class="card">
+<h2>📦 سجل طلبات سوق الحلة</h2>
+<div class="list" id="ordersList">
+<div class="empty">جارٍ تحميل الطلبات...</div>
+</div>
+</section>
+
+</main>
+
+<script type="module">
+import {auth,db} from "./firebase.js";
+
+import {
+onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+
+import {
+collection,
+getDocs,
+doc,
+getDoc,
+updateDoc,
+serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+const $=id=>document.getElementById(id);
+
+let allOrders=[];
+let busy=false;
+
+const statuses=[
+"جديد",
+"مقبول",
+"قيد التجهيز",
+"جاهز للاستلام",
+"مكتمل",
+"ملغي"
+];
+
+function esc(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function money(value){
+return Number(value||0).toLocaleString("en-US")+" جنيه";
+}
+
+function message(type,text){
+$("error").style.display=type==="error"?"block":"none";
+$("success").style.display=type==="success"?"block":"none";
+$(type).textContent=text;
+}
+
+function clearMessage(){
+$("error").style.display="none";
+$("success").style.display="none";
+}
+
+function dateText(timestamp){
+if(!timestamp?.toDate) return "غير محدد";
+return timestamp.toDate().toLocaleString("ar-EG");
+}
+
+async function authorize(){
+
+const user=await new Promise((resolve,reject)=>{
+const unsub=onAuthStateChanged(auth,u=>{
+unsub();
+resolve(u);
+},reject);
+});
+
+if(!user){
+location.href="./login.html";
+return false;
+}
+
+const snap=await getDoc(doc(db,"users",user.uid));
+
+if(!snap.exists() || snap.data().role!=="admin"){
+document.body.innerHTML=`
+<div style="padding:35px;text-align:center;font-family:Tahoma;line-height:2">
+<h2>غير مصرح بالدخول</h2>
+<p>هذه الصفحة مخصصة للمدير فقط.</p>
+<a href="./index.html">العودة للرئيسية</a>
+</div>`;
+return false;
+}
+
+return true;
+}
+
+async function loadOrders(){
+
+clearMessage();
+
+$("ordersList").innerHTML=
+'<div class="empty">جارٍ تحميل الطلبات...</div>';
+
+try{
+
+const snapshot=await getDocs(collection(db,"wholesaleOrders"));
+
+allOrders=snapshot.docs.map(d=>({
+id:d.id,
+...d.data()
+}));
+
+allOrders.sort((a,b)=>
+(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)
+);
+
+updateStats();
+renderOrders();
+
+}catch(error){
+
+console.error(error);
+
+$("ordersList").innerHTML=
+'<div class="empty">تعذر تحميل الطلبات. تحقق من صلاحيات المدير وقواعد Firestore.</div>';
+
+message("error","فشل تحميل طلبات سوق الحلة.");
+
+}
+
+}
+
+function updateStats(){
+
+$("allCount").textContent=allOrders.length;
+
+$("newCount").textContent=
+allOrders.filter(o=>o.status==="جديد").length;
+
+$("processingCount").textContent=
+allOrders.filter(o=>["مقبول","قيد التجهيز"].includes(o.status)).length;
+
+$("doneCount").textContent=
+allOrders.filter(o=>o.status==="مكتمل").length;
+
+}
+
+function renderOrders(){
+
+const term=$("search").value.trim().toLowerCase();
+const status=$("filter").value;
+
+const filtered=allOrders.filter(o=>{
+
+const searchable=[
+o.orderId,
+o.buyerName,
+o.buyerPhone,
+o.buyerRegion,
+o.supplierName,
+o.supplierUid
+].join(" ").toLowerCase();
+
+return searchable.includes(term) &&
+(!status || o.status===status);
+
+});
+
+if(!filtered.length){
+
+$("ordersList").innerHTML=
+'<div class="empty">لا توجد طلبات مطابقة للبحث.</div>';
+
+return;
+
+}
+
+$("ordersList").innerHTML=filtered.map(order=>{
+
+const items=Array.isArray(order.items)?order.items:[];
+
+const itemsHTML=items.map(item=>`
+<div>
+• ${esc(item.name)}
+<br>
+&nbsp;&nbsp;${Number(item.qty||0)} × ${money(item.price)}
+</div>
+`).join("");
+
+return `
+<article class="order">
+
+<h3>طلب سوق الحلة</h3>
+
+<p class="id"><strong>رقم الطلب:</strong> ${esc(order.orderId||order.id)}</p>
+
+<span class="badge">${esc(order.status||"غير محدد")}</span>
+
+<p><strong>صاحب الدكان:</strong> ${esc(order.buyerName)}</p>
+<p><strong>الهاتف:</strong> ${esc(order.buyerPhone)}</p>
+<p><strong>المنطقة:</strong> ${esc(order.buyerRegion)}</p>
+<p><strong>العنوان:</strong> ${esc(order.buyerAddress)}</p>
+
+<p><strong>المورد:</strong> ${esc(order.supplierName)}</p>
+<p><strong>معرّف المورد:</strong> <span class="id">${esc(order.supplierUid)}</span></p>
+
+<div class="items">
+<strong>تفاصيل المنتجات:</strong>
+${itemsHTML}
+</div>
+
+<p><strong>الإجمالي:</strong> ${money(order.total)}</p>
+<p><strong>تاريخ الطلب:</strong> ${dateText(order.createdAt)}</p>
+
+<div class="row">
+<select data-status-select="${esc(order.id)}">
+${statuses.map(s=>`
+<option value="${esc(s)}" ${s===order.status?"selected":""}>
+${esc(s)}
+</option>
+`).join("")}
+</select>
+
+<button class="btn" data-update="${esc(order.id)}">
+حفظ الحالة
+</button>
+</div>
+
+</article>
+`;
+
+}).join("");
+
+}
+
+async function changeStatus(id){
+
+if(busy)return;
+
+clearMessage();
+
+const select=document.querySelector(`[data-status-select="${CSS.escape(id)}"]`);
+
+if(!select)return;
+
+const newStatus=select.value;
+const order=allOrders.find(o=>o.id===id);
+
+if(!order)return;
+
+if(!statuses.includes(newStatus)){
+message("error","الحالة المحددة غير صحيحة.");
+return;
+}
+
+if(order.status===newStatus){
+message("success","الطلب يحمل هذه الحالة بالفعل.");
+return;
+}
+
+if(!confirm("تأكيد تغيير حالة الطلب إلى: "+newStatus+"؟"))return;
+
+busy=true;
+
+try{
+
+await updateDoc(doc(db,"wholesaleOrders",id),{
+status:newStatus,
+updatedAt:serverTimestamp()
+});
+
+message("success","تم تحديث حالة الطلب بنجاح.");
+
+await loadOrders();
+
+}catch(error){
+
+console.error(error);
+message("error","تعذر تحديث الحالة. تحقق من قواعد Firestore.");
+
+}finally{
+busy=false;
+}
+
+}
+
+$("ordersList").addEventListener("click",event=>{
+const button=event.target.closest("[data-update]");
+if(button)changeStatus(button.dataset.update);
+});
+
+$("search").addEventListener("input",renderOrders);
+$("filter").addEventListener("change",renderOrders);
+$("refresh").addEventListener("click",loadOrders);
+
+$("backBtn").addEventListener("click",()=>{
+location.href="./admin.html";
+});
+
+authorize().then(ok=>{
+if(ok)loadOrders();
+}).catch(error=>{
+console.error(error);
+message("error","تعذر التحقق من صلاحيات المدير.");
+});
+
+</script>
+
+<script src="./bottom-nav.js" defer></script>
+</body>
+  </html>
