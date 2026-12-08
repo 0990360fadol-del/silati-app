@@ -1,7 +1,12 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#087f5b"><title>تسجيل الدخول | سِلّتي</title><style>
+<meta name="theme-color" content="#087f5b">
+<title>تسجيل الدخول | سِلّتي</title>
+
+<style>
 *{box-sizing:border-box}
 
 body{
@@ -64,13 +69,9 @@ input:focus{
     box-shadow:0 0 0 3px #087f5b15;
 }
 
-.password-wrap{
-    position:relative;
-}
+.password-wrap{position:relative}
 
-.password-wrap input{
-    padding-left:55px;
-}
+.password-wrap input{padding-left:55px}
 
 .toggle-password{
     position:absolute;
@@ -165,7 +166,6 @@ button:disabled{
 }
 
 .welcome-icon{font-size:55px}
-
 .welcome-card h2{color:#087f5b}
 
 .welcome-card p{
@@ -188,8 +188,6 @@ a.home{
     font-weight:bold;
 }
 
-/* نافذة التحقق */
-
 .verify-overlay{
     display:none;
     position:fixed;
@@ -201,9 +199,7 @@ a.home{
     justify-content:center;
 }
 
-.verify-overlay.active{
-    display:flex;
-}
+.verify-overlay.active{display:flex}
 
 .verify-box{
     width:100%;
@@ -214,6 +210,8 @@ a.home{
     text-align:center;
     box-shadow:0 15px 50px #0002;
     animation:appear .25s ease;
+    max-height:90vh;
+    overflow-y:auto;
 }
 
 @keyframes appear{
@@ -253,6 +251,7 @@ a.home{
     font-size:13px;
     margin-top:12px;
     line-height:1.8;
+    white-space:pre-line;
 }
 
 .verify-secondary{
@@ -267,124 +266,145 @@ a.home{
     font-size:14px;
 }
 
-</style></head><body><div class="container"><div class="logo">🛒 سِلّتي</div>
+.verify-help{
+    display:block;
+    margin-top:12px;
+    color:#087f5b;
+    font-size:12px;
+    line-height:1.8;
+}
+</style>
+</head>
 
-<p class="subtitle">
-    أهلاً بك في عالم التسوق السهل<br>
-    طلبك لحد بابك 💚
-</p>
+<body>
 
-<div class="input-group">
-    <label for="email">البريد الإلكتروني</label>
-    <input
-        type="email"
-        id="email"
-        placeholder="أدخل بريدك الإلكتروني"
-        autocomplete="email"
-    >
+<div class="container">
+
+    <div class="logo">🛒 سِلّتي</div>
+
+    <p class="subtitle">
+        أهلاً بك في عالم التسوق السهل<br>
+        طلبك لحد بابك 💚
+    </p>
+
+    <div class="input-group">
+        <label for="email">البريد الإلكتروني</label>
+        <input
+            type="email"
+            id="email"
+            placeholder="أدخل بريدك الإلكتروني"
+            autocomplete="email"
+        >
+    </div>
+
+    <div class="input-group">
+        <label for="password">كلمة المرور</label>
+
+        <div class="password-wrap">
+            <input
+                type="password"
+                id="password"
+                placeholder="أدخل كلمة المرور"
+                autocomplete="current-password"
+            >
+
+            <button
+                type="button"
+                class="toggle-password"
+                id="togglePassword"
+                aria-label="إظهار كلمة المرور"
+            >👁️</button>
+        </div>
+
+        <a href="#" class="forgot" id="forgotBtn">
+            🔑 نسيت كلمة المرور؟
+        </a>
+    </div>
+
+    <button type="button" id="loginBtn">
+        تسجيل الدخول
+    </button>
+
+    <button type="button" id="registerBtn" class="secondary">
+        إنشاء حساب جديد
+    </button>
+
+    <div id="message"></div>
+
+    <div class="welcome-card" id="welcomeCard">
+        <div class="welcome-icon">🎉</div>
+
+        <h2>مرحباً بك في عائلة سِلّتي!</h2>
+
+        <p>
+            تم إنشاء حسابك بنجاح،<br>
+            أكمل تأكيد بريدك الإلكتروني لتفعيل الحساب.
+        </p>
+
+        <p class="welcome-small">
+            🛒 تسوق بسهولة... وطلبك لحد بابك!
+        </p>
+    </div>
+
+    <a href="index.html" class="home">
+        ← العودة إلى الصفحة الرئيسية
+    </a>
+
 </div>
 
-<div class="input-group">
-    <label for="password">كلمة المرور</label>
+<div class="verify-overlay" id="verifyOverlay">
+    <div class="verify-box">
 
-    <div class="password-wrap">
-        <input
-            type="password"
-            id="password"
-            placeholder="أدخل كلمة المرور"
-            autocomplete="current-password"
-        >
+        <div class="verify-icon">📩</div>
+
+        <h2>تحقق من بريدك الإلكتروني</h2>
+
+        <p>
+            أرسلنا إليك رسالة تحقق من سِلّتي.
+            افتح بريدك واضغط على رابط التحقق الموجود في الرسالة.
+        </p>
+
+        <div class="verify-email" id="verifyEmail"></div>
+
+        <p>
+            بعد الضغط على رابط التحقق، ارجع إلى التطبيق.
+            سنحاول اكتشاف تأكيد بريدك تلقائياً.
+        </p>
+
+        <button type="button" id="checkVerifyBtn">
+            🔄 تحققت من بريدي
+        </button>
 
         <button
             type="button"
-            class="toggle-password"
-            id="togglePassword"
-            aria-label="إظهار كلمة المرور"
-            title="إظهار كلمة المرور"
-        >👁️</button>
+            class="verify-secondary"
+            id="resendVerifyBtn"
+        >
+            إعادة إرسال رسالة التحقق
+        </button>
+
+        <div
+            class="verify-status"
+            id="verifyStatus"
+            aria-live="polite"
+        ></div>
+
+        <span class="verify-help">
+            تأكد من صندوق الوارد والرسائل غير المرغوب فيها.
+        </span>
+
+        <button
+            type="button"
+            class="verify-close"
+            id="closeVerifyBtn"
+        >
+            إغلاق النافذة والمتابعة لاحقاً
+        </button>
+
     </div>
-
-    <a href="#" class="forgot" id="forgotBtn">
-        🔑 نسيت كلمة المرور؟
-    </a>
 </div>
 
-<button type="button" id="loginBtn">
-    تسجيل الدخول
-</button>
-
-<button type="button" id="registerBtn" class="secondary">
-    إنشاء حساب جديد
-</button>
-
-<div id="message"></div>
-
-<div class="welcome-card" id="welcomeCard">
-    <div class="welcome-icon">🎉</div>
-
-    <h2>مرحباً بك في عائلة سِلّتي!</h2>
-
-    <p>
-        تم إنشاء حسابك بنجاح،<br>
-        وأصبحت الآن جزءاً من مجتمعنا.
-    </p>
-
-    <p class="welcome-small">
-        🛒 تسوق بسهولة... وطلبك لحد بابك!
-    </p>
-</div>
-
-<a href="index.html" class="home">
-    ← العودة إلى الصفحة الرئيسية
-</a>
-
-</div><!-- نافذة التحقق من البريد --><div class="verify-overlay" id="verifyOverlay"><div class="verify-box">
-
-    <div class="verify-icon">📩</div>
-
-    <h2>تحقق من بريدك الإلكتروني</h2>
-
-    <p>
-        أرسلنا إليك رسالة تحقق من سِلّتي.
-        افتح بريدك واضغط على رابط التحقق الموجود في الرسالة.
-    </p>
-
-    <div class="verify-email" id="verifyEmail"></div>
-
-    <p>
-        بعد الضغط على رابط التحقق، ارجع إلى التطبيق
-        واضغط على زر «تحققت من بريدي».
-    </p>
-
-    <button type="button" id="checkVerifyBtn">
-        تحققت من بريدي
-    </button>
-
-    <button
-        type="button"
-        class="verify-secondary"
-        id="resendVerifyBtn"
-    >
-        إعادة إرسال رسالة التحقق
-    </button>
-
-    <div
-        class="verify-status"
-        id="verifyStatus"
-        aria-live="polite"
-    ></div>
-
-    <button
-        type="button"
-        class="verify-close"
-        id="closeVerifyBtn"
-    >
-        إغلاق النافذة والمتابعة لاحقاً
-    </button>
-
-</div>
-
-</div><script type="module">
+<script type="module">
 
 import { auth, db } from "./firebase.js";
 
@@ -402,79 +422,77 @@ import {
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
+const $ = id => document.getElementById(id);
 
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
+const emailInput = $("email");
+const passwordInput = $("password");
 
-const message = document.getElementById("message");
-const welcomeCard = document.getElementById("welcomeCard");
+const message = $("message");
+const welcomeCard = $("welcomeCard");
 
-const loginBtn = document.getElementById("loginBtn");
-const registerBtn = document.getElementById("registerBtn");
-const forgotBtn = document.getElementById("forgotBtn");
+const loginBtn = $("loginBtn");
+const registerBtn = $("registerBtn");
+const forgotBtn = $("forgotBtn");
+const togglePassword = $("togglePassword");
 
-const togglePassword = document.getElementById("togglePassword");
+const verifyOverlay = $("verifyOverlay");
+const verifyEmail = $("verifyEmail");
+const verifyStatus = $("verifyStatus");
 
-const verifyOverlay = document.getElementById("verifyOverlay");
-const verifyEmail = document.getElementById("verifyEmail");
-const verifyStatus = document.getElementById("verifyStatus");
-
-const checkVerifyBtn = document.getElementById("checkVerifyBtn");
-const resendVerifyBtn = document.getElementById("resendVerifyBtn");
-const closeVerifyBtn = document.getElementById("closeVerifyBtn");
+const checkVerifyBtn = $("checkVerifyBtn");
+const resendVerifyBtn = $("resendVerifyBtn");
+const closeVerifyBtn = $("closeVerifyBtn");
 
 let verificationUser = null;
 let resendCooldown = false;
+let resendTimer = null;
+let verificationBusy = false;
+let redirecting = false;
 
 
-// =================================
-// إظهار وإخفاء كلمة المرور
-// =================================
-
-togglePassword.addEventListener("click", () => {
-
-    const visible = passwordInput.type === "text";
-
-    passwordInput.type = visible ? "password" : "text";
-
-    togglePassword.textContent = visible ? "👁️" : "🙈";
-
-    togglePassword.setAttribute(
-        "aria-label",
-        visible ? "إظهار كلمة المرور" : "إخفاء كلمة المرور"
-    );
-
-    togglePassword.title = visible
-        ? "إظهار كلمة المرور"
-        : "إخفاء كلمة المرور";
-
-});
-
-
-// =================================
-// الرسائل
-// =================================
+// ======================================
+// أدوات الرسائل
+// ======================================
 
 function showMessage(text, type = "info") {
-
     message.textContent = text;
     message.className = "";
     message.classList.add("message-" + type);
     message.style.display = "block";
-
 }
 
 function hideMessage() {
     message.style.display = "none";
 }
 
+function setVerifyStatus(text, color = "#607168") {
+    verifyStatus.textContent = text;
+    verifyStatus.style.color = color;
+}
 
-// =================================
+
+// ======================================
+// إظهار كلمة المرور
+// ======================================
+
+togglePassword.addEventListener("click", () => {
+    const visible = passwordInput.type === "text";
+
+    passwordInput.type = visible ? "password" : "text";
+    togglePassword.textContent = visible ? "👁️" : "🙈";
+
+    togglePassword.setAttribute(
+        "aria-label",
+        visible ? "إظهار كلمة المرور" : "إخفاء كلمة المرور"
+    );
+});
+
+
+// ======================================
 // التحقق من المدخلات
-// =================================
+// ======================================
 
 function getEmail() {
-
     const email = emailInput.value.trim();
 
     if (!email) {
@@ -483,46 +501,37 @@ function getEmail() {
     }
 
     return email;
-
 }
 
-
 function getUserData() {
-
     const email = emailInput.value.trim();
     const password = passwordInput.value;
 
     if (!email || !password) {
-
         showMessage(
             "يرجى إدخال البريد الإلكتروني وكلمة المرور.",
             "error"
         );
-
         return null;
     }
 
     if (password.length < 6) {
-
         showMessage(
             "كلمة المرور يجب ألا تقل عن 6 أحرف.",
             "error"
         );
-
         return null;
     }
 
     return { email, password };
-
 }
 
 
-// =================================
+// ======================================
 // حالة التحميل
-// =================================
+// ======================================
 
 function setLoading(loading) {
-
     loginBtn.disabled = loading;
     registerBtn.disabled = loading;
     forgotBtn.style.pointerEvents = loading ? "none" : "auto";
@@ -535,20 +544,17 @@ function setLoading(loading) {
     registerBtn.textContent = loading
         ? "يرجى الانتظار..."
         : "إنشاء حساب جديد";
-
 }
 
 
-// =================================
+// ======================================
 // ترجمة أخطاء Firebase
-// =================================
+// ======================================
 
 function getErrorMessage(error) {
-
     const code = error.code || "unknown";
 
     const messages = {
-
         "auth/invalid-email":
             "صيغة البريد الإلكتروني غير صحيحة.",
 
@@ -580,86 +586,202 @@ function getErrorMessage(error) {
             "كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.",
 
         "auth/operation-not-allowed":
-            "طريقة تسجيل البريد وكلمة المرور غير مفعلة في Firebase.",
+            "تسجيل البريد وكلمة المرور غير مفعل في Firebase.",
 
         "auth/requires-recent-login":
             "يرجى تسجيل الدخول مرة أخرى ثم المحاولة.",
 
         "permission-denied":
             "تم تسجيل الدخول، لكن Firestore رفض العملية بسبب الصلاحيات."
-
     };
 
     return (messages[code] || error.message || "حدث خطأ غير معروف")
         + "\n\nرمز الخطأ: " + code;
-
 }
 
 
-// =================================
+// ======================================
+// إيقاف عداد إعادة الإرسال
+// ======================================
+
+function stopResendTimer() {
+    if (resendTimer) {
+        clearInterval(resendTimer);
+        resendTimer = null;
+    }
+
+    resendCooldown = false;
+    resendVerifyBtn.disabled = false;
+    resendVerifyBtn.textContent = "إعادة إرسال رسالة التحقق";
+}
+
+
+// ======================================
 // فتح نافذة التحقق
-// =================================
+// ======================================
 
 function openVerification(user) {
-
     verificationUser = user;
 
     verifyEmail.textContent = user.email || "";
 
-    verifyStatus.textContent =
-        "بانتظار تأكيد البريد الإلكتروني.";
-
     verifyOverlay.classList.add("active");
 
+    setVerifyStatus(
+        "بانتظار تأكيد البريد الإلكتروني."
+    );
 }
 
 
-// =================================
-// إغلاق نافذة التحقق
-// =================================
+// ======================================
+// إغلاق النافذة
+// ======================================
 
 closeVerifyBtn.addEventListener("click", () => {
-
     verifyOverlay.classList.remove("active");
-
 });
 
 
-// =================================
-// إرسال رسالة التحقق
-// =================================
+// ======================================
+// الانتقال بعد نجاح التحقق
+// ======================================
 
-async function sendVerificationMessage() {
+async function finishVerification(user) {
+    if (redirecting) return;
 
-    if (!verificationUser) {
+    redirecting = true;
 
-        verifyStatus.textContent =
-            "لم يتم العثور على حساب للتحقق منه.";
+    setVerifyStatus(
+        "تم تأكيد بريدك الإلكتروني بنجاح! 🎉\nجارٍ تجهيز حسابك...",
+        "#087f5b"
+    );
 
-        return;
+    checkVerifyBtn.disabled = true;
+    resendVerifyBtn.disabled = true;
 
+    try {
+        await user.getIdToken(true);
+    } catch (error) {
+        console.warn("Token refresh warning:", error);
     }
 
-    if (resendCooldown) {
+    setTimeout(() => {
+        window.location.replace("index.html");
+    }, 1200);
+}
 
-        verifyStatus.textContent =
-            "يرجى الانتظار قليلاً قبل إعادة الإرسال.";
 
-        return;
+// ======================================
+// تحديث وفحص حالة البريد
+// ======================================
 
+async function refreshVerificationStatus() {
+    const user = auth.currentUser || verificationUser;
+
+    if (!user) {
+        setVerifyStatus(
+            "انتهت جلسة تسجيل الدخول. سجل الدخول مجدداً.",
+            "#c62828"
+        );
+        return false;
     }
 
     try {
+        setVerifyStatus("🔄 جارٍ تحديث حالة البريد...");
 
+        await reload(user);
+
+        const currentUser = auth.currentUser;
+
+        if (!currentUser) {
+            throw new Error("انتهت جلسة تسجيل الدخول.");
+        }
+
+        if (currentUser.uid !== user.uid) {
+            throw new Error("تغير الحساب المسجل حالياً.");
+        }
+
+        if (currentUser.emailVerified) {
+            await finishVerification(currentUser);
+            return true;
+        }
+
+        setVerifyStatus(
+            "لم يتم تأكيد البريد بعد.\nافتح رسالة سِلّتي واضغط على رابط التحقق، ثم ارجع إلى التطبيق.",
+            "#a16a12"
+        );
+
+        return false;
+
+    } catch (error) {
+        console.error("Verification refresh error:", error);
+
+        setVerifyStatus(
+            "تعذر تحديث حالة البريد حالياً.\n" +
+            getErrorMessage(error),
+            "#c62828"
+        );
+
+        return false;
+    }
+}
+
+
+// ======================================
+// زر فحص التحقق
+// ======================================
+
+checkVerifyBtn.addEventListener("click", async () => {
+    if (verificationBusy || redirecting) return;
+
+    verificationBusy = true;
+    checkVerifyBtn.disabled = true;
+
+    try {
+        await refreshVerificationStatus();
+    } finally {
+        verificationBusy = false;
+
+        if (!redirecting) {
+            checkVerifyBtn.disabled = false;
+        }
+    }
+});
+
+
+// ======================================
+// إرسال رسالة التحقق
+// ======================================
+
+async function sendVerificationMessage() {
+    const user = auth.currentUser || verificationUser;
+
+    if (!user) {
+        setVerifyStatus(
+            "لم يتم العثور على حساب. سجل الدخول مجدداً.",
+            "#c62828"
+        );
+        return;
+    }
+
+    if (resendCooldown) {
+        setVerifyStatus(
+            "يرجى الانتظار قليلاً قبل إعادة الإرسال."
+        );
+        return;
+    }
+
+    try {
         resendVerifyBtn.disabled = true;
 
-        verifyStatus.textContent =
-            "📨 جارٍ إرسال رسالة التحقق...";
+        setVerifyStatus("📨 جارٍ إرسال رسالة التحقق...");
 
-        await sendEmailVerification(verificationUser);
+        await sendEmailVerification(user);
 
-        verifyStatus.textContent =
-            "تم إرسال رسالة التحقق بنجاح. تحقق من صندوق الوارد أو الرسائل غير المرغوب فيها.";
+        setVerifyStatus(
+            "تم إرسال رسالة التحقق بنجاح.\nتحقق من صندوق الوارد والرسائل غير المرغوب فيها.",
+            "#087f5b"
+        );
 
         resendCooldown = true;
 
@@ -668,22 +790,12 @@ async function sendVerificationMessage() {
         resendVerifyBtn.textContent =
             "إعادة الإرسال بعد " + seconds + " ثانية";
 
-        const timer = setInterval(() => {
-
+        resendTimer = setInterval(() => {
             seconds--;
 
             if (seconds <= 0) {
-
-                clearInterval(timer);
-
-                resendCooldown = false;
-                resendVerifyBtn.disabled = false;
-
-                resendVerifyBtn.textContent =
-                    "إعادة إرسال رسالة التحقق";
-
+                stopResendTimer();
                 return;
-
             }
 
             resendVerifyBtn.textContent =
@@ -692,18 +804,16 @@ async function sendVerificationMessage() {
         }, 1000);
 
     } catch (error) {
+        console.error("Verification email error:", error);
 
-        console.error("خطأ إرسال التحقق:", error);
-
-        verifyStatus.textContent =
-            getErrorMessage(error);
+        setVerifyStatus(
+            "تعذر إرسال رسالة التحقق.\n" + getErrorMessage(error),
+            "#c62828"
+        );
 
         resendVerifyBtn.disabled = false;
-
     }
-
 }
-
 
 resendVerifyBtn.addEventListener(
     "click",
@@ -711,73 +821,54 @@ resendVerifyBtn.addEventListener(
 );
 
 
-// =================================
-// فحص حالة التحقق
-// =================================
+// ======================================
+// الفحص التلقائي عند العودة للتطبيق
+// ======================================
 
-checkVerifyBtn.addEventListener("click", async () => {
-
-    if (!verificationUser) return;
-
-    try {
-
-        checkVerifyBtn.disabled = true;
-
-        verifyStatus.textContent =
-            "🔄 جارٍ فحص حالة البريد الإلكتروني...";
-
-        await reload(verificationUser);
-
-        if (verificationUser.emailVerified) {
-
-            verifyStatus.textContent =
-                "تم التحقق من بريدك الإلكتروني بنجاح! 🎉";
-
-            verifyStatus.style.color = "#087f5b";
-
-            setTimeout(() => {
-
-                verifyOverlay.classList.remove("active");
-
-                window.location.href = "index.html";
-
-            }, 1200);
-
-        } else {
-
-            verifyStatus.textContent =
-                "لم يتم تأكيد البريد بعد. افتح رسالة سِلّتي واضغط على رابط التحقق ثم حاول مرة أخرى.";
-
-        }
-
-    } catch (error) {
-
-        console.error("خطأ فحص البريد:", error);
-
-        verifyStatus.textContent =
-            getErrorMessage(error);
-
-    } finally {
-
-        checkVerifyBtn.disabled = false;
-
+async function checkWhenReturning() {
+    if (
+        !verifyOverlay.classList.contains("active") ||
+        !verificationUser ||
+        verificationBusy ||
+        redirecting
+    ) {
+        return;
     }
 
+    verificationBusy = true;
+
+    try {
+        await refreshVerificationStatus();
+    } finally {
+        verificationBusy = false;
+
+        if (!redirecting) {
+            checkVerifyBtn.disabled = false;
+        }
+    }
+}
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        checkWhenReturning();
+    }
+});
+
+window.addEventListener("pageshow", () => {
+    checkWhenReturning();
 });
 
 
-// =================================
+// ======================================
 // إنشاء حساب جديد
-// =================================
+// ======================================
 
 registerBtn.addEventListener("click", async () => {
-
     const data = getUserData();
 
     if (!data) return;
 
     try {
-
         setLoading(true);
 
         welcomeCard.style.display = "none";
@@ -787,15 +878,15 @@ registerBtn.addEventListener("click", async () => {
             "info"
         );
 
-        const result =
-            await createUserWithEmailAndPassword(
-                auth,
-                data.email,
-                data.password
-            );
+        const result = await createUserWithEmailAndPassword(
+            auth,
+            data.email,
+            data.password
+        );
 
         const user = result.user;
 
+        // إنشاء ملف المستخدم بدور زبون
         await setDoc(
             doc(db, "users", user.uid),
             {
@@ -810,68 +901,60 @@ registerBtn.addEventListener("click", async () => {
 
         openVerification(user);
 
-        try {
-
-            await sendEmailVerification(user);
-
-            verifyStatus.textContent =
-                "تم إنشاء حسابك وإرسال رسالة التحقق. افتح بريدك واضغط على رابط التحقق.";
-
-        } catch (verificationError) {
-
-            console.error(
-                "تعذر إرسال رسالة التحقق:",
-                verificationError
-            );
-
-            verifyStatus.textContent =
-                "تم إنشاء حسابك، لكن تعذر إرسال رسالة التحقق حالياً. يمكنك إعادة إرسالها من الزر أدناه.";
-
-        }
-
         hideMessage();
 
         welcomeCard.style.display = "block";
 
-    } catch (error) {
+        // إرسال أول رسالة تحقق
+        try {
+            await sendEmailVerification(user);
 
-        console.error("خطأ إنشاء الحساب:", error);
+            setVerifyStatus(
+                "تم إنشاء حسابك وإرسال رسالة التحقق.\nافتح بريدك واضغط على الرابط الموجود في الرسالة.",
+                "#087f5b"
+            );
+
+        } catch (verificationError) {
+            console.error(
+                "Initial verification email error:",
+                verificationError
+            );
+
+            setVerifyStatus(
+                "تم إنشاء حسابك، لكن تعذر إرسال رسالة التحقق حالياً.\nاستخدم زر إعادة الإرسال.",
+                "#c62828"
+            );
+        }
+
+    } catch (error) {
+        console.error("Registration error:", error);
 
         if (error.code === "permission-denied") {
-
             showMessage(
-                "تم إنشاء حساب المصادقة، لكن تعذر حفظ بياناته في Firestore. " +
+                "تعذر حفظ بيانات الحساب في قاعدة البيانات.\n" +
                 getErrorMessage(error),
                 "error"
             );
-
         } else {
-
             showMessage(getErrorMessage(error), "error");
-
         }
 
     } finally {
-
         setLoading(false);
-
     }
-
 });
 
 
-// =================================
+// ======================================
 // تسجيل الدخول
-// =================================
+// ======================================
 
 loginBtn.addEventListener("click", async () => {
-
     const data = getUserData();
 
     if (!data) return;
 
     try {
-
         setLoading(true);
 
         welcomeCard.style.display = "none";
@@ -881,31 +964,35 @@ loginBtn.addEventListener("click", async () => {
             "info"
         );
 
-        const result =
-            await signInWithEmailAndPassword(
-                auth,
-                data.email,
-                data.password
-            );
+        const result = await signInWithEmailAndPassword(
+            auth,
+            data.email,
+            data.password
+        );
 
         const user = result.user;
 
+        // تحديث بيانات المستخدم من خوادم Firebase
         await reload(user);
 
-        console.log("تم تسجيل الدخول:", user.uid);
+        if (!auth.currentUser) {
+            throw new Error("انتهت جلسة تسجيل الدخول.");
+        }
 
-        if (!user.emailVerified) {
-
+        if (!auth.currentUser.emailVerified) {
             hideMessage();
 
-            openVerification(user);
+            openVerification(auth.currentUser);
 
-            verifyStatus.textContent =
-                "حسابك غير مؤكد بعد. أرسلنا لك نافذة التحقق لتأكيد بريدك الإلكتروني.";
+            setVerifyStatus(
+                "حسابك لم يتم تأكيد بريده بعد.\nافتح رسالة التحقق ثم ارجع إلى التطبيق."
+            );
 
             return;
-
         }
+
+        // تحديث رمز الدخول وحالة الحساب
+        await auth.currentUser.getIdToken(true);
 
         showMessage(
             "تم تسجيل الدخول بنجاح! أهلاً بعودتك 💚",
@@ -913,13 +1000,12 @@ loginBtn.addEventListener("click", async () => {
         );
 
         setTimeout(() => {
-            window.location.href = "index.html";
-        }, 1500);
+            window.location.replace("index.html");
+        }, 900);
 
     } catch (error) {
-
         console.error(
-            "تفاصيل خطأ تسجيل الدخول:",
+            "Login error:",
             error.code,
             error.message
         );
@@ -930,20 +1016,16 @@ loginBtn.addEventListener("click", async () => {
         );
 
     } finally {
-
         setLoading(false);
-
     }
-
 });
 
 
-// =================================
+// ======================================
 // استعادة كلمة المرور
-// =================================
+// ======================================
 
-forgotBtn.addEventListener("click", async (event) => {
-
+forgotBtn.addEventListener("click", async event => {
     event.preventDefault();
 
     const email = getEmail();
@@ -951,7 +1033,6 @@ forgotBtn.addEventListener("click", async (event) => {
     if (!email) return;
 
     try {
-
         setLoading(true);
 
         showMessage(
@@ -962,17 +1043,12 @@ forgotBtn.addEventListener("click", async (event) => {
         await sendPasswordResetEmail(auth, email);
 
         showMessage(
-            "📩 تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني. افتح الرسالة واتبع التعليمات.",
+            "📩 تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.\nافتح الرسالة واتبع التعليمات.",
             "success"
         );
 
     } catch (error) {
-
-        console.error(
-            "خطأ استعادة كلمة المرور:",
-            error.code,
-            error.message
-        );
+        console.error("Password reset error:", error);
 
         showMessage(
             getErrorMessage(error),
@@ -980,12 +1056,13 @@ forgotBtn.addEventListener("click", async (event) => {
         );
 
     } finally {
-
         setLoading(false);
-
     }
-
 });
 
-</script><script src="bottom-nav.js" defer></script></body>
-    </html> 
+</script>
+
+<script src="bottom-nav.js" defer></script>
+
+</body>
+            </html> 
