@@ -273,7 +273,6 @@ a.home{
     line-height:1.8;
 }
 
-/* إشعار نجاح التحقق */
 .success-toast{
     position:fixed;
     top:18px;
@@ -386,13 +385,8 @@ a.home{
 
 </div>
 
-<!-- إشعار النجاح -->
-<div
-    class="success-toast"
-    id="successToast"
-    role="status"
-    aria-live="polite"
->
+<div class="success-toast" id="successToast"
+     role="status" aria-live="polite">
     <span class="toast-icon">✅</span>
     تم التحقق من بريدك الإلكتروني بنجاح!
     <br>
@@ -414,37 +408,30 @@ a.home{
         <div class="verify-email" id="verifyEmail"></div>
 
         <p>
-            بعد الضغط على رابط التحقق، ارجع إلى التطبيق.
-            سنحاول اكتشاف تأكيد بريدك تلقائياً.
+            بعد الضغط على رابط التحقق، ستعود إلى التطبيق.
+            وإذا لم تعد تلقائياً، ارجع إلى هذه الصفحة واضغط زر الفحص.
         </p>
 
         <button type="button" id="checkVerifyBtn">
             🔄 تحققت من بريدي
         </button>
 
-        <button
-            type="button"
-            class="verify-secondary"
-            id="resendVerifyBtn"
-        >
+        <button type="button"
+                class="verify-secondary"
+                id="resendVerifyBtn">
             إعادة إرسال رسالة التحقق
         </button>
 
-        <div
-            class="verify-status"
-            id="verifyStatus"
-            aria-live="polite"
-        ></div>
+        <div class="verify-status" id="verifyStatus"
+             aria-live="polite"></div>
 
         <span class="verify-help">
             تأكد من صندوق الوارد والرسائل غير المرغوب فيها.
         </span>
 
-        <button
-            type="button"
-            class="verify-close"
-            id="closeVerifyBtn"
-        >
+        <button type="button"
+                class="verify-close"
+                id="closeVerifyBtn">
             إغلاق النافذة والمتابعة لاحقاً
         </button>
 
@@ -460,7 +447,8 @@ import {
     signInWithEmailAndPassword,
     sendPasswordResetEmail,
     sendEmailVerification,
-    reload
+    reload,
+    onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 
 import {
@@ -492,10 +480,30 @@ const resendVerifyBtn = $("resendVerifyBtn");
 const closeVerifyBtn = $("closeVerifyBtn");
 
 let verificationUser = null;
-let resendCooldown = false;
-let resendTimer = null;
 let verificationBusy = false;
 let redirecting = false;
+let resendTimer = null;
+let resendCooldown = false;
+
+const RESEND_COOLDOWN = 60;
+const RESEND_STORAGE_KEY = "silati_verify_resend_";
+
+
+// ======================================
+// رابط العودة بعد التحقق
+// ======================================
+
+function getActionCodeSettings() {
+    const returnUrl = new URL(
+        "./login.html?verified=1",
+        window.location.href
+    );
+
+    return {
+        url: returnUrl.href,
+        handleCodeInApp: false
+    };
+}
 
 
 // ======================================
@@ -639,6 +647,12 @@ function getErrorMessage(error) {
         "auth/requires-recent-login":
             "يرجى تسجيل الدخول مرة أخرى ثم المحاولة.",
 
+        "auth/expired-action-code":
+            "انتهت صلاحية رابط التحقق. اطلب رسالة جديدة واستخدم أحدث رابط.",
+
+        "auth/invalid-action-code":
+            "رابط التحقق غير صالح أو سبق استخدامه. اطلب رسالة جديدة.",
+
         "permission-denied":
             "تم تسجيل الدخول، لكن Firestore رفض العملية بسبب الصلاحيات."
     };
@@ -649,7 +663,7 @@ function getErrorMessage(error) {
 
 
 // ======================================
-// إيقاف عداد إعادة الإرسال
+// عداد إعادة الإرسال
 // ======================================
 
 function stopResendTimer() {
@@ -661,6 +675,119 @@ function stopResendTimer() {
     resendCooldown = false;
     resendVerifyBtn.disabled = false;
     resendVerifyBtn.textContent = "إعادة إرسال رسالة التحقق";
+}
+
+function startResendTimer(seconds = RESEND_COOLDOWN) {
+    stopResendTimer();
+
+    resendCooldown = true;
+    resendVerifyBtn.disabled = true;
+
+    let remaining = seconds;
+
+    resendVerifyBtn.textContent =
+        "إعادة الإرسال بعد " + remaining + " ثانية";
+
+    resendTimer = setInterval(() => {
+        remaining--;
+
+        if (remaining <= 0) {
+            stopResendTimer();
+            return;
+        }
+
+        resendVerifyBtn.textContent =
+            "إعادة الإرسال بعد " + remaining + " ثانية";
+
+    }, 1000);
+}
+
+function getRemainingCooldown(user) {
+    const key = RESEND_STORAGE_KEY + user.uid;
+    const lastSent = Number(sessionStorage.getItem(key) || 0);
+
+    const elapsed = Math.floor((Date.now() - lastSent) / 1000);
+
+    return Math.max(0, RESEND_COOLDOWN - elapsed);
+}
+
+function saveResendTime(user) {
+    sessionStorage.setItem(
+        RESEND_STORAGE_KEY + user.uid,
+        String(Date.now())
+    );
+}
+
+
+// ======================================
+// إرسال رسالة التحقق
+// ======================================
+
+async function sendVerificationMessage(user, automatic = false) {
+    if (!user) {
+        setVerifyStatus(
+            "لم يتم العثور على حساب. سجل الدخول مجدداً.",
+            "#c62828"
+        );
+        return false;
+    }
+
+    if (resendCooldown) {
+        return false;
+    }
+
+    const remaining = getRemainingCooldown(user);
+
+    if (remaining > 0) {
+        startResendTimer(remaining);
+
+        if (automatic) {
+            setVerifyStatus(
+                "تم إرسال رسالة تحقق مؤخراً.\nافتح أحدث رسالة وصلتك في بريدك الإلكتروني.",
+                "#087f5b"
+            );
+        } else {
+            setVerifyStatus(
+                "يرجى الانتظار قبل طلب رسالة جديدة.",
+                "#a16a12"
+            );
+        }
+
+        return false;
+    }
+
+    try {
+        resendVerifyBtn.disabled = true;
+
+        setVerifyStatus("📨 جارٍ إرسال رسالة التحقق...");
+
+        await sendEmailVerification(
+            user,
+            getActionCodeSettings()
+        );
+
+        saveResendTime(user);
+        startResendTimer();
+
+        setVerifyStatus(
+            "✅ تم إرسال رسالة التحقق بنجاح.\nافتح أحدث رسالة وصلتك واضغط رابط التحقق.",
+            "#087f5b"
+        );
+
+        return true;
+
+    } catch (error) {
+        console.error("Verification email error:", error);
+
+        resendVerifyBtn.disabled = false;
+
+        setVerifyStatus(
+            "تعذر إرسال رسالة التحقق.\n" + getErrorMessage(error),
+            "#c62828"
+        );
+
+        return false;
+    }
 }
 
 
@@ -678,6 +805,12 @@ function openVerification(user) {
     setVerifyStatus(
         "بانتظار تأكيد البريد الإلكتروني."
     );
+
+    const remaining = getRemainingCooldown(user);
+
+    if (remaining > 0) {
+        startResendTimer(remaining);
+    }
 }
 
 
@@ -708,13 +841,10 @@ async function finishVerification(user) {
         console.warn("Token refresh warning:", error);
     }
 
-    // إغلاق نافذة التحقق لإظهار إشعار النجاح
     verifyOverlay.classList.remove("active");
 
-    // إظهار الإشعار الأخضر
     successToast.classList.add("active");
 
-    // إبقاء الإشعار ظاهراً 3 ثوانٍ
     setTimeout(() => {
         window.location.replace("index.html");
     }, 3000);
@@ -722,7 +852,7 @@ async function finishVerification(user) {
 
 
 // ======================================
-// تحديث وفحص حالة البريد
+// تحديث حالة البريد
 // ======================================
 
 async function refreshVerificationStatus() {
@@ -757,7 +887,7 @@ async function refreshVerificationStatus() {
         }
 
         setVerifyStatus(
-            "لم يتم تأكيد البريد بعد.\nافتح رسالة سِلّتي واضغط على رابط التحقق، ثم ارجع إلى التطبيق.",
+            "لم يتم تأكيد البريد بعد.\nافتح أحدث رسالة من سِلّتي واضغط رابط التحقق.",
             "#a16a12"
         );
 
@@ -800,79 +930,20 @@ checkVerifyBtn.addEventListener("click", async () => {
 
 
 // ======================================
-// إرسال رسالة التحقق
+// زر إعادة الإرسال
 // ======================================
 
-async function sendVerificationMessage() {
+resendVerifyBtn.addEventListener("click", async () => {
+    if (verificationBusy || redirecting) return;
+
     const user = auth.currentUser || verificationUser;
 
-    if (!user) {
-        setVerifyStatus(
-            "لم يتم العثور على حساب. سجل الدخول مجدداً.",
-            "#c62828"
-        );
-        return;
-    }
-
-    if (resendCooldown) {
-        setVerifyStatus(
-            "يرجى الانتظار قليلاً قبل إعادة الإرسال."
-        );
-        return;
-    }
-
-    try {
-        resendVerifyBtn.disabled = true;
-
-        setVerifyStatus("📨 جارٍ إرسال رسالة التحقق...");
-
-        await sendEmailVerification(user);
-
-        setVerifyStatus(
-            "تم إرسال رسالة التحقق بنجاح.\nتحقق من صندوق الوارد والرسائل غير المرغوب فيها.",
-            "#087f5b"
-        );
-
-        resendCooldown = true;
-
-        let seconds = 60;
-
-        resendVerifyBtn.textContent =
-            "إعادة الإرسال بعد " + seconds + " ثانية";
-
-        resendTimer = setInterval(() => {
-            seconds--;
-
-            if (seconds <= 0) {
-                stopResendTimer();
-                return;
-            }
-
-            resendVerifyBtn.textContent =
-                "إعادة الإرسال بعد " + seconds + " ثانية";
-
-        }, 1000);
-
-    } catch (error) {
-        console.error("Verification email error:", error);
-
-        setVerifyStatus(
-            "تعذر إرسال رسالة التحقق.\n" + getErrorMessage(error),
-            "#c62828"
-        );
-
-        resendVerifyBtn.disabled = false;
-    }
-}
-
-resendVerifyBtn.addEventListener(
-    "click",
-    sendVerificationMessage
-);
+    await sendVerificationMessage(user, false);
+});
 
 
 // ======================================
-// الفحص التلقائي عند العودة للتطبيق
+// الفحص عند العودة للتطبيق
 // ======================================
 
 async function checkWhenReturning() {
@@ -910,6 +981,56 @@ window.addEventListener("pageshow", () => {
 
 
 // ======================================
+// العودة من رابط التحقق
+// ======================================
+
+const returnedFromVerification =
+    new URLSearchParams(window.location.search).get("verified") === "1";
+
+if (returnedFromVerification) {
+    showMessage(
+        "تمت العودة من رابط التحقق. جارٍ التأكد من حالة حسابك...",
+        "info"
+    );
+}
+
+onAuthStateChanged(auth, async user => {
+    if (!returnedFromVerification) return;
+
+    if (!user) {
+        showMessage(
+            "تم فتح رابط التحقق. سجل الدخول الآن لاستكمال استخدام سِلّتي.",
+            "success"
+        );
+        return;
+    }
+
+    try {
+        await reload(user);
+
+        if (auth.currentUser?.uid !== user.uid) return;
+
+        if (user.emailVerified) {
+            await finishVerification(user);
+        } else {
+            showMessage(
+                "لم يتم تأكيد البريد بعد. تأكد من فتح رابط التحقق الصحيح.",
+                "error"
+            );
+        }
+
+    } catch (error) {
+        console.error("Return verification error:", error);
+
+        showMessage(
+            "تعذر التأكد من حالة البريد. سجل الدخول وحاول مرة أخرى.",
+            "error"
+        );
+    }
+});
+
+
+// ======================================
 // إنشاء حساب جديد
 // ======================================
 
@@ -936,7 +1057,6 @@ registerBtn.addEventListener("click", async () => {
 
         const user = result.user;
 
-        // إنشاء ملف المستخدم بدور زبون
         await setDoc(
             doc(db, "users", user.uid),
             {
@@ -955,26 +1075,7 @@ registerBtn.addEventListener("click", async () => {
 
         welcomeCard.style.display = "block";
 
-        // إرسال أول رسالة تحقق
-        try {
-            await sendEmailVerification(user);
-
-            setVerifyStatus(
-                "تم إنشاء حسابك وإرسال رسالة التحقق.\nافتح بريدك واضغط على الرابط الموجود في الرسالة.",
-                "#087f5b"
-            );
-
-        } catch (verificationError) {
-            console.error(
-                "Initial verification email error:",
-                verificationError
-            );
-
-            setVerifyStatus(
-                "تم إنشاء حسابك، لكن تعذر إرسال رسالة التحقق حالياً.\nاستخدم زر إعادة الإرسال.",
-                "#c62828"
-            );
-        }
+        await sendVerificationMessage(user, true);
 
     } catch (error) {
         console.error("Registration error:", error);
@@ -1024,23 +1125,28 @@ loginBtn.addEventListener("click", async () => {
 
         await reload(user);
 
-        if (!auth.currentUser) {
+        const currentUser = auth.currentUser;
+
+        if (!currentUser || currentUser.uid !== user.uid) {
             throw new Error("انتهت جلسة تسجيل الدخول.");
         }
 
-        if (!auth.currentUser.emailVerified) {
+        if (!currentUser.emailVerified) {
             hideMessage();
 
-            openVerification(auth.currentUser);
+            openVerification(currentUser);
 
             setVerifyStatus(
-                "حسابك لم يتم تأكيد بريده بعد.\nافتح رسالة التحقق ثم ارجع إلى التطبيق."
+                "حسابك لم يتم تأكيد بريده بعد.\nجارٍ إرسال رسالة التحقق إلى بريدك الإلكتروني..."
             );
+
+            // إرسال رسالة تلقائياً عند أول دخول غير موثق
+            await sendVerificationMessage(currentUser, true);
 
             return;
         }
 
-        await auth.currentUser.getIdToken(true);
+        await currentUser.getIdToken(true);
 
         showMessage(
             "تم تسجيل الدخول بنجاح! أهلاً بعودتك 💚",
