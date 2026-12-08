@@ -70,7 +70,6 @@ input:focus{
 }
 
 .password-wrap{position:relative}
-
 .password-wrap input{padding-left:55px}
 
 .toggle-password{
@@ -273,6 +272,41 @@ a.home{
     font-size:12px;
     line-height:1.8;
 }
+
+/* إشعار نجاح التحقق */
+.success-toast{
+    position:fixed;
+    top:18px;
+    left:50%;
+    transform:translate(-50%,-150%);
+    width:calc(100% - 30px);
+    max-width:420px;
+    padding:18px 16px;
+    background:linear-gradient(135deg,#087f5b,#075b43);
+    color:#fff;
+    border-radius:16px;
+    box-shadow:0 10px 35px #075b4350;
+    text-align:center;
+    font-size:16px;
+    font-weight:bold;
+    line-height:1.8;
+    z-index:10001;
+    opacity:0;
+    visibility:hidden;
+    transition:transform .4s ease,opacity .4s ease;
+}
+
+.success-toast.active{
+    transform:translate(-50%,0);
+    opacity:1;
+    visibility:visible;
+}
+
+.success-toast .toast-icon{
+    display:block;
+    font-size:30px;
+    margin-bottom:5px;
+}
 </style>
 </head>
 
@@ -352,6 +386,19 @@ a.home{
 
 </div>
 
+<!-- إشعار النجاح -->
+<div
+    class="success-toast"
+    id="successToast"
+    role="status"
+    aria-live="polite"
+>
+    <span class="toast-icon">✅</span>
+    تم التحقق من بريدك الإلكتروني بنجاح!
+    <br>
+    مرحباً بك في سِلّتي 💚
+</div>
+
 <div class="verify-overlay" id="verifyOverlay">
     <div class="verify-box">
 
@@ -429,6 +476,7 @@ const passwordInput = $("password");
 
 const message = $("message");
 const welcomeCard = $("welcomeCard");
+const successToast = $("successToast");
 
 const loginBtn = $("loginBtn");
 const registerBtn = $("registerBtn");
@@ -651,11 +699,6 @@ async function finishVerification(user) {
 
     redirecting = true;
 
-    setVerifyStatus(
-        "تم تأكيد بريدك الإلكتروني بنجاح! 🎉\nجارٍ تجهيز حسابك...",
-        "#087f5b"
-    );
-
     checkVerifyBtn.disabled = true;
     resendVerifyBtn.disabled = true;
 
@@ -665,9 +708,16 @@ async function finishVerification(user) {
         console.warn("Token refresh warning:", error);
     }
 
+    // إغلاق نافذة التحقق لإظهار إشعار النجاح
+    verifyOverlay.classList.remove("active");
+
+    // إظهار الإشعار الأخضر
+    successToast.classList.add("active");
+
+    // إبقاء الإشعار ظاهراً 3 ثوانٍ
     setTimeout(() => {
         window.location.replace("index.html");
-    }, 1200);
+    }, 3000);
 }
 
 
@@ -972,7 +1022,6 @@ loginBtn.addEventListener("click", async () => {
 
         const user = result.user;
 
-        // تحديث بيانات المستخدم من خوادم Firebase
         await reload(user);
 
         if (!auth.currentUser) {
@@ -991,7 +1040,6 @@ loginBtn.addEventListener("click", async () => {
             return;
         }
 
-        // تحديث رمز الدخول وحالة الحساب
         await auth.currentUser.getIdToken(true);
 
         showMessage(
@@ -1065,4 +1113,4 @@ forgotBtn.addEventListener("click", async event => {
 <script src="bottom-nav.js" defer></script>
 
 </body>
-            </html> 
+    </html> 
