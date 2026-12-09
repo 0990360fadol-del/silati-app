@@ -1299,16 +1299,20 @@ button.disabled=false;
 button.textContent="حفظ الحالة الجديدة";
 }
 }
-
 /* تحميل ملفات المساعدة بعد إثبات صلاحية المدير */
+
 function loadAdminScript(src) {
     return new Promise((resolve, reject) => {
         const script = document.createElement("script");
+
         script.src = src;
+
         script.onload = resolve;
+
         script.onerror = () => reject(
             new Error("تعذر تحميل الملف: " + src)
         );
+
         document.body.appendChild(script);
     });
 }
@@ -1324,6 +1328,7 @@ async function loadAdminHelpers() {
     ]);
 
     await loadAdminScript("./admin-wholesale-panel.js");
+
     await loadAdminScript("./bottom-nav.js");
 
     helperScriptsLoaded = true;
