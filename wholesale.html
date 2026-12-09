@@ -531,6 +531,10 @@ pointer-events:none;
 
 <script type="module">
 
+/* =========================================
+   الاستيرادات الصحيحة من Firebase
+========================================= */
+
 import {db,auth} from "./firebase.js";
 
 import {
@@ -541,9 +545,16 @@ where,
 doc,
 getDoc,
 writeBatch,
-serverTimestamp,
-onAuthStateChanged
+serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+import {
+onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+
+/* =========================================
+   المتغيرات الأساسية
+========================================= */
 
 const $ = id => document.getElementById(id);
 
@@ -555,6 +566,10 @@ let cart = loadCart();
 let activeCategory = "الكل";
 let submitting = false;
 let loading = false;
+
+/* =========================================
+   السلة المحلية
+========================================= */
 
 function loadCart(){
 try{
@@ -569,6 +584,10 @@ function saveCart(){
 localStorage.setItem(CART_KEY,JSON.stringify(cart));
 renderCart();
 }
+
+/* =========================================
+   أدوات مساعدة
+========================================= */
 
 function escapeHTML(value){
 return String(value ?? "").replace(/[&<>"']/g,char=>({
@@ -589,7 +608,7 @@ const value = Number(product.minQty ?? product.minimumQuantity ?? 1);
 return Number.isFinite(value) && value > 0 ? Math.ceil(value) : 1;
 }
 
-/* مهلة زمنية تمنع استمرار الانتظار بلا نهاية */
+/* مهلة زمنية للاتصال */
 function withTimeout(promise,label){
 let timer;
 
@@ -640,37 +659,57 @@ function hideOverlay(id){
 $(id).classList.remove("show");
 }
 
-/* انتظار جاهزية تسجيل الدخول */
+/* =========================================
+   انتظار حالة تسجيل الدخول
+========================================= */
+
 function waitForUser(){
-if(auth.currentUser) return Promise.resolve(auth.currentUser);
+
+if(auth.currentUser){
+return Promise.resolve(auth.currentUser);
+}
 
 return new Promise((resolve,reject)=>{
-let unsubscribe = onAuthStateChanged(auth,user=>{
+
+let unsubscribe;
+
+unsubscribe = onAuthStateChanged(auth,user=>{
 unsubscribe();
 resolve(user);
 },error=>{
-unsubscribe();
+if(unsubscribe)unsubscribe();
 reject(error);
 });
+
 });
+
 }
 
-/* تحميل المنتجات وبيانات الموردين */
+/* =========================================
+   تحميل المنتجات والموردين
+========================================= */
+
 async function loadProducts(){
 
 if(loading)return;
+
 loading=true;
 
 $("retryBtn").style.display="none";
+
 $("products").innerHTML=
 '<div class="empty">⏳ جارٍ تحميل المنتجات...</div>';
 
 $("productCount").textContent="جارٍ التحميل...";
-setLoadStatus("⏳ المرحلة 1: الاتصال بقاعدة بيانات المنتجات...");
+
+setLoadStatus(
+"⏳ المرحلة 1: الاتصال بقاعدة بيانات المنتجات..."
+);
 
 try{
 
-/* المرحلة الأولى: قراءة المنتجات */
+/* قراءة المنتجات */
+
 const productsQuery = query(
 collection(db,"wholesaleProducts"),
 where("status","==","active")
@@ -687,18 +726,27 @@ snapshot.size+
 ". جارٍ التحقق من الموردين..."
 );
 
-/* جمع أرقام الموردين */
+/* جمع معرفات الموردين */
+
 const supplierIds = new Set();
 
 snapshot.forEach(item=>{
+
 const data=item.data();
 const uid=data.supplierId||data.supplierUid;
-if(uid)supplierIds.add(uid);
+
+if(uid){
+supplierIds.add(uid);
+}
+
 });
 
-/* المرحلة الثانية: قراءة الموردين بالتوازي */
+/* قراءة بيانات الموردين بالتوازي */
+
 const supplierEntries = await withTimeout(
+
 Promise.all(
+
 Array.from(supplierIds).map(async uid=>{
 
 const supplierSnap=await getDoc(
@@ -711,13 +759,18 @@ supplierSnap.exists()?supplierSnap.data():null
 ];
 
 })
+
 ),
+
 "قراءة بيانات الموردين من wholesaleSuppliers"
+
 );
 
 const supplierCache=new Map(supplierEntries);
 
 const available=[];
+
+/* التحقق من المنتجات والموردين */
 
 snapshot.forEach(item=>{
 
@@ -730,16 +783,19 @@ if(!supplierUid)return;
 const supplier=supplierCache.get(supplierUid);
 
 if(!supplier)return;
+
 if(supplier.status!=="active")return;
 
 if(!data.name||Number(data.price)<=0)return;
 
 available.push({
+
 id:item.id,
 ...data,
 supplierUid,
 supplierName:supplier.name||"مورد",
 minQty:getMinQty(data)
+
 });
 
 });
@@ -792,11 +848,17 @@ $("productCount").textContent="تعذر التحميل";
 let message="❌ حدث خطأ أثناء تحميل المنتجات.";
 
 if(error.code==="permission-denied"){
+
 message+=" رفضت قواعد Firestore صلاحية قراءة إحدى المجموعات. راجع صلاحيات wholesaleProducts وwholesaleSuppliers.";
+
 }else if(error.code==="unavailable"){
+
 message+=" خدمة Firebase غير متاحة حالياً أو يوجد خلل في الاتصال بالإنترنت.";
+
 }else if(error.message){
+
 message+=" التفاصيل: "+error.message;
+
 }
 
 setLoadStatus(message,"error");
@@ -811,7 +873,10 @@ loading=false;
 
 }
 
-/* التصنيفات */
+/* =========================================
+   التصنيفات
+========================================= */
+
 function renderCategories(){
 
 const names=[
@@ -820,15 +885,22 @@ const names=[
 ];
 
 $("categories").innerHTML=names.map(name=>`
+
 <button class="category ${name===activeCategory?"active":""}"
 data-category="${escapeHTML(name)}">
+
 ${escapeHTML(name)}
+
 </button>
+
 `).join("");
 
 }
 
-/* عرض المنتجات */
+/* =========================================
+   عرض المنتجات
+========================================= */
+
 function renderProducts(){
 
 const search=$("searchInput").value.trim().toLowerCase();
@@ -858,6 +930,7 @@ $("products").innerHTML=
 '<div class="empty">لا توجد منتجات مطابقة حالياً.</div>';
 
 return;
+
 }
 
 $("products").innerHTML=filtered.map(product=>`
@@ -894,7 +967,10 @@ ${productImage(product)}
 
 }
 
-/* إضافة للسلة */
+/* =========================================
+   إضافة المنتجات للسلة
+========================================= */
+
 function addToCart(id){
 
 const product=products.find(p=>p.id===id);
@@ -904,10 +980,13 @@ if(!product)return;
 const existing=cart.find(item=>item.id===id);
 
 if(existing){
+
 existing.qty+=1;
+
 }else{
 
 cart.push({
+
 id:product.id,
 name:product.name,
 supplierName:product.supplierName,
@@ -915,6 +994,7 @@ price:Number(product.price),
 unit:product.unit||"قطعة",
 qty:product.minQty,
 minQty:product.minQty
+
 });
 
 }
@@ -932,7 +1012,10 @@ $("cartTop").animate(
 
 }
 
-/* عرض السلة */
+/* =========================================
+   عرض السلة
+========================================= */
+
 function renderCart(){
 
 const count=cart.reduce(
@@ -947,7 +1030,9 @@ $("cartItems").innerHTML=
 '<div class="empty">سلتك فارغة حالياً.<br>أضف المنتجات التي يحتاجها دكانك.</div>';
 
 $("cartTotal").textContent=money(0);
+
 $("checkoutBtn").disabled=true;
+
 return;
 
 }
@@ -1004,7 +1089,10 @@ $("cartTotal").textContent=money(total);
 
 }
 
-/* تغيير الكمية */
+/* =========================================
+   تغيير الكمية وحذف المنتجات
+========================================= */
+
 function changeQuantity(id,change){
 
 const item=cart.find(p=>p.id===id);
@@ -1025,20 +1113,29 @@ saveCart();
 function removeItem(id){
 
 cart=cart.filter(item=>item.id!==id);
+
 saveCart();
 
 }
 
-/* فتح السلة */
+/* =========================================
+   فتح السلة
+========================================= */
+
 function openCart(){
 
 hideError("cartError");
+
 renderCart();
+
 showOverlay("cartOverlay");
 
 }
 
-/* فحص الحساب */
+/* =========================================
+   التحقق من حساب المستخدم
+========================================= */
+
 async function verifyCustomer(){
 
 const user=await waitForUser();
@@ -1046,6 +1143,7 @@ const user=await waitForUser();
 if(!user){
 
 alert("يرجى تسجيل الدخول أولاً لإرسال طلب الجملة.");
+
 location.href="./login.html";
 
 return null;
@@ -1055,22 +1153,31 @@ return null;
 const userSnap=await getDoc(doc(db,"users",user.uid));
 
 if(!userSnap.exists()){
+
 throw new Error("لم يتم العثور على بيانات حسابك.");
+
 }
 
 if(userSnap.data().role!=="customer"){
+
 throw new Error("إرسال طلبات الجملة متاح لحساب صاحب الدكان.");
+
 }
 
 return user;
 
 }
 
-/* إعادة التحقق من المنتجات والأسعار والموردين */
+/* =========================================
+   التحقق من المنتجات والأسعار والموردين
+========================================= */
+
 async function validateCartAndGroup(){
 
 if(!cart.length){
+
 throw new Error("السلة فارغة.");
+
 }
 
 const groups=new Map();
@@ -1083,19 +1190,25 @@ const productRef=doc(db,"wholesaleProducts",cartItem.id);
 const productSnap=await getDoc(productRef);
 
 if(!productSnap.exists()){
+
 throw new Error("أحد المنتجات لم يعد متاحاً. راجع السلة.");
+
 }
 
 const product=productSnap.data();
 
 if(product.status!=="active"){
+
 throw new Error("أحد المنتجات لم يعد متاحاً. احذفه من السلة ثم تابع.");
+
 }
 
 const supplierUid=product.supplierId||product.supplierUid;
 
 if(!supplierUid){
+
 throw new Error("بيانات المورد غير مكتملة لأحد المنتجات.");
+
 }
 
 let supplier=supplierCache.get(supplierUid);
@@ -1113,27 +1226,37 @@ supplierCache.set(supplierUid,supplier);
 }
 
 if(!supplier||supplier.status!=="active"){
+
 throw new Error("أحد الموردين غير متاح حالياً.");
+
 }
 
 const price=Number(product.price);
+
 const qty=Math.floor(Number(cartItem.qty));
+
 const minQty=getMinQty(product);
 
 if(!Number.isFinite(price)||price<=0){
+
 throw new Error("سعر أحد المنتجات غير صالح.");
+
 }
 
 if(!Number.isInteger(qty)||qty<minQty){
+
 throw new Error("كمية أحد المنتجات أقل من الحد الأدنى المسموح.");
+
 }
 
 if(!groups.has(supplierUid)){
 
 groups.set(supplierUid,{
+
 supplierUid,
 supplierName:supplier.name||"مورد",
 items:[]
+
 });
 
 }
@@ -1156,7 +1279,10 @@ return groups;
 
 }
 
-/* إنشاء الطلبات */
+/* =========================================
+   إنشاء وإرسال الطلبات
+========================================= */
+
 async function submitOrders(event){
 
 event.preventDefault();
@@ -1170,7 +1296,9 @@ const button=$("submitOrder");
 try{
 
 if(!cart.length){
+
 throw new Error("السلة فارغة.");
+
 }
 
 submitting=true;
@@ -1189,13 +1317,17 @@ const buyerRegion=$("buyerRegion").value.trim();
 const buyerAddress=$("buyerAddress").value.trim();
 
 if(!buyerName||!buyerPhone||!buyerRegion||!buyerAddress){
+
 throw new Error("يرجى إكمال جميع بيانات الاستلام.");
+
 }
 
 const groups=await validateCartAndGroup();
 
 if(groups.size===0){
+
 throw new Error("لا توجد منتجات صالحة لإرسالها.");
+
 }
 
 const orderPayloads=[];
@@ -1211,7 +1343,9 @@ const total=items.reduce(
 );
 
 if(total<=0){
+
 throw new Error("إجمالي الطلب غير صالح.");
+
 }
 
 orderPayloads.push({
@@ -1228,10 +1362,13 @@ total
 }
 
 if(orderPayloads.length>450){
+
 throw new Error("عدد الطلبات كبير جداً. يرجى تقسيم السلة وإرسالها على دفعات.");
+
 }
 
 const batch=writeBatch(db);
+
 const orderIds=[];
 
 for(const order of orderPayloads){
@@ -1268,9 +1405,11 @@ updatedAt:serverTimestamp()
 await batch.commit();
 
 cart=[];
+
 saveCart();
 
 $("checkoutForm").style.display="none";
+
 $("orderSuccess").style.display="block";
 
 $("orderSuccess").innerHTML=`
@@ -1306,6 +1445,7 @@ $("finishOrder").addEventListener("click",()=>{
 hideOverlay("checkoutOverlay");
 
 $("checkoutForm").style.display="block";
+
 $("orderSuccess").style.display="none";
 
 $("checkoutForm").reset();
@@ -1333,14 +1473,18 @@ $("checkoutForm").classList.remove("loading");
 
 }
 
-/* أحداث الصفحة */
+/* =========================================
+   أحداث الصفحة
+========================================= */
 
 $("products").addEventListener("click",event=>{
 
 const button=event.target.closest("[data-add]");
 
 if(button){
+
 addToCart(button.dataset.add);
+
 }
 
 });
@@ -1354,6 +1498,7 @@ if(!button)return;
 activeCategory=button.dataset.category;
 
 renderCategories();
+
 renderProducts();
 
 });
@@ -1365,22 +1510,42 @@ $("retryBtn").addEventListener("click",loadProducts);
 $("cartTop").addEventListener("click",openCart);
 
 $("closeCart").addEventListener("click",()=>{
+
 hideOverlay("cartOverlay");
+
 });
 
 $("continueBtn").addEventListener("click",()=>{
+
 hideOverlay("cartOverlay");
+
 });
 
 $("cartItems").addEventListener("click",event=>{
 
 const increase=event.target.closest("[data-increase]");
+
 const decrease=event.target.closest("[data-decrease]");
+
 const remove=event.target.closest("[data-remove]");
 
-if(increase)changeQuantity(increase.dataset.increase,1);
-if(decrease)changeQuantity(decrease.dataset.decrease,-1);
-if(remove)removeItem(remove.dataset.remove);
+if(increase){
+
+changeQuantity(increase.dataset.increase,1);
+
+}
+
+if(decrease){
+
+changeQuantity(decrease.dataset.decrease,-1);
+
+}
+
+if(remove){
+
+removeItem(remove.dataset.remove);
+
+}
 
 });
 
@@ -1397,9 +1562,11 @@ const user=await verifyCustomer();
 if(!user)return;
 
 $("checkoutForm").style.display="block";
+
 $("orderSuccess").style.display="none";
 
 hideOverlay("cartOverlay");
+
 showOverlay("checkoutOverlay");
 
 }catch(error){
@@ -1411,35 +1578,63 @@ showError("cartError",error.message);
 });
 
 $("closeCheckout").addEventListener("click",()=>{
+
 hideOverlay("checkoutOverlay");
+
 });
 
 $("backToCart").addEventListener("click",()=>{
+
 hideOverlay("checkoutOverlay");
+
 openCart();
+
 });
 
 $("checkoutForm").addEventListener("submit",submitOrders);
 
 $("cartOverlay").addEventListener("click",event=>{
+
 if(event.target===$("cartOverlay")){
+
 hideOverlay("cartOverlay");
+
 }
+
 });
 
 $("checkoutOverlay").addEventListener("click",event=>{
+
 if(event.target===$("checkoutOverlay")){
+
 hideOverlay("checkoutOverlay");
+
 }
+
 });
 
-/* بدء التشغيل */
+/* =========================================
+   بدء تشغيل الصفحة
+========================================= */
+
 renderCart();
-loadProducts();
+
+loadProducts().catch(error=>{
+
+console.error("Page startup error:",error);
+
+setLoadStatus(
+"❌ تعذر بدء تحميل الصفحة: "+(error.message||error),
+"error"
+);
+
+$("retryBtn").style.display="block";
+
+});
 
 </script>
 
 <script src="./bottom-nav.js" defer></script>
 
 </body>
-</html> 
+  </html> 
