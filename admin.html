@@ -1334,9 +1334,7 @@ async function loadAdminHelpers() {
     helperScriptsLoaded = true;
 }
 
-/* شريط التنقل لا يُحمّل إلا بعد التحقق */
-await loadAdminScript("./bottom-nav.js");
-}
+/* شريط التنقل لا يُحمّل إلا بعد التحقق *
 
 /* تشغيل اللوحة بعد التحقق */
 async function startAdminDashboard(user,version){
