@@ -500,9 +500,13 @@ where,
 doc,
 getDoc,
 writeBatch,
-serverTimestamp,
-onAuthStateChanged
+serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+/* التصحيح المهم: onAuthStateChanged من Firebase Authentication */
+import {
+onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 
 const $ = id => document.getElementById(id);
 
@@ -594,6 +598,8 @@ async function loadProducts(){
 $("products").innerHTML =
 '<div class="empty">جارٍ تحميل المنتجات...</div>';
 
+$("productCount").textContent = "جارٍ التحميل...";
+
 try{
 
 const productsQuery = query(
@@ -627,7 +633,8 @@ supplier = supplierSnap.exists()
 ? supplierSnap.data()
 : null;
 
-}catch{
+}catch(error){
+console.error("Supplier loading error:",supplierUid,error);
 supplier = null;
 }
 
@@ -653,12 +660,14 @@ products = available;
 renderCategories();
 renderProducts();
 
+console.log("سِلّتي: تم تحميل المنتجات المتاحة:",products.length);
+
 }catch(error){
 
 console.error("Wholesale products error:",error);
 
 $("products").innerHTML =
-'<div class="empty">تعذر تحميل المنتجات حالياً. تحقق من اتصال الإنترنت ثم أعد المحاولة.</div>';
+'<div class="empty">تعذر تحميل المنتجات حالياً. تحقق من اتصال الإنترنت والصلاحيات ثم أعد المحاولة.</div>';
 
 $("productCount").textContent = "تعذر التحميل";
 
@@ -1263,4 +1272,4 @@ loadProducts();
 <script src="./bottom-nav.js" defer></script>
 
 </body>
-</html> 
+</html>
