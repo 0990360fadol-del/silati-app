@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="ar" dir="rtl">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +9,8 @@
 <meta name="theme-color" content="#101b3d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="سِلّتي"><style>
+<meta name="apple-mobile-web-app-title" content="سِلّتي">
+<style>
 *{box-sizing:border-box}
 :root{
 --green:#087f68;--green-dark:#075c4b;--green-light:#e5f5ee;
@@ -84,110 +86,39 @@ box-shadow:0 4px 12px rgba(0,0,0,.13);transition:.2s
 
 /* مدخل خدمة أموّن دكاني */
 .wholesale-entry{
-margin:14px 15px 18px;
-padding:19px;
-border-radius:21px;
-background:linear-gradient(125deg,#fffdf5,#fff8df);
-border:1px solid #f0dfaa;
-box-shadow:0 6px 19px rgba(16,35,58,.07);
-position:relative;
-overflow:hidden;
+margin:14px 15px 18px;padding:19px;border-radius:21px;
+background:linear-gradient(125deg,#fffdf5,#fff8df);border:1px solid #f0dfaa;
+box-shadow:0 6px 19px rgba(16,35,58,.07);position:relative;overflow:hidden
 }
 .wholesale-entry::before{
-content:"";
-position:absolute;
-width:130px;
-height:130px;
-left:-35px;
-top:-45px;
-border:1px solid #e7b94455;
-border-radius:50%;
-box-shadow:0 0 0 17px #e7b94412,0 0 0 34px #e7b9440b;
+content:"";position:absolute;width:130px;height:130px;left:-35px;top:-45px;
+border:1px solid #e7b94455;border-radius:50%;box-shadow:0 0 0 17px #e7b94412,0 0 0 34px #e7b9440b
 }
-.wholesale-top{
-display:flex;
-align-items:center;
-gap:13px;
-position:relative;
-z-index:1;
-}
+.wholesale-top{display:flex;align-items:center;gap:13px;position:relative;z-index:1}
 .wholesale-icon{
-width:57px;
-height:57px;
-flex-shrink:0;
-display:flex;
-align-items:center;
-justify-content:center;
-border-radius:17px;
-background:linear-gradient(145deg,#101b3d,#087f68);
-color:white;
-font-size:30px;
-box-shadow:0 5px 13px #101b3d25;
+width:57px;height:57px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+border-radius:17px;background:linear-gradient(145deg,#101b3d,#087f68);color:white;
+font-size:30px;box-shadow:0 5px 13px #101b3d25
 }
 .wholesale-text{min-width:0}
-.wholesale-text h2{
-margin:0 0 6px;
-color:#101b3d;
-font-size:18px;
-line-height:1.5;
-}
-.wholesale-text p{
-margin:0;
-color:#697585;
-font-size:12px;
-line-height:1.8;
-}
-.wholesale-features{
-display:flex;
-flex-wrap:wrap;
-gap:7px;
-margin:15px 0;
-position:relative;
-z-index:1;
-}
-.wholesale-features span{
-background:#fff;
-border:1px solid #efe5c7;
-color:#586474;
-padding:7px 9px;
-border-radius:9px;
-font-size:10px;
-}
+.wholesale-text h2{margin:0 0 6px;color:#101b3d;font-size:18px;line-height:1.5}
+.wholesale-text p{margin:0;color:#697585;font-size:12px;line-height:1.8}
+.wholesale-features{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0;position:relative;z-index:1}
+.wholesale-features span{background:#fff;border:1px solid #efe5c7;color:#586474;padding:7px 9px;border-radius:9px;font-size:10px}
 .wholesale-btn{
-display:flex;
-align-items:center;
-justify-content:center;
-gap:8px;
-position:relative;
-z-index:1;
-width:100%;
-padding:13px;
-border-radius:12px;
-background:linear-gradient(110deg,#101b3d,#087f68);
-color:white;
-text-decoration:none;
-font-size:13px;
-font-weight:bold;
-box-shadow:0 4px 12px #101b3d20;
-transition:.2s;
+display:flex;align-items:center;justify-content:center;gap:8px;position:relative;z-index:1;
+width:100%;padding:13px;border-radius:12px;background:linear-gradient(110deg,#101b3d,#087f68);
+color:white;text-decoration:none;font-size:13px;font-weight:bold;box-shadow:0 4px 12px #101b3d20;transition:.2s
 }
 .wholesale-btn:active{transform:scale(.98)}
-.wholesale-note{
-margin:10px 0 0;
-text-align:center;
-color:#8a7950;
-font-size:10px;
-position:relative;
-z-index:1;
-}
+.wholesale-note{margin:10px 0 0;text-align:center;color:#8a7950;font-size:10px;position:relative;z-index:1}
 
 .admin-access{display:none;margin:12px 15px}
 .admin-access.show{display:block;animation:fadeIn .4s ease}
 .admin-access a{
 display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:14px;
 background:linear-gradient(110deg,#101b3d,#075c4b);color:#fff;text-decoration:none;
-font-size:14px;font-weight:bold;border:1px solid #e7b944;
-box-shadow:0 5px 16px rgba(16,35,58,.13);transition:.2s
+font-size:14px;font-weight:bold;border:1px solid #e7b944;box-shadow:0 5px 16px rgba(16,35,58,.13);transition:.2s
 }
 .admin-access a:active{transform:scale(.97)}
 .admin-access .admin-icon{font-size:21px}
@@ -199,22 +130,46 @@ background:white;border:1px solid var(--border);border-radius:16px;display:flex;
 align-items:center;padding:0 14px;box-shadow:var(--shadow);transition:.2s
 }
 .search-icon{font-size:22px;color:var(--green)}
-.search-box{
-width:100%;border:none;outline:none;padding:17px 11px;font-size:14px;
-background:transparent;font-family:inherit;color:var(--text)
-}
+.search-box{width:100%;border:none;outline:none;padding:17px 11px;font-size:14px;background:transparent;font-family:inherit;color:var(--text)}
 .search-box::placeholder{color:#9ba6ae}
 .search-wrapper:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(8,127,104,.10),var(--shadow)}
 .search-hint{color:var(--muted);font-size:12px;margin:10px 5px 0}
 
 section.content-section{padding:16px 15px;scroll-margin-top:15px}
-.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;gap:8px}
 .section-heading h2{margin:0;color:var(--navy);font-size:18px;font-weight:bold}
-.section-heading span{
-color:var(--green);font-size:11px;font-weight:bold;background:var(--green-light);
-padding:7px 9px;border-radius:9px
-}
+.section-heading span{color:var(--green);font-size:11px;font-weight:bold;background:var(--green-light);padding:7px 9px;border-radius:9px}
 .section-label{color:var(--muted);font-size:12px;margin:7px 0 15px}
+
+/* بطاقات الأسواق */
+.market-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.market-card{
+background:#fff;border:1px solid var(--border);border-radius:17px;padding:14px 12px;
+text-align:right;cursor:pointer;box-shadow:0 3px 12px rgba(16,35,58,.045);
+transition:.22s;min-width:0;position:relative;overflow:hidden;font-family:inherit;color:inherit
+}
+.market-card:active{transform:scale(.97)}
+.market-card.active{
+border:1.5px solid var(--green);background:linear-gradient(145deg,#effaf5,#e2f4eb);
+box-shadow:0 5px 15px rgba(8,127,104,.12)
+}
+.market-card.active::after{
+content:"✓";position:absolute;left:10px;top:10px;width:22px;height:22px;
+display:flex;align-items:center;justify-content:center;border-radius:50%;
+background:var(--green);color:#fff;font-size:13px;font-weight:bold
+}
+.market-icon{
+width:46px;height:46px;display:flex;align-items:center;justify-content:center;
+border-radius:14px;background:linear-gradient(145deg,#e8f5ef,#dcefe5);
+font-size:25px;margin-bottom:9px
+}
+.market-card h3{font-size:14px;color:var(--navy);margin:0 0 6px;line-height:1.5}
+.market-card p{font-size:10px;color:var(--muted);line-height:1.7;margin:0}
+.market-current-note{
+background:#edf7f2;border:1px solid #d9ece2;color:var(--green-dark);
+padding:10px 12px;border-radius:11px;font-size:11px;margin-top:12px;line-height:1.7
+}
+
 .category-list{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
 .category{
 background:white;border:1px solid var(--border);border-radius:17px;padding:16px 5px;
@@ -253,15 +208,11 @@ font-size:43px;margin-bottom:11px
 }
 .favorite-btn{
 width:100%;border:1px solid #f5dada;background:#fff5f5;color:#d83d3d;
-padding:9px;border-radius:10px;margin-top:10px;font-size:11px;font-weight:bold;
-cursor:pointer;transition:.2s
+padding:9px;border-radius:10px;margin-top:10px;font-size:11px;font-weight:bold;cursor:pointer;transition:.2s
 }
 .favorite-btn.saved{background:#ffe6e6;border-color:#f4caca}
 .favorite-btn:active{transform:scale(.97)}
-.product-price{
-color:var(--green)!important;font-size:14px!important;font-weight:bold;
-background:var(--green-light);display:inline-block;padding:5px 8px;border-radius:8px
-}
+.product-price{color:var(--green)!important;font-size:14px!important;font-weight:bold;background:var(--green-light);display:inline-block;padding:5px 8px;border-radius:8px}
 .empty-message{
 background:white;padding:22px 12px;border-radius:16px;text-align:center;color:var(--muted);
 line-height:1.9;font-size:13px;border:1px dashed #d9e5df;grid-column:1/-1
@@ -271,13 +222,10 @@ display:block;text-align:center;background:linear-gradient(110deg,#e5f5ee,#edf5f
 color:var(--green-dark);padding:14px;border-radius:13px;border:1px solid #dcebe3;
 text-decoration:none;font-weight:bold;font-size:13px;margin-bottom:15px
 }
-footer{
-text-align:center;padding:27px 15px;color:var(--navy);font-size:13px;line-height:2;
-background:linear-gradient(180deg,transparent,#e9f1ef);border-top:1px solid var(--border)
-}
+footer{text-align:center;padding:27px 15px;color:var(--navy);font-size:13px;line-height:2;background:linear-gradient(180deg,transparent,#e9f1ef);border-top:1px solid var(--border)}
 footer strong{color:var(--green);font-size:17px}
 footer small{color:var(--muted)}
-.store-card,.product-card,.category{animation:fadeIn .35s ease}
+.store-card,.product-card,.category,.market-card{animation:fadeIn .35s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 @media(min-width:600px){
@@ -286,6 +234,7 @@ footer small{color:var(--muted)}
 .admin-access{max-width:750px;margin:12px auto;padding:0 15px}
 .search-section,section.content-section{max-width:750px;margin:auto}
 .category-list{grid-template-columns:repeat(5,1fr)}
+.market-list{grid-template-columns:repeat(3,minmax(0,1fr))}
 .store-grid,.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:350px){
@@ -297,73 +246,90 @@ footer small{color:var(--muted)}
 .store-card,.product-card{padding:10px}
 .wholesale-entry{padding:15px}
 .wholesale-text h2{font-size:16px}
+.market-list{gap:8px}
+.market-card{padding:11px 9px}
 }
 @media(prefers-reduced-motion:reduce){
 *,*::before,*::after{animation:none!important;transition:none!important}
 }
-</style></head><body><div class="splash-screen" id="splashScreen">
+</style>
+</head>
+<body>
+<div class="splash-screen" id="splashScreen">
     <div class="splash-content">
         <div class="splash-logo">🛒 سِلّتي</div>
         <div class="splash-check">
-            <svg viewBox="0 0 60 60" aria-label="تم">
-                <path d="M12 31 L25 44 L49 17"></path>
-            </svg>
+            <svg viewBox="0 0 60 60" aria-label="تم"><path d="M12 31 L25 44 L49 17"></path></svg>
         </div>
         <h2 class="splash-title">طلبك لحد بابك</h2>
         <p class="splash-subtitle">تسوّق بسهولة... ونوصّل ليك 💚</p>
         <div class="splash-line"></div>
     </div>
-</div><header class="header">
+</div>
+
+<header class="header">
     <div class="logo">🛒 سِلّتي</div>
     <a href="cart.html">🛍️ سلة المشتريات</a>
-</header><div class="location" id="userLocation">
-    📍 جاري تحميل المنطقة...
-</div><section class="hero">
+</header>
+
+<div class="location" id="userLocation">📍 جاري تحميل المنطقة...</div>
+
+<section class="hero">
     <div class="hero-content">
         <h1>كل احتياجاتك أقرب إليك 💚</h1>
-        <p>
-            تسوق من متاجر حيك بسهولة،
-            واختر احتياجاتك واطلبها حتى باب بيتك.
-        </p>
+        <p>تسوق من متاجر حيك بسهولة، واختر احتياجاتك واطلبها حتى باب بيتك.</p>
         <a href="stores.html" class="hero-btn">ابدأ التسوق الآن ←</a>
     </div>
-</section><!-- خدمة تموين أصحاب الدكاكين --><section class="wholesale-entry" aria-label="خدمة أموّن دكاني">
+</section>
+
+<!-- خدمة تموين أصحاب الدكاكين -->
+<section class="wholesale-entry" aria-label="خدمة أموّن دكاني">
     <div class="wholesale-top">
         <div class="wholesale-icon">📦</div>
         <div class="wholesale-text">
             <h2>🏪 أموّن دكاني</h2>
             <p>عندك دكان؟ اطلب بضاعتك من تجار الجملة وموردي السلع عبر سِلّتي.</p>
         </div>
-    </div><div class="wholesale-features">
-    <span>📦 بضائع بالجملة</span>
-    <span>💰 مقارنة الأسعار</span>
-    <span>🚚 متابعة الطلب</span>
-</div>
+    </div>
+    <div class="wholesale-features">
+        <span>📦 بضائع بالجملة</span>
+        <span>💰 مقارنة الأسعار</span>
+        <span>🚚 متابعة الطلب</span>
+    </div>
+    <a href="wholesale.html" class="wholesale-btn">ادخل سوق الحلة <span>←</span></a>
+    <p class="wholesale-note">خدمة مخصصة لأصحاب الدكاكين وتجار التجزئة</p>
+</section>
 
-<a href="wholesale.html" class="wholesale-btn">
-    ادخل سوق الحلة
-    <span>←</span>
-</a>
-
-<p class="wholesale-note">خدمة مخصصة لأصحاب الدكاكين وتجار التجزئة</p>
-
-</section><div class="admin-access" id="adminAccess">
+<div class="admin-access" id="adminAccess">
     <a href="admin.html">
         <span class="admin-icon">⚙️</span>
-        <span>
-            إدارة سِلّتي
-            <small>لوحة التحكم والإشراف على التطبيق</small>
-        </span>
+        <span>إدارة سِلّتي<small>لوحة التحكم والإشراف على التطبيق</small></span>
         <span>←</span>
     </a>
-</div><section class="search-section">
+</div>
+
+<section class="search-section">
     <div class="search-wrapper">
         <span class="search-icon">⌕</span>
-        <input type="search" id="searchInput" class="search-box"
-        placeholder="ابحث عن متجر أو منتج..." autocomplete="off">
+        <input type="search" id="searchInput" class="search-box" placeholder="ابحث عن متجر أو منتج..." autocomplete="off">
     </div>
-    <p class="search-hint">🔍 ابحث عن احتياجاتك في متاجر شرق النيل</p>
-</section><section class="content-section" id="categoriesSection">
+    <p class="search-hint">🔍 ابحث عن احتياجاتك في متاجر سِلّتي</p>
+</section>
+
+<!-- الأسواق -->
+<section class="content-section" id="marketsSection">
+    <div class="section-heading">
+        <h2>🌐 تسوّق حسب السوق</h2>
+        <span>اختر وجهتك</span>
+    </div>
+    <p class="section-label">أسواق متنوعة، وكل سوق يضم متاجره ومنتجاته الخاصة.</p>
+    <div class="market-list" id="marketList">
+        <div class="empty-message">جارٍ تحميل الأسواق...</div>
+    </div>
+    <div class="market-current-note" id="marketCurrentNote">السوق المحدد: سوق الحلة</div>
+</section>
+
+<section class="content-section" id="categoriesSection">
     <div class="section-heading">
         <h2>🧺 تسوق حسب القسم</h2>
         <span>اكتشف المزيد</span>
@@ -376,40 +342,39 @@ footer small{color:var(--muted)}
         <div class="category" data-category="عصائر ومشروبات"><span class="category-icon">🧃</span><span class="category-name">عصائر</span></div>
         <div class="category" data-category="حلويات"><span class="category-icon">🍰</span><span class="category-name">حلويات</span></div>
     </div>
-</section><section class="content-section" id="favoritesSection">
-    <div class="section-heading">
-        <h2>❤️ مفضلتي</h2>
-        <span>اختياراتك المحببة</span>
-    </div>
+</section>
+
+<section class="content-section" id="favoritesSection">
+    <div class="section-heading"><h2>❤️ مفضلتي</h2><span>اختياراتك المحببة</span></div>
     <p class="section-label">متاجرك ومنتجاتك التي أحببتها</p>
-    <div id="favoritesList" class="store-grid">
-        <div class="empty-message">لم تضف شيئاً إلى المفضلة بعد ❤️</div>
-    </div>
-</section><section class="content-section" id="productsSection">
+    <div id="favoritesList" class="store-grid"><div class="empty-message">لم تضف شيئاً إلى المفضلة بعد ❤️</div></div>
+</section>
+
+<section class="content-section" id="productsSection">
     <div class="section-heading">
-        <h2 id="productsTitle">🛍️ منتجات متاجرنا</h2>
+        <h2 id="productsTitle">🛍️ منتجات سوق الحلة</h2>
         <span>اكتشف المنتجات</span>
     </div>
-    <p class="section-label" id="productsHint">تصفح المنتجات المتوفرة في متاجر سِلّتي</p>
-    <div id="popularProducts" class="product-grid">
-        <div class="empty-message">جارٍ تحميل المنتجات...</div>
-    </div>
-</section><section class="content-section" id="storesSection">
+    <p class="section-label" id="productsHint">تصفح المنتجات المتوفرة في السوق المحدد</p>
+    <div id="popularProducts" class="product-grid"><div class="empty-message">جارٍ تحميل المنتجات...</div></div>
+</section>
+
+<section class="content-section" id="storesSection">
     <div class="section-heading">
-        <h2>🏪 متاجر سِلّتي</h2>
-        <span>متاجر قريبة منك</span>
+        <h2 id="storesTitle">🏪 متاجر سوق الحلة</h2>
+        <span>متاجر السوق المحدد</span>
     </div>
     <a class="all-stores" href="stores.html">تصفح جميع المتاجر ←</a>
-    <div id="storesList" class="store-grid">
-        <div class="empty-message">جارٍ تحميل المتاجر...</div>
-    </div>
-</section><footer>
-    <strong>سِلّتي 💚</strong>
-    <br>
-    طلبك من دكانك لحد بابك
-    <br>
+    <div id="storesList" class="store-grid"><div class="empty-message">جارٍ تحميل المتاجر...</div></div>
+</section>
+
+<footer>
+    <strong>سِلّتي 💚</strong><br>
+    طلبك من دكانك لحد بابك<br>
     <small>تسوق محلياً... واستمتع بسهولة الطلب</small>
-</footer><script>
+</footer>
+
+<script>
 /* الشاشة الافتتاحية */
 window.addEventListener("load",function(){
     setTimeout(function(){
@@ -431,20 +396,39 @@ function readStorage(key,fallback){
 /* المنطقة */
 const savedLocation=readStorage("silatiLocation",null);
 const locationBox=document.getElementById("userLocation");
-
 if(savedLocation){
-    locationBox.textContent="📍 منطقتك: "+
-    (savedLocation.city||"شرق النيل")+" - "+
-    (savedLocation.area||"");
+    locationBox.textContent="📍 منطقتك: "+(savedLocation.city||"شرق النيل")+" - "+(savedLocation.area||"");
 }else{
-    locationBox.innerHTML=
-    '📍 <a href="location.html" style="color:#087f5b;text-decoration:none">اختر منطقتك</a>';
+    locationBox.innerHTML='📍 <a href="location.html" style="color:#087f5b;text-decoration:none">اختر منطقتك</a>';
 }
 
-/* البيانات */
+/* بيانات التطبيق والأسواق */
 let allStores=[];
 let allProducts=[];
+let allMarkets=[];
+let activeMarketId="local";
 let activeCategory="";
+
+const LOCAL_MARKET={
+    id:"local",
+    name:"سوق الحلة",
+    icon:"🏪",
+    description:"تسوّق من متاجر منطقتك القريبة",
+    status:"active",
+    sortOrder:0
+};
+
+function getActiveMarket(){
+    return allMarkets.find(m=>String(m.id)===String(activeMarketId))||LOCAL_MARKET;
+}
+
+function getMarketName(){
+    return getActiveMarket().name||"سوق الحلة";
+}
+
+function storeBelongsToActiveMarket(store){
+    return String(store.marketId||"local")===String(activeMarketId);
+}
 
 /* المفضلة */
 function getFavorites(){
@@ -453,30 +437,23 @@ function getFavorites(){
 }
 
 function isFavorite(type,id){
-    return getFavorites().some(item=>
-        item.type===type&&String(item.id)===String(id)
-    );
+    return getFavorites().some(item=>item.type===type&&String(item.id)===String(id));
 }
 
 function toggleFavorite(type,id){
     let favorites=getFavorites();
-    const index=favorites.findIndex(item=>
-        item.type===type&&String(item.id)===String(id)
-    );
-
+    const index=favorites.findIndex(item=>item.type===type&&String(item.id)===String(id));
     if(index>=0){
         favorites.splice(index,1);
     }else{
         favorites.push({type,id});
     }
-
     try{
         localStorage.setItem("silatiFavorites",JSON.stringify(favorites));
     }catch(error){
         alert("تعذر حفظ المفضلة على هذا الجهاز.");
         return;
     }
-
     renderFavorites();
     renderStores();
     renderProducts();
@@ -485,19 +462,13 @@ function toggleFavorite(type,id){
 function createFavoriteButton(type,id){
     const button=document.createElement("button");
     button.className="favorite-btn";
-
     function updateButton(){
         const saved=isFavorite(type,id);
-        button.textContent=saved?
-            "❤️ تمت الإضافة للمفضلة":
-            "🤍 أضف للمفضلة";
+        button.textContent=saved?"❤️ تمت الإضافة للمفضلة":"🤍 أضف للمفضلة";
         button.classList.toggle("saved",saved);
     }
-
     updateButton();
-    button.onclick=function(){
-        toggleFavorite(type,id);
-    };
+    button.onclick=function(){toggleFavorite(type,id);};
     return button;
 }
 
@@ -508,7 +479,7 @@ function createStoreCard(store){
 
     const icon=document.createElement("div");
     icon.className="store-icon";
-    icon.textContent="🏪";
+    icon.textContent=store.icon||"🏪";
 
     const title=document.createElement("h3");
     title.textContent=store.name||"متجر سِلّتي";
@@ -527,34 +498,30 @@ function createStoreCard(store){
     card.append(icon,title,type,region);
     card.appendChild(createFavoriteButton("store",store.id));
     card.appendChild(link);
-
     return card;
 }
 
-/* عرض المتاجر */
+/* عرض المتاجر حسب السوق والقسم والبحث */
 function renderStores(){
     const container=document.getElementById("storesList");
     const search=document.getElementById("searchInput").value.trim().toLowerCase();
-
+    const title=document.getElementById("storesTitle");
     container.innerHTML="";
+    title.textContent="🏪 متاجر "+getMarketName();
 
     const filtered=allStores.filter(store=>{
+        if(!storeBelongsToActiveMarket(store))return false;
         const text=[store.name,store.type,store.region].join(" ").toLowerCase();
         const matchesSearch=text.includes(search);
-        const matchesCategory=!activeCategory||
-            (store.type||"").includes(activeCategory);
-
+        const matchesCategory=!activeCategory||(store.type||"").includes(activeCategory);
         return matchesSearch&&matchesCategory;
     });
 
     if(filtered.length===0){
-        container.innerHTML='<div class="empty-message">لا توجد متاجر مطابقة حالياً.</div>';
+        container.innerHTML='<div class="empty-message">لا توجد متاجر في '+getMarketName()+' تطابق بحثك حالياً.</div>';
         return;
     }
-
-    filtered.forEach(store=>{
-        container.appendChild(createStoreCard(store));
-    });
+    filtered.forEach(store=>container.appendChild(createStoreCard(store)));
 }
 
 /* إنشاء بطاقة منتج */
@@ -573,10 +540,7 @@ function createProductCard(product){
     price.className="product-price";
     price.textContent=Number(product.price||0).toLocaleString("ar")+" جنيه";
 
-    const store=allStores.find(item=>
-        String(item.id)===String(product.storeId)
-    );
-
+    const store=allStores.find(item=>String(item.id)===String(product.storeId));
     const storeName=document.createElement("p");
     storeName.textContent="🏪 "+(store?store.name:"متجر سِلّتي");
 
@@ -588,66 +552,55 @@ function createProductCard(product){
     card.append(icon,title,price,storeName);
     card.appendChild(createFavoriteButton("product",product.id));
     card.appendChild(link);
-
     return card;
 }
 
-/* عرض المنتجات */
+/* عرض المنتجات حسب السوق والقسم والبحث */
 function renderProducts(){
     const container=document.getElementById("popularProducts");
     const title=document.getElementById("productsTitle");
     const hint=document.getElementById("productsHint");
     const search=document.getElementById("searchInput").value.trim().toLowerCase();
-
     container.innerHTML="";
 
-    let filtered=[...allProducts];
+    let filtered=allProducts.filter(product=>{
+        const store=allStores.find(s=>String(s.id)===String(product.storeId));
+        return store&&storeBelongsToActiveMarket(store);
+    });
 
     if(search){
         filtered=filtered.filter(product=>{
-            const store=allStores.find(s=>
-                String(s.id)===String(product.storeId)
-            );
-
+            const store=allStores.find(s=>String(s.id)===String(product.storeId));
             const text=[product.name,store?store.name:""].join(" ").toLowerCase();
             return text.includes(search);
         });
-
-        title.textContent="🔍 نتائج البحث";
-        hint.textContent="المنتجات المطابقة لما تبحث عنه";
+        title.textContent="🔍 نتائج البحث في "+getMarketName();
+        hint.textContent="المنتجات المطابقة لما تبحث عنه في السوق المحدد";
     }else{
-        title.textContent="🛍️ منتجات متاجرنا";
-        hint.textContent="تصفح المنتجات المتوفرة في متاجر سِلّتي";
+        title.textContent="🛍️ منتجات "+getMarketName();
+        hint.textContent="تصفح المنتجات المتوفرة في "+getMarketName();
     }
 
     if(activeCategory&&!search){
         filtered=filtered.filter(product=>{
-            const store=allStores.find(s=>
-                String(s.id)===String(product.storeId)
-            );
+            const store=allStores.find(s=>String(s.id)===String(product.storeId));
             return store&&(store.type||"").includes(activeCategory);
         });
-
-        title.textContent="🧺 منتجات قسم "+activeCategory;
+        title.textContent="🧺 منتجات قسم "+activeCategory+" في "+getMarketName();
     }
 
     filtered=filtered.slice(0,12);
-
     if(filtered.length===0){
-        container.innerHTML='<div class="empty-message">لا توجد منتجات مطابقة حالياً. 💚</div>';
+        container.innerHTML='<div class="empty-message">لا توجد منتجات في '+getMarketName()+' تطابق اختيارك حالياً. 💚</div>';
         return;
     }
-
-    filtered.forEach(product=>{
-        container.appendChild(createProductCard(product));
-    });
+    filtered.forEach(product=>container.appendChild(createProductCard(product)));
 }
 
-/* عرض المفضلة */
+/* عرض المفضلة من جميع الأسواق دون تقييد بالسوق المحدد */
 function renderFavorites(){
     const container=document.getElementById("favoritesList");
     container.innerHTML="";
-
     const favorites=getFavorites();
 
     if(favorites.length===0){
@@ -656,26 +609,16 @@ function renderFavorites(){
     }
 
     let found=0;
-
     favorites.forEach(item=>{
         if(item.type==="store"){
-            const store=allStores.find(s=>
-                String(s.id)===String(item.id)
-            );
-
+            const store=allStores.find(s=>String(s.id)===String(item.id));
             if(!store)return;
-
             container.appendChild(createStoreCard(store));
             found++;
         }
-
         if(item.type==="product"){
-            const product=allProducts.find(p=>
-                String(p.id)===String(item.id)
-            );
-
+            const product=allProducts.find(p=>String(p.id)===String(item.id));
             if(!product)return;
-
             container.appendChild(createProductCard(product));
             found++;
         }
@@ -684,6 +627,45 @@ function renderFavorites(){
     if(found===0){
         container.innerHTML='<div class="empty-message">ستظهر مفضلتك هنا عند توفر بياناتها.</div>';
     }
+}
+
+/* رسم بطاقات الأسواق */
+function renderMarkets(){
+    const container=document.getElementById("marketList");
+    const note=document.getElementById("marketCurrentNote");
+    container.innerHTML="";
+
+    allMarkets.forEach(market=>{
+        const button=document.createElement("button");
+        button.type="button";
+        button.className="market-card"+(String(market.id)===String(activeMarketId)?" active":"");
+        button.setAttribute("aria-pressed",String(market.id)===String(activeMarketId)?"true":"false");
+
+        const icon=document.createElement("div");
+        icon.className="market-icon";
+        icon.textContent=market.icon||"🛍️";
+
+        const name=document.createElement("h3");
+        name.textContent=market.name||"سوق سِلّتي";
+
+        const description=document.createElement("p");
+        description.textContent=market.description||"تصفح المتاجر والمنتجات";
+
+        button.append(icon,name,description);
+        button.addEventListener("click",function(){
+            activeMarketId=String(market.id);
+            activeCategory="";
+            document.querySelectorAll(".category").forEach(item=>item.classList.remove("active"));
+            renderMarkets();
+            renderStores();
+            renderProducts();
+            note.textContent="السوق المحدد: "+getMarketName()+"، وستظهر متاجره ومنتجاته فقط.";
+            document.getElementById("productsSection").scrollIntoView({behavior:"smooth",block:"start"});
+        });
+        container.appendChild(button);
+    });
+
+    note.textContent="السوق المحدد: "+getMarketName()+"، وستظهر متاجره ومنتجاته فقط.";
 }
 
 /* البحث الفوري */
@@ -697,21 +679,12 @@ document.querySelectorAll(".category").forEach(category=>{
     category.addEventListener("click",function(){
         const selected=category.dataset.category;
         activeCategory=activeCategory===selected?"":selected;
-
         document.querySelectorAll(".category").forEach(item=>{
-            item.classList.toggle(
-                "active",
-                item.dataset.category===activeCategory
-            );
+            item.classList.toggle("active",item.dataset.category===activeCategory);
         });
-
         renderStores();
         renderProducts();
-
-        document.getElementById("productsSection").scrollIntoView({
-            behavior:"smooth",
-            block:"start"
-        });
+        document.getElementById("productsSection").scrollIntoView({behavior:"smooth",block:"start"});
     });
 });
 
@@ -724,10 +697,12 @@ window.addEventListener("storage",function(){
 window.renderSilatiStores=renderStores;
 window.renderSilatiProducts=renderProducts;
 window.renderSilatiFavorites=renderFavorites;
-</script><!-- تحميل بيانات Firebase مع استبعاد المتاجر الموقوفة --><script type="module">
+window.renderSilatiMarkets=renderMarkets;
+</script>
 
+<!-- تحميل بيانات الأسواق والمتاجر والمنتجات من Firebase -->
+<script type="module">
 import {db} from "./firebase.js";
-
 import {
     collection,
     getDocs,
@@ -737,185 +712,148 @@ import {
 
 /* المتجر القديم الذي لا يحتوي status يعتبر نشطاً */
 function isStoreActive(store){
-    return store.status===undefined||
-           store.status===null||
-           store.status===""||
-           store.status==="active";
+    return store.status===undefined||store.status===null||store.status===""||store.status==="active";
+}
+
+/* تحميل الأسواق بشكل مستقل حتى لا يؤثر فشلها على بقية الصفحة */
+async function loadSilatiMarkets(){
+    try{
+        const marketsQuery=query(
+            collection(db,"markets"),
+            where("status","==","active")
+        );
+        const snapshot=await getDocs(marketsQuery);
+        const dynamicMarkets=[];
+
+        snapshot.forEach(docSnap=>{
+            if(docSnap.id==="local")return;
+            dynamicMarkets.push({
+                ...docSnap.data(),
+                id:docSnap.id
+            });
+        });
+
+        allMarkets=[
+            {
+                ...LOCAL_MARKET
+            },
+            ...dynamicMarkets.sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0))
+        ];
+
+        if(!allMarkets.some(m=>String(m.id)===String(activeMarketId))){
+            activeMarketId="local";
+        }
+        renderMarkets();
+    }catch(error){
+        console.warn("تعذر تحميل الأسواق الإضافية، سيستمر سوق الحلة:",error);
+        allMarkets=[{...LOCAL_MARKET}];
+        activeMarketId="local";
+        renderMarkets();
+    }
 }
 
 async function loadSilatiData(){
-
     const storesList=document.getElementById("storesList");
     const productsList=document.getElementById("popularProducts");
 
     try{
-
-        /* أولاً: تحميل المتاجر */
-        const storesSnapshot=await getDocs(
-            collection(db,"stores")
-        );
-
+        /* تحميل المتاجر النشطة */
+        const storesSnapshot=await getDocs(collection(db,"stores"));
         allStores=[];
 
         storesSnapshot.forEach(docSnap=>{
-
-            const store={
-                ...docSnap.data(),
-                id:docSnap.id
-            };
-
-            if(isStoreActive(store)){
-                allStores.push(store);
-            }
-
+            const store={...docSnap.data(),id:docSnap.id};
+            if(isStoreActive(store))allStores.push(store);
         });
 
         renderStores();
 
-        /* ثانياً: تحميل منتجات المتاجر النشطة فقط */
+        /* تحميل منتجات جميع المتاجر النشطة، ثم تصفيتها حسب السوق عند العرض */
         allProducts=[];
-
         if(allStores.length>0){
-
             const productResults=await Promise.all(
                 allStores.map(async store=>{
-
                     const productsQuery=query(
                         collection(db,"products"),
                         where("storeId","==",String(store.id))
                     );
-
                     const snapshot=await getDocs(productsQuery);
-
                     return snapshot.docs.map(docSnap=>({
                         ...docSnap.data(),
                         id:docSnap.id
                     }));
-
                 })
             );
-
             allProducts=productResults.flat();
         }
 
-        /* عرض المنتجات والمفضلة */
         renderProducts();
         renderFavorites();
 
-        console.log(
-            "سِلّتي: تم تحميل المتاجر النشطة ومنتجاتها بنجاح"
-        );
-
+        console.log("سِلّتي: تم تحميل المتاجر النشطة ومنتجاتها.");
     }catch(error){
-
         console.error("Firebase Error:",error);
-
-        storesList.innerHTML=
-        '<div class="empty-message">تعذر تحميل المتاجر. تحقق من الاتصال وحاول مجدداً.</div>';
-
-        productsList.innerHTML=
-        '<div class="empty-message">تعذر تحميل المنتجات حالياً.</div>';
-
+        storesList.innerHTML='<div class="empty-message">تعذر تحميل المتاجر. تحقق من الاتصال وحاول مجدداً.</div>';
+        productsList.innerHTML='<div class="empty-message">تعذر تحميل المنتجات حالياً.</div>';
     }
 }
 
-loadSilatiData();
+/* تحميل الأسواق والبيانات بالتوازي، وكل مسار يعالج خطأه بصورة مستقلة */
+allMarkets=[{...LOCAL_MARKET}];
+renderMarkets();
+await Promise.all([
+    loadSilatiMarkets(),
+    loadSilatiData()
+]);
+</script>
 
-</script><!-- التحقق من صلاحية المدير --><script type="module">
-
+<!-- التحقق من صلاحية المدير -->
+<script type="module">
 import {auth,db} from "./firebase.js";
-
-import {
-    onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-
-import {
-    doc,
-    getDoc
-} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import {doc,getDoc} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const adminAccess=document.getElementById("adminAccess");
-
 onAuthStateChanged(auth,async user=>{
-
     adminAccess.classList.remove("show");
-
     if(!user)return;
-
     try{
-
         const userRef=doc(db,"users",user.uid);
         const userSnapshot=await getDoc(userRef);
-
-        if(
-            userSnapshot.exists()&&
-            userSnapshot.data().role==="admin"
-        ){
-
+        if(userSnapshot.exists()&&userSnapshot.data().role==="admin"){
             adminAccess.classList.add("show");
-
-            console.log(
-                "سِلّتي: تم التحقق من صلاحية المدير"
-            );
+            console.log("سِلّتي: تم التحقق من صلاحية المدير");
         }
-
     }catch(error){
-
-        console.error(
-            "تعذر التحقق من صلاحية المدير:",
-            error
-        );
-
+        console.error("تعذر التحقق من صلاحية المدير:",error);
         adminAccess.classList.remove("show");
     }
-
 });
+</script>
 
-</script><!-- الشريط السفلي --><script src="bottom-nav.js" defer></script><!-- تسجيل خدمة التطبيق --><script>
+<!-- الشريط السفلي -->
+<script src="bottom-nav.js" defer></script>
 
+<!-- تسجيل خدمة التطبيق -->
+<script>
 (function(){
-
     if(!("serviceWorker" in navigator)){
         console.error("المتصفح لا يدعم Service Worker");
         return;
     }
-
     window.addEventListener("load",async function(){
-
         try{
-
-            const workerURL=new URL(
-                "./service-worker.js",
-                document.baseURI
-            );
-
-            const registration=await navigator.serviceWorker.register(
-                workerURL.href,
-                {
-                    scope:new URL(
-                        "./",
-                        document.baseURI
-                    ).pathname
-                }
-            );
-
-            console.log(
-                "سِلّتي: تم تسجيل خدمة التطبيق",
-                registration.scope
-            );
-
+            const workerURL=new URL("./service-worker.js",document.baseURI);
+            const registration=await navigator.serviceWorker.register(workerURL.href,{
+                scope:new URL("./",document.baseURI).pathname
+            });
+            console.log("سِلّتي: تم تسجيل خدمة التطبيق",registration.scope);
         }catch(error){
-
-            console.error(
-                "خطأ تسجيل خدمة سِلّتي:",
-                error
-            );
-
+            console.error("خطأ تسجيل خدمة سِلّتي:",error);
         }
-
     });
-
 })();
-
-</script></body>
-    </html> 
+</script>
+</body>
+</html>
+ 
