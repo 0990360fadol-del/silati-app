@@ -67,9 +67,10 @@ box-shadow:0 3px 12px #00000007
 }
 .search-box:focus{border-color:var(--green)}
 .store-card{
-background:white;padding:19px;margin:14px 0;
+background:white;padding:15px;margin:14px 0;
 border-radius:17px;box-shadow:0 4px 13px #00000009;
-border:1px solid #e8eeeb;animation:appear .35s ease both
+border:1px solid #e8eeeb;animation:appear .35s ease both;
+overflow:hidden
 }
 @keyframes appear{
 from{opacity:0;transform:translateY(10px)}
@@ -78,6 +79,115 @@ to{opacity:1;transform:translateY(0)}
 .store-card h3{
 color:var(--navy);font-size:19px;margin:0 0 13px;line-height:1.7
 }
+
+/* ===================================
+   صور المنتجات
+=================================== */
+
+.product-image-box{
+width:100%;
+height:210px;
+border-radius:13px;
+overflow:hidden;
+background:linear-gradient(135deg,#edf5f0,#e4eee9);
+display:flex;
+align-items:center;
+justify-content:center;
+margin-bottom:14px;
+position:relative;
+cursor:pointer
+}
+
+.product-image{
+width:100%;
+height:100%;
+object-fit:cover;
+display:block;
+transition:transform .35s ease
+}
+
+.product-image-box:hover .product-image{
+transform:scale(1.04)
+}
+
+.image-placeholder{
+font-size:65px;
+color:#8da99b;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:8px;
+width:100%;
+height:100%
+}
+
+.image-placeholder small{
+font-size:12px;
+color:#87968e
+}
+
+.image-zoom-hint{
+position:absolute;
+bottom:9px;
+left:9px;
+background:#101b3dcc;
+color:white;
+padding:6px 10px;
+border-radius:20px;
+font-size:11px;
+pointer-events:none
+}
+
+/* نافذة تكبير الصورة */
+
+.image-modal{
+position:fixed;
+inset:0;
+background:#000000e8;
+z-index:99999;
+display:none;
+align-items:center;
+justify-content:center;
+padding:20px
+}
+
+.image-modal.show{
+display:flex
+}
+
+.image-modal-content{
+position:relative;
+max-width:950px;
+width:100%;
+max-height:90vh;
+display:flex;
+align-items:center;
+justify-content:center
+}
+
+.image-modal-content img{
+max-width:100%;
+max-height:85vh;
+object-fit:contain;
+border-radius:13px;
+box-shadow:0 8px 35px #00000070
+}
+
+.image-modal-close{
+position:absolute;
+top:-42px;
+left:0;
+width:38px;
+height:38px;
+border:none;
+border-radius:50%;
+background:white;
+color:#222;
+font-size:25px;
+cursor:pointer
+}
+
 .product-price{
 font-weight:bold;color:var(--green);font-size:21px;
 margin:10px 0;background:var(--green-light);
@@ -177,6 +287,10 @@ display:grid;grid-template-columns:1fr 1fr;
 gap:15px;align-items:start
 }
 .store-card{margin:0}
+.product-image-box{height:230px}
+}
+@media(max-width:400px){
+.product-image-box{height:185px}
 }
 </style>
 </head>
@@ -283,6 +397,14 @@ gap:15px;align-items:start
 
 </section>
 
+<!-- نافذة تكبير صورة المنتج -->
+<div class="image-modal" id="imageModal">
+    <div class="image-modal-content">
+        <button class="image-modal-close" id="imageModalClose">×</button>
+        <img id="expandedProductImage" src="" alt="صورة المنتج">
+    </div>
+</div>
+
 <script src="app.js"></script>
 
 <script type="module">
@@ -330,6 +452,10 @@ const reviewComment = document.getElementById("reviewComment");
 const reviewSubmit = document.getElementById("reviewSubmit");
 const starPicker = document.getElementById("starPicker");
 
+const imageModal = document.getElementById("imageModal");
+const expandedProductImage = document.getElementById("expandedProductImage");
+const imageModalClose = document.getElementById("imageModalClose");
+
 
 // ===================================
 // متغيرات الصفحة
@@ -351,12 +477,98 @@ const requestedStoreId =
 
 
 // ===================================
+// تكبير الصور
+// ===================================
+
+function openProductImage(imageUrl, productName) {
+
+    if (!imageUrl) return;
+
+    expandedProductImage.src = imageUrl;
+    expandedProductImage.alt = productName || "صورة المنتج";
+
+    imageModal.classList.add("show");
+    document.body.style.overflow = "hidden";
+
+}
+
+function closeProductImage() {
+
+    imageModal.classList.remove("show");
+    expandedProductImage.src = "";
+
+    document.body.style.overflow = "";
+
+}
+
+imageModalClose.addEventListener("click", closeProductImage);
+
+imageModal.addEventListener("click", event => {
+
+    if (event.target === imageModal) {
+        closeProductImage();
+    }
+
+});
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+        closeProductImage();
+    }
+
+});
+
+
+// ===================================
+// استخراج رابط صورة المنتج
+// ===================================
+
+function getProductImage(product) {
+
+    const possibleImages = [
+        product.imageUrl,
+        product.image,
+        product.photoURL,
+        product.photoUrl,
+        product.imageURL,
+        product.picture,
+        product.thumbnail,
+        product.url,
+        Array.isArray(product.images) ? product.images[0] : null
+    ];
+
+    for (const value of possibleImages) {
+
+        if (typeof value === "string" && value.trim()) {
+            return value.trim();
+        }
+
+        if (value && typeof value === "object") {
+
+            if (typeof value.url === "string" && value.url.trim()) {
+                return value.url.trim();
+            }
+
+            if (typeof value.downloadURL === "string" && value.downloadURL.trim()) {
+                return value.downloadURL.trim();
+            }
+
+        }
+
+    }
+
+    return "";
+
+}
+
+
+// ===================================
 // فحص حالة المتجر
 // ===================================
 
 function isStoreActive(store) {
 
-    // المتاجر القديمة التي لا تحتوي status تعتبر نشطة
     return !store.status || store.status === "active";
 
 }
@@ -417,7 +629,6 @@ function blockStore(reason = "") {
 }
 
 
-// حماية عرض سبب الإيقاف كنص آمن
 function escapeHTML(value) {
 
     return String(value).replace(/[&<>"']/g, char => ({
@@ -522,7 +733,6 @@ async function loadStore() {
             ...snapshot.data()
         };
 
-        // فحص حالة المتجر قبل تحميل المنتجات والتقييمات
         if (!isStoreActive(currentStore)) {
 
             blockStore(currentStore.pauseReason || "");
@@ -587,7 +797,6 @@ async function loadProducts() {
 
         const snapshot = await getDocs(productsQuery);
 
-        // إعادة فحص الحالة بعد تحميل البيانات
         if (!await verifyStoreIsActive()) return;
 
         currentProducts = snapshot.docs.map(item => ({
@@ -717,13 +926,71 @@ function toggleFavorite(id) {
 
 
 // ===================================
-// بطاقة المنتج
+// بطاقة المنتج مع الصورة
 // ===================================
 
 function createProductCard(product) {
 
     const card = document.createElement("div");
     card.className = "store-card";
+
+    // صورة المنتج
+    const imageBox = document.createElement("div");
+    imageBox.className = "product-image-box";
+
+    const imageUrl = getProductImage(product);
+
+    if (imageUrl) {
+
+        const image = document.createElement("img");
+
+        image.className = "product-image";
+        image.src = imageUrl;
+        image.alt = product.name || "صورة المنتج";
+        image.loading = "lazy";
+
+        image.onerror = function() {
+
+            imageBox.innerHTML = `
+                <div class="image-placeholder">
+                    📦
+                    <small>الصورة غير متاحة</small>
+                </div>
+            `;
+
+        };
+
+        imageBox.appendChild(image);
+
+        const zoomHint = document.createElement("span");
+
+        zoomHint.className = "image-zoom-hint";
+        zoomHint.textContent = "🔍 اضغط للتكبير";
+
+        imageBox.appendChild(zoomHint);
+
+        imageBox.addEventListener("click", () => {
+
+            openProductImage(imageUrl, product.name);
+
+        });
+
+    } else {
+
+        const placeholder = document.createElement("div");
+
+        placeholder.className = "image-placeholder";
+
+        const icon = document.createElement("span");
+        icon.textContent = product.icon || "📦";
+
+        const label = document.createElement("small");
+        label.textContent = "لا توجد صورة للمنتج";
+
+        placeholder.append(icon, label);
+        imageBox.appendChild(placeholder);
+
+    }
 
     const title = document.createElement("h3");
 
@@ -793,7 +1060,6 @@ function createProductCard(product) {
 
         try {
 
-            // التحقق من حالة المتجر لحظة الإضافة
             const active = await verifyStoreIsActive();
 
             if (!active) return;
@@ -808,7 +1074,6 @@ function createProductCard(product) {
 
             }
 
-            // الحفاظ على طريقة الإضافة الموجودة في التطبيق
             window.addToCart(
                 product.name,
                 Number(product.price),
@@ -849,6 +1114,7 @@ function createProductCard(product) {
 
     });
 
+    card.appendChild(imageBox);
     card.appendChild(title);
     card.appendChild(priceElement);
     card.appendChild(favoriteButton);
@@ -1258,7 +1524,6 @@ reviewForm.addEventListener("submit", async event => {
 
     try {
 
-        // إعادة التحقق من حالة المتجر قبل حفظ التقييم
         if (!await verifyStoreIsActive()) return;
 
         const reviewId =
