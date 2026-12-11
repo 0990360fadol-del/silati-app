@@ -1,9 +1,12 @@
-<!DOCTYPE html><html lang="ar" dir="rtl">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#075b43">
-<title>لوحة التاجر | سِلّتي</title><style>
+<title>لوحة التاجر | سِلّتي</title>
+
+<style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f3;color:#26332e}
 header{background:#087f5b;color:white;padding:20px;text-align:center}
@@ -12,6 +15,7 @@ header h2{margin:5px}
 .box{background:white;padding:20px;margin-bottom:20px;border-radius:12px;box-shadow:0 2px 8px #00000010}
 h3{color:#087f5b;margin-top:0}
 input,select{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ddd;border-radius:8px;font-size:16px;background:white}
+select:disabled{background:#f1f5f3;color:#666}
 button{border:none;padding:12px 18px;border-radius:8px;cursor:pointer;font-size:15px;margin:4px 0}
 button:disabled{opacity:.6;cursor:not-allowed}
 .save{background:#087f5b;color:white;width:100%}
@@ -33,6 +37,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 #connectionStatus{padding:12px;margin:15px 0;border-radius:8px;background:#fff3cd;color:#795900;line-height:1.8;white-space:pre-line}
 .cloud-label{display:inline-block;background:#e8f5e9;color:#087f5b;padding:5px 9px;border-radius:6px;font-size:12px;margin:5px 0}
 .local-label{display:inline-block;background:#fff3cd;color:#795900;padding:5px 9px;border-radius:6px;font-size:12px;margin:5px 0}
+.market-label{display:inline-block;background:#e8f5ee;color:#075b43;padding:5px 9px;border-radius:6px;font-size:12px;margin:5px 0}
 
 #accessGate{
 position:fixed;inset:0;z-index:100000;background:#f1f5f3;
@@ -47,23 +52,36 @@ body:not(.merchant-authorized)>*:not(#accessGate){display:none!important}
 body.merchant-authorized #accessGate{display:none}
 body.merchant-authorized #accountBadge{display:block}
 @media(max-width:600px){.container{padding:10px}.box{padding:15px}}
-</style></head><body><div id="accessGate">
+</style>
+</head>
+
+<body>
+
+<div id="accessGate">
     <div class="gate-card">
         <div class="gate-icon">🔐</div>
         <h2 id="gateTitle">التحقق من صلاحية الدخول</h2>
         <p class="gate-message" id="gateMessage">جارٍ التحقق من حسابك لدى Firebase...</p>
         <a class="gate-link" id="gateLink" href="./index.html" style="display:none">العودة إلى الصفحة الرئيسية</a>
     </div>
-</div><header>
+</div>
+
+<header>
     <h2>🏪 سِلّتي</h2>
     <p>لوحة إدارة التاجر</p>
     <div id="accountBadge">
         <strong id="accountName"></strong><br>
         <span>🏪 حساب التاجر المصرّح له</span>
     </div>
-</header><div class="container"><div id="connectionStatus">
+</header>
+
+<div class="container">
+
+<div id="connectionStatus">
     جارٍ التحقق من حساب التاجر والاتصال بقاعدة البيانات...
-</div><div class="box">
+</div>
+
+<div class="box">
     <h3>🏪 اختيار المتجر</h3>
     <label>اختر المتجر الذي تريد إدارته</label>
     <select id="storeSelect">
@@ -73,67 +91,91 @@ body.merchant-authorized #accountBadge{display:block}
         يمكنك إدارة عدة متاجر من هذه الصفحة،
         ولكل متجر منتجاته وطلباته الخاصة.
     </p>
-</div><div class="box">
-    <h3>🏪 بيانات المتجر</h3><label>اسم المتجر</label>
-<input id="storeName" placeholder="مثلاً: بقالة البركة">
+</div>
 
-<label>نوع النشاط</label>
-<select id="storeType">
-    <option value="">اختر نوع المتجر</option>
-    <option>بقالة</option>
-    <option>خضروات وفواكه</option>
-    <option>مخبوزات</option>
-    <option>حلويات</option>
-    <option>مطاعم</option>
-    <option>عصائر ومشروبات</option>
-    <option>أخرى</option>
-</select>
+<div class="box">
+    <h3>🏪 بيانات المتجر</h3>
 
-<label>المنطقة</label>
-<select id="storeRegion">
-    <option value="">اختر منطقتك</option>
-    <option>الحاج يوسف</option>
-    <option>الوحدة</option>
-    <option>دار السلام</option>
-    <option>الفيحاء</option>
-    <option>المايقوما</option>
-    <option>حي النصر</option>
-    <option>سوبا</option>
-    <option>عد بابكر</option>
-    <option>الشقلة</option>
-    <option>أم ضوابان</option>
-    <option>منطقة أخرى بشرق النيل</option>
-</select>
+    <label>اسم المتجر</label>
+    <input id="storeName" placeholder="مثلاً: بقالة البركة">
 
-<button class="save" onclick="saveStore()">حفظ تعديلات المتجر</button>
-<button class="new-store" onclick="createStore()">➕ تسجيل متجر جديد</button>
+    <label>نوع النشاط</label>
+    <select id="storeType">
+        <option value="">اختر نوع المتجر</option>
+        <option>بقالة</option>
+        <option>خضروات وفواكه</option>
+        <option>مخبوزات</option>
+        <option>حلويات</option>
+        <option>مطاعم</option>
+        <option>عصائر ومشروبات</option>
+        <option>أخرى</option>
+    </select>
 
-</div><div class="box">
-    <h3>➕ إضافة منتج جديد</h3><label>اسم المنتج</label>
-<input id="productName" placeholder="مثلاً: أرز">
+    <label>المنطقة</label>
+    <select id="storeRegion">
+        <option value="">اختر منطقتك</option>
+        <option>الحاج يوسف</option>
+        <option>الوحدة</option>
+        <option>دار السلام</option>
+        <option>الفيحاء</option>
+        <option>المايقوما</option>
+        <option>حي النصر</option>
+        <option>سوبا</option>
+        <option>عد بابكر</option>
+        <option>الشقلة</option>
+        <option>أم ضوابان</option>
+        <option>منطقة أخرى بشرق النيل</option>
+    </select>
 
-<label>سعر المنتج بالجنيه</label>
-<input id="productPrice" type="number" min="1" placeholder="مثلاً: 5000">
+    <label>السوق الذي يتبعه المتجر</label>
+    <select id="storeMarket">
+        <option value="local">🛒 سوق الحلة</option>
+    </select>
 
-<button class="save" onclick="saveProduct()">حفظ المنتج</button>
+    <p class="note" id="marketNote">
+        اختر السوق المناسب عند تسجيل متجر جديد.
+        المتاجر القديمة تبقى في سوقها الحالي.
+    </p>
 
-<input type="hidden" id="editId">
+    <button class="save" onclick="saveStore()">حفظ تعديلات المتجر</button>
+    <button class="new-store" onclick="createStore()">➕ تسجيل متجر جديد</button>
+</div>
 
-<button class="delete" onclick="cancelEdit()" id="cancelEdit" style="display:none">
-    إلغاء التعديل
-</button>
+<div class="box">
+    <h3>➕ إضافة منتج جديد</h3>
 
-</div><div class="box">
+    <label>اسم المنتج</label>
+    <input id="productName" placeholder="مثلاً: أرز">
+
+    <label>سعر المنتج بالجنيه</label>
+    <input id="productPrice" type="number" min="1" placeholder="مثلاً: 5000">
+
+    <button class="save" onclick="saveProduct()">حفظ المنتج</button>
+
+    <input type="hidden" id="editId">
+
+    <button class="delete" onclick="cancelEdit()" id="cancelEdit" style="display:none">
+        إلغاء التعديل
+    </button>
+</div>
+
+<div class="box">
     <h3>📦 منتجات المتجر المحدد</h3>
     <div id="productsList">اختر متجراً لعرض منتجاته.</div>
-</div><div class="box">
+</div>
+
+<div class="box">
     <h3>🛎️ طلبات الزبائن</h3>
     <p class="note">
         الطلبات السحابية تظهر هنا عند وصولها من الزبائن.
         يمكنك تحديث حالة الطلب، وسيتم حفظ التحديث في Firebase.
     </p>
     <div id="ordersList">اختر متجراً لعرض طلباته.</div>
-</div></div><a href="./stores.html" class="back">عرض جميع المتاجر</a>
+</div>
+
+</div>
+
+<a href="./stores.html" class="back">عرض جميع المتاجر</a>
 <a href="./index.html" class="back">العودة إلى الصفحة الرئيسية</a>
 
 <script type="module">
@@ -189,6 +231,7 @@ function clearDashboard(){
     products=[];
     orders=[];
     cloudOrders=[];
+    markets=[{id:"local",name:"سوق الحلة",icon:"🛒"}];
 
     document.getElementById("accountName").textContent="";
     document.getElementById("storeSelect").innerHTML='<option value="">اختر متجراً</option>';
@@ -248,6 +291,7 @@ let stores=[];
 let products=[];
 let orders=[];
 let cloudOrders=[];
+let markets=[{id:"local",name:"سوق الحلة",icon:"🛒"}];
 let activeStoreId="";
 
 function saveStoresData(){
@@ -270,6 +314,74 @@ function refreshOrders(){
     orders=readData("silatiOrders");
 }
 
+function getMarketName(marketId){
+    const market=markets.find(m=>String(m.id)===String(marketId||"local"));
+    return market ? (market.icon||"🏪")+" "+market.name : "🛒 سوق الحلة";
+}
+
+function getStoreMarketId(store){
+    return String(store?.marketId||"local");
+}
+
+function getActiveMarket(marketId){
+    return markets.find(m=>String(m.id)===String(marketId));
+}
+
+
+/* =================================
+   تحميل الأسواق النشطة
+================================= */
+
+async function loadMarkets(){
+    markets=[{id:"local",name:"سوق الحلة",icon:"🛒"}];
+
+    const snapshot=await getDocs(
+        query(
+            collection(db,"markets"),
+            where("status","==","active")
+        )
+    );
+
+    snapshot.forEach(item=>{
+        const data=item.data();
+
+        if(item.id==="local") return;
+
+        markets.push({
+            id:item.id,
+            name:data.name||item.id,
+            icon:data.icon||"🏪",
+            sortOrder:Number(data.sortOrder||999)
+        });
+    });
+
+    markets.sort((a,b)=>{
+        if(a.id==="local") return -1;
+        if(b.id==="local") return 1;
+        return a.sortOrder-b.sortOrder;
+    });
+
+    renderMarketSelect();
+}
+
+function renderMarketSelect(){
+    const select=document.getElementById("storeMarket");
+    const previousValue=select.value||"local";
+
+    select.innerHTML="";
+
+    markets.forEach(market=>{
+        const option=document.createElement("option");
+        option.value=market.id;
+        option.textContent=(market.icon||"🏪")+" "+market.name;
+        select.appendChild(option);
+    });
+
+    select.value=markets.some(m=>m.id===previousValue)
+        ?previousValue
+        :"local";
+}
+
 
 /* =================================
    التحقق من ملكية المتجر
@@ -290,6 +402,44 @@ async function verifyOwnedStore(storeId,expectedUid=currentUserUid){
 
 
 /* =================================
+   مزامنة بيانات المتاجر من السحابة
+================================= */
+
+async function syncCloudStoreData(){
+    const uid=currentUserUid;
+
+    for(const store of stores){
+        if(!(await verifyMerchantSession(uid))){
+            throw new Error("انتهت صلاحية الجلسة.");
+        }
+
+        const storeId=String(store.id||"");
+        if(!storeId) continue;
+
+        const snapshot=await getDoc(doc(db,"stores",storeId));
+
+        if(!(await verifyMerchantSession(uid))){
+            throw new Error("انتهت صلاحية الجلسة.");
+        }
+
+        if(!snapshot.exists()) continue;
+
+        const data=snapshot.data();
+
+        if(data.ownerUid!==uid) continue;
+
+        // المتجر القديم الذي لا يحمل marketId يبقى في سوق الحلة.
+        store.marketId=String(data.marketId||"local");
+        store.name=data.name||store.name;
+        store.type=data.type||store.type||"";
+        store.region=data.region||store.region||"";
+    }
+
+    saveStoresData();
+}
+
+
+/* =================================
    نقل المتاجر القديمة
 ================================= */
 
@@ -298,7 +448,7 @@ async function migrateStores(){
     const uid=currentUserUid;
 
     for(const store of stores){
-        if(!(await verifyMerchantSession(uid))) {
+        if(!(await verifyMerchantSession(uid))){
             throw new Error("تغيرت جلسة الحساب أثناء نقل المتاجر.");
         }
 
@@ -334,6 +484,7 @@ async function migrateStores(){
                     name:store.name,
                     type:store.type||"",
                     region:store.region||"",
+                    marketId:"local",
                     ownerUid:uid,
                     createdAt:serverTimestamp()
                 });
@@ -379,6 +530,9 @@ async function migrateProducts(){
                 continue;
             }
 
+            const store=stores.find(s=>String(s.id)===storeId);
+            const marketId=getStoreMarketId(store);
+
             const price=Number(product.price);
 
             if(!product.name || !Number.isFinite(price) || price<=0){
@@ -401,6 +555,7 @@ async function migrateProducts(){
             await setDoc(productRef,{
                 id:productId,
                 storeId,
+                marketId,
                 name:product.name,
                 price,
                 icon:product.icon||"📦",
@@ -450,9 +605,11 @@ async function loadCloudProducts(){
 
         snapshot.forEach(item=>{
             const data=item.data();
+
             result.push({
                 id:data.id||item.id,
                 storeId:String(data.storeId),
+                marketId:String(data.marketId||getStoreMarketId(store)),
                 name:data.name||"",
                 price:Number(data.price||0),
                 icon:data.icon||"📦"
@@ -559,6 +716,14 @@ onAuthStateChanged(auth,async function(user){
 
         if(version!==verificationVersion || !(await verifyMerchantSession(user.uid))) return;
 
+        await syncCloudStoreData();
+
+        if(version!==verificationVersion || !(await verifyMerchantSession(user.uid))) return;
+
+        await loadMarkets();
+
+        if(version!==verificationVersion || !(await verifyMerchantSession(user.uid))) return;
+
         const productResult=await migrateProducts();
 
         if(version!==verificationVersion || !(await verifyMerchantSession(user.uid))) return;
@@ -644,6 +809,15 @@ async function selectStore(){
         document.getElementById("storeName").value=store.name;
         document.getElementById("storeType").value=store.type||"";
         document.getElementById("storeRegion").value=store.region||"";
+
+        const marketId=getStoreMarketId(store);
+
+        document.getElementById("storeMarket").value=marketId;
+        document.getElementById("storeMarket").disabled=true;
+
+        document.getElementById("marketNote").textContent=
+            "هذا المتجر مرتبط بـ "+getMarketName(marketId)+
+            ". لا يمكن تغيير سوق المتجر القائم من هذه الصفحة.";
     }else{
         clearStoreForm();
     }
@@ -657,6 +831,13 @@ function clearStoreForm(){
     document.getElementById("storeName").value="";
     document.getElementById("storeType").value="";
     document.getElementById("storeRegion").value="";
+
+    const marketSelect=document.getElementById("storeMarket");
+    marketSelect.disabled=false;
+    marketSelect.value="local";
+
+    document.getElementById("marketNote").textContent=
+        "اختر السوق المناسب عند تسجيل متجر جديد. المتاجر القديمة تبقى في سوقها الحالي.";
 }
 
 
@@ -686,6 +867,7 @@ async function saveStore(){
 
         if(!(await verifyMerchantSession(uid))) return;
 
+        // لا نغيّر marketId هنا حتى لا نخالف قواعد Firestore الحالية.
         await updateDoc(doc(db,"stores",String(storeId)),{
             name,type,region,updatedAt:serverTimestamp()
         });
@@ -717,12 +899,20 @@ async function createStore(){
     const name=document.getElementById("storeName").value.trim();
     const type=document.getElementById("storeType").value;
     const region=document.getElementById("storeRegion").value;
+    const marketId=document.getElementById("storeMarket").value||"local";
 
     if(!name||!type||!region) return alert("أكمل بيانات المتجر أولاً.");
 
+    if(!markets.some(m=>String(m.id)===String(marketId))){
+        return alert("السوق المحدد غير متاح حالياً. أعد تحميل الصفحة.");
+    }
+
     const store={
         id:createId(),
-        name,type,region
+        name,
+        type,
+        region,
+        marketId
     };
 
     try{
@@ -745,8 +935,13 @@ async function createStore(){
         document.getElementById("storeSelect").value=activeStoreId;
         await selectStore();
 
-        alert("تم تسجيل المتجر في السحابة بنجاح 💚");
+        alert(
+            "تم تسجيل المتجر في السحابة بنجاح 💚\n"+
+            "السوق: "+getMarketName(marketId)
+        );
+
     }catch(error){
+        console.error(error);
         alert("تعذر تسجيل المتجر: "+(error.code||error.message));
     }
 }
@@ -775,12 +970,21 @@ async function saveProduct(){
             return alert("لا تملك صلاحية إدارة منتجات هذا المتجر.");
         }
 
+        const store=stores.find(s=>String(s.id)===String(storeId));
+
+        if(!store){
+            return alert("تعذر العثور على بيانات المتجر.");
+        }
+
+        const marketId=getStoreMarketId(store);
+
         const productId=editId||createId();
         const productRef=doc(db,"products",String(productId));
 
         const productData={
             id:String(productId),
             storeId:String(storeId),
+            marketId,
             name,
             price,
             icon:"📦",
@@ -815,6 +1019,7 @@ async function saveProduct(){
             ?"تم تعديل المنتج في السحابة بنجاح 💚"
             :"تمت إضافة المنتج إلى السحابة بنجاح 💚"
         );
+
     }catch(error){
         console.error(error);
         alert("تعذر حفظ المنتج: "+(error.code||error.message));
@@ -835,7 +1040,9 @@ function renderProducts(){
         return;
     }
 
-    const list=products.filter(p=>String(p.storeId)===String(activeStoreId));
+    const list=products.filter(p=>
+        String(p.storeId)===String(activeStoreId)
+    );
 
     if(list.length===0){
         container.textContent="لا توجد منتجات حالياً.";
@@ -853,6 +1060,10 @@ function renderProducts(){
         price.className="price";
         price.textContent=Number(product.price).toLocaleString()+" جنيه";
 
+        const marketLabel=document.createElement("span");
+        marketLabel.className="market-label";
+        marketLabel.textContent=getMarketName(product.marketId);
+
         const editButton=document.createElement("button");
         editButton.className="edit";
         editButton.textContent="تعديل";
@@ -863,7 +1074,7 @@ function renderProducts(){
         deleteButton.textContent="حذف";
         deleteButton.onclick=()=>deleteProduct(product.id);
 
-        card.append(title,price,editButton,deleteButton);
+        card.append(title,price,marketLabel,editButton,deleteButton);
         container.appendChild(card);
     });
 }
@@ -950,6 +1161,7 @@ async function deleteProduct(id){
         renderProducts();
 
         alert("تم حذف المنتج من السحابة بنجاح.");
+
     }catch(error){
         console.error(error);
         alert("تعذر حذف المنتج: "+(error.code||error.message));
@@ -1078,6 +1290,7 @@ async function renderOrders(){
 
         if(!(await verifyMerchantSession(requestedUid))) return;
         if(activeStoreId!==requestedStoreId) return;
+
     }catch(error){
         console.error("خطأ تحميل الطلبات:",error);
         cloudOrders=[];
@@ -1252,6 +1465,7 @@ async function updateOrderStatus(orderId,newStatus,isCloud){
             }
 
             alert("تم تحديث حالة الطلب في السحابة بنجاح 💚");
+
         }else{
             const localOrder=orders.find(o=>
                 String(o.id)===String(orderId)&&
@@ -1270,6 +1484,7 @@ async function updateOrderStatus(orderId,newStatus,isCloud){
         }
 
         await renderOrders();
+
     }catch(error){
         console.error(error);
         alert("تعذر تحديث حالة الطلب.\n"+(error.code||error.message));
@@ -1314,5 +1529,6 @@ window.deleteProduct=deleteProduct;
 
 document.getElementById("storeSelect").addEventListener("change",selectStore);
 
-</script></body>
+</script>
+</body>
     </html> 
