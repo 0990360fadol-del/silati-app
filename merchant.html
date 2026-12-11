@@ -805,6 +805,12 @@ async function selectStore(){
 
     const store=stores.find(s=>String(s.id)===String(activeStoreId));
 
+    const marketSelect=document.getElementById("storeMarket");
+
+    // إبقاء قائمة الأسواق متاحة عند اختيار متجر قائم.
+    // تغييرها لا يغيّر سوق المتجر المحفوظ في Firebase.
+    marketSelect.disabled=false;
+
     if(store){
         document.getElementById("storeName").value=store.name;
         document.getElementById("storeType").value=store.type||"";
@@ -812,12 +818,13 @@ async function selectStore(){
 
         const marketId=getStoreMarketId(store);
 
-        document.getElementById("storeMarket").value=marketId;
-        document.getElementById("storeMarket").disabled=true;
+        // عرض السوق الحالي للمتجر فقط.
+        marketSelect.value=marketId;
 
         document.getElementById("marketNote").textContent=
-            "هذا المتجر مرتبط بـ "+getMarketName(marketId)+
-            ". لا يمكن تغيير سوق المتجر القائم من هذه الصفحة.";
+            "المتجر الحالي مرتبط بـ "+getMarketName(marketId)+
+            ". تغيير اختيار السوق هنا لا يغيّر سوق هذا المتجر، "+
+            "بل يُستخدم فقط عند تسجيل متجر جديد.";
     }else{
         clearStoreForm();
     }
@@ -827,12 +834,18 @@ async function selectStore(){
     await renderOrders();
 }
 
+
+/* =================================
+   تفريغ نموذج المتجر
+================================= */
+
 function clearStoreForm(){
     document.getElementById("storeName").value="";
     document.getElementById("storeType").value="";
     document.getElementById("storeRegion").value="";
 
     const marketSelect=document.getElementById("storeMarket");
+
     marketSelect.disabled=false;
     marketSelect.value="local";
 
@@ -867,7 +880,7 @@ async function saveStore(){
 
         if(!(await verifyMerchantSession(uid))) return;
 
-        // لا نغيّر marketId هنا حتى لا نخالف قواعد Firestore الحالية.
+        // لا نغيّر marketId هنا.
         await updateDoc(doc(db,"stores",String(storeId)),{
             name,type,region,updatedAt:serverTimestamp()
         });
