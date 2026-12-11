@@ -39,6 +39,44 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .local-label{display:inline-block;background:#fff3cd;color:#795900;padding:5px 9px;border-radius:6px;font-size:12px;margin:5px 0}
 .market-label{display:inline-block;background:#e8f5ee;color:#075b43;padding:5px 9px;border-radius:6px;font-size:12px;margin:5px 0}
 
+.product-image-preview{
+    display:none;
+    margin:10px 0 15px;
+    padding:10px;
+    background:#f7faf8;
+    border:1px dashed #087f5b;
+    border-radius:10px;
+    text-align:center;
+}
+.product-image-preview img{
+    width:100%;
+    max-width:220px;
+    height:160px;
+    object-fit:contain;
+    border-radius:8px;
+    background:white;
+}
+.product-image{
+    display:block;
+    width:100%;
+    height:170px;
+    object-fit:contain;
+    background:#f8faf9;
+    border-radius:9px;
+    margin-bottom:12px;
+}
+.image-placeholder{
+    height:120px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#f1f5f3;
+    border-radius:9px;
+    color:#8a9690;
+    margin-bottom:12px;
+    font-size:42px;
+}
+
 #accessGate{
 position:fixed;inset:0;z-index:100000;background:#f1f5f3;
 display:flex;align-items:center;justify-content:center;padding:20px;
@@ -51,7 +89,10 @@ display:flex;align-items:center;justify-content:center;padding:20px;
 body:not(.merchant-authorized)>*:not(#accessGate){display:none!important}
 body.merchant-authorized #accessGate{display:none}
 body.merchant-authorized #accountBadge{display:block}
-@media(max-width:600px){.container{padding:10px}.box{padding:15px}}
+@media(max-width:600px){
+    .container{padding:10px}
+    .box{padding:15px}
+}
 </style>
 </head>
 
@@ -149,6 +190,24 @@ body.merchant-authorized #accountBadge{display:block}
 
     <label>سعر المنتج بالجنيه</label>
     <input id="productPrice" type="number" min="1" placeholder="مثلاً: 5000">
+
+    <label>رابط صورة المنتج (اختياري)</label>
+    <input
+        id="productImageUrl"
+        type="url"
+        placeholder="ضع رابط الصورة هنا"
+    >
+
+    <p class="note">
+        ضع رابط صورة مباشر يبدأ بـ https://
+        ويمكنك الحصول عليه من موقع يستضيف الصور.
+        لا تحتاج إلى رفع الصورة إلى Firebase.
+    </p>
+
+    <div id="productImagePreview" class="product-image-preview">
+        <p>معاينة صورة المنتج</p>
+        <img id="productPreview" src="" alt="معاينة المنتج">
+    </div>
 
     <button class="save" onclick="saveProduct()">حفظ المنتج</button>
 
@@ -329,6 +388,66 @@ function getActiveMarket(marketId){
 
 
 /* =================================
+   معاينة صورة المنتج
+================================= */
+
+function previewProductImage(){
+    const input=document.getElementById("productImageUrl");
+    const box=document.getElementById("productImagePreview");
+    const img=document.getElementById("productPreview");
+
+    const url=input.value.trim();
+
+    if(!url){
+        box.style.display="none";
+        img.removeAttribute("src");
+        return;
+    }
+
+    try{
+        const parsed=new URL(url);
+
+        if(!["http:","https:"].includes(parsed.protocol)){
+            throw new Error("رابط غير صالح");
+        }
+
+        img.onload=function(){
+            box.style.display="block";
+        };
+
+        img.onerror=function(){
+            box.style.display="none";
+        };
+
+        img.src=url;
+
+    }catch(error){
+        box.style.display="none";
+        img.removeAttribute("src");
+    }
+}
+
+
+/* =================================
+   التحقق من رابط الصورة
+================================= */
+
+function validateImageUrl(url){
+    if(!url) return true;
+
+    try{
+        const parsed=new URL(url);
+
+        return (
+            ["http:","https:"].includes(parsed.protocol)
+        );
+    }catch{
+        return false;
+    }
+}
+
+
+/* =================================
    تحميل الأسواق النشطة
 ================================= */
 
@@ -428,7 +547,6 @@ async function syncCloudStoreData(){
 
         if(data.ownerUid!==uid) continue;
 
-        // المتجر القديم الذي لا يحمل marketId يبقى في سوق الحلة.
         store.marketId=String(data.marketId||"local");
         store.name=data.name||store.name;
         store.type=data.type||store.type||"";
@@ -559,6 +677,7 @@ async function migrateProducts(){
                 name:product.name,
                 price,
                 icon:product.icon||"📦",
+                imageUrl:product.imageUrl||"",
                 createdAt:serverTimestamp(),
                 updatedAt:serverTimestamp()
             });
@@ -612,7 +731,8 @@ async function loadCloudProducts(){
                 marketId:String(data.marketId||getStoreMarketId(store)),
                 name:data.name||"",
                 price:Number(data.price||0),
-                icon:data.icon||"📦"
+                icon:data.icon||"📦",
+                imageUrl:data.imageUrl||""
             });
         });
     }
@@ -807,8 +927,6 @@ async function selectStore(){
 
     const marketSelect=document.getElementById("storeMarket");
 
-    // إبقاء قائمة الأسواق متاحة عند اختيار متجر قائم.
-    // تغييرها لا يغيّر سوق المتجر المحفوظ في Firebase.
     marketSelect.disabled=false;
 
     if(store){
@@ -818,7 +936,6 @@ async function selectStore(){
 
         const marketId=getStoreMarketId(store);
 
-        // عرض السوق الحالي للمتجر فقط.
         marketSelect.value=marketId;
 
         document.getElementById("marketNote").textContent=
@@ -880,7 +997,6 @@ async function saveStore(){
 
         if(!(await verifyMerchantSession(uid))) return;
 
-        // لا نغيّر marketId هنا.
         await updateDoc(doc(db,"stores",String(storeId)),{
             name,type,region,updatedAt:serverTimestamp()
         });
@@ -973,9 +1089,14 @@ async function saveProduct(){
     const name=document.getElementById("productName").value.trim();
     const price=Number(document.getElementById("productPrice").value);
     const editId=document.getElementById("editId").value;
+    const imageUrl=document.getElementById("productImageUrl").value.trim();
 
     if(!name||!Number.isFinite(price)||price<=0){
         return alert("أدخل اسم المنتج وسعراً صحيحاً.");
+    }
+
+    if(!validateImageUrl(imageUrl)){
+        return alert("رابط الصورة غير صحيح. يجب أن يبدأ بـ https:// أو http://");
     }
 
     try{
@@ -1015,9 +1136,23 @@ async function saveProduct(){
                 return alert("هذا المنتج لا يتبع المتجر المحدد.");
             }
 
+            const oldImageUrl=snapshot.data().imageUrl||"";
+
+            if(imageUrl){
+                productData.imageUrl=imageUrl;
+            }else if(oldImageUrl){
+                productData.imageUrl=oldImageUrl;
+            }
+
             await updateDoc(productRef,productData);
+
         }else{
             productData.createdAt=serverTimestamp();
+
+            if(imageUrl){
+                productData.imageUrl=imageUrl;
+            }
+
             await setDoc(productRef,productData);
         }
 
@@ -1066,6 +1201,25 @@ function renderProducts(){
         const card=document.createElement("div");
         card.className="product";
 
+        if(product.imageUrl){
+            const image=document.createElement("img");
+            image.className="product-image";
+            image.src=product.imageUrl;
+            image.alt=product.name||"صورة المنتج";
+            image.loading="lazy";
+
+            image.onerror=function(){
+                image.style.display="none";
+            };
+
+            card.appendChild(image);
+        }else{
+            const placeholder=document.createElement("div");
+            placeholder.className="image-placeholder";
+            placeholder.textContent=product.icon||"📦";
+            card.appendChild(placeholder);
+        }
+
         const title=document.createElement("h4");
         title.textContent=(product.icon||"📦")+" "+product.name;
 
@@ -1110,6 +1264,11 @@ function editProduct(id){
     document.getElementById("productName").value=product.name;
     document.getElementById("productPrice").value=product.price;
     document.getElementById("editId").value=product.id;
+
+    document.getElementById("productImageUrl").value=product.imageUrl||"";
+
+    previewProductImage();
+
     document.getElementById("cancelEdit").style.display="inline-block";
 
     window.scrollTo({top:300,behavior:"smooth"});
@@ -1124,6 +1283,11 @@ function cancelEdit(){
     document.getElementById("productName").value="";
     document.getElementById("productPrice").value="";
     document.getElementById("editId").value="";
+
+    document.getElementById("productImageUrl").value="";
+    document.getElementById("productImagePreview").style.display="none";
+    document.getElementById("productPreview").removeAttribute("src");
+
     document.getElementById("cancelEdit").style.display="none";
 }
 
@@ -1540,8 +1704,13 @@ window.cancelEdit=cancelEdit;
 window.editProduct=editProduct;
 window.deleteProduct=deleteProduct;
 
+document.getElementById("productImageUrl").addEventListener(
+    "input",
+    previewProductImage
+);
+
 document.getElementById("storeSelect").addEventListener("change",selectStore);
 
 </script>
 </body>
-    </html> 
+    </html>
